@@ -1,0 +1,4039 @@
+[
+  {
+    "family": "sb",
+    "path": "/sb/v4/campaigns",
+    "entity": "campaigns",
+    "id": "campaignId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbcampaignresource.v4+json",
+    "accept": "application/vnd.sbcampaignresource.v4+json",
+    "wrap": "key",
+    "key": "campaigns",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "budgetType": {
+          "description": "For the lifetime budget type, `startDate` and `endDate` must be specified.",
+          "type": "string",
+          "enum": [
+            "DAILY",
+            "LIFETIME"
+          ]
+        },
+        "brandEntityId": {
+          "description": "Please note that brandEntityId is only required for sellers. You can get the brandEntityId by calling the [GET /brands](https://advertising.amazon.com/API/docs/en-us/sponsored-brands/3-0/openapi#tag/Brands/operation/getBrands) endpoint.",
+          "type": "string"
+        },
+        "goal": {
+          "description": "Goal will allow you to set goal type to help drive your campaign performance. If no goal is selected then it will default to PAGE_VISIT.\nThe goal type of the campaign.\n- BRAND_IMPRESSION_SHARE - This goal will allow you grown your brand impression share on top of search placement\n- PAGE_VISIT [DEFAULT] - This goal drives traffic to your landing and detail pages through all placements.",
+          "type": "string"
+        },
+        "bidding": {
+          "type": "object",
+          "properties": {
+            "bidOptimization": {
+              "description": "Whether to use automatic placement level bid optimization. If set to true, Amazon will automatically set the right placement adjustment and the bidAdjustmentsByPlacement field is ignored. If set to false, the bidAdjustmentsByPlacement field will be used to adjust bid on different placements.\nIf this field is changed from false to true, the bidAdjustmentsByPlacement field will be reset to null.",
+              "type": "boolean"
+            },
+            "shopperCohortBidAdjustments": {
+              "minItems": 0,
+              "maxItems": 1,
+              "description": "Shopper cohort based bid adjustments.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "shopperCohortType": {
+                    "description": "The shopper cohort type. The shopperCohortType is required to specify the type of shopper cohort used to apply bid adjustments. Currently only \"AUDIENCE_SEGMENT\" is supported.",
+                    "type": "string",
+                    "enum": [
+                      "AUDIENCE_SEGMENT"
+                    ]
+                  },
+                  "percentage": {
+                    "maximum": 900,
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "audienceSegments": {
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "description": "Required when \"AUDIENCE_SEGMENT\" is used for shopperCohortType.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "audienceId": {
+                          "type": "string"
+                        },
+                        "audienceSegmentType": {
+                          "description": "The audience segment type is required to specify the type of audience being used to apply bid adjustments.\n|Value               | Description|\n|---------------------|------------|\n| `SPONSORED_ADS_AMC` | This type refers to the Audience Segments created in AMC for Sponsored Ads. See [AMC API](https://advertising.amazon.com/API/docs/en-us/amc-rba#tag/Rule-based-audience) for details on how to creat",
+                          "type": "string",
+                          "enum": [
+                            "SPONSORED_ADS_AMC",
+                            "BEHAVIOR_DYNAMIC"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "bidAdjustmentsByPlacement": {
+              "minItems": 0,
+              "maxItems": 3,
+              "description": "Placement level bid adjustment. Note that this field can only be set when 'bidOptimization' is set to false.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "percentage": {
+                    "maximum": 900,
+                    "type": "number",
+                    "minimum": -99
+                  },
+                  "placement": {
+                    "description": "List of bid adjustments for placements.\n- HOME - The home page of the Amazon store.\n- DETAIL_PAGE - Product detail pages within the Amazon store.\n- OTHER - Other placement groups. Such as search pages in the Amazon Store.\n- TOP_OF_SEARCH - Top of search ads generally appear above the top search results.",
+                    "type": "string",
+                    "enum": [
+                      "HOME",
+                      "DETAIL_PAGE",
+                      "OTHER",
+                      "TOP_OF_SEARCH"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "endDate": {
+          "pattern": "^20[1-9][0-9]-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "endDate is optional. If endDate is specified, startDate must be specified as well.",
+          "type": "string"
+        },
+        "productLocation": {
+          "description": "The product location of the campaign.\n- SOLD_ON_AMAZON - For products sold on Amazon websites.\n- NOT_SOLD_ON_AMAZON - For products not sold on Amazon websites.\n- SOLD_ON_DTC - Deprecated (For products sold on DTC websites).",
+          "type": "string",
+          "enum": [
+            "SOLD_ON_AMAZON",
+            "NOT_SOLD_ON_AMAZON",
+            "SOLD_ON_DTC"
+          ]
+        },
+        "tags": {
+          "description": "A list of advertiser-specified custom identifiers for the campaign. Each customer identifier is a key-value pair. You can specify a maximum of 50 identifiers.",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 50,
+          "type": "object",
+          "minProperties": 0
+        },
+        "portfolioId": {
+          "description": "The identifier of an existing portfolio to which the campaign is associated.",
+          "type": "string"
+        },
+        "costType": {
+          "description": "The costType can be set to determines how the campaign will bid and charge. To view the bid maximums and minimums by geography and costType, see https://advertising.amazon.com/API/docs/en-us/concepts/limits#bid-constraints-by-marketplace\n- CPC [Default] - Cost per click. The performance of this campaign is measured by the clicks triggered by the ad.\n- VCPM - Cost per 1000 viewable impressions. The",
+          "type": "string"
+        },
+        "smartDefault": {
+          "minItems": 1,
+          "maxItems": 100,
+          "description": "The smartDefault specifies a list of the smart default options for the campaign.\n\n`smartDefault` is optional for create campaign requests. `smartDefault` are applicable to all applicable child entities of the campaign and are not editable once the campaign is created. When using [\"TARGETING\"], targets will be automatically added based on the goal selected.  When [\"MANUAL\"] is selected, you will st",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "minLength": 1,
+          "description": "The name of the campaign.",
+          "type": "string",
+          "maxLength": 128
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        },
+        "startDate": {
+          "pattern": "^20[1-9][0-9]-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "startDate is optional. If startDate is not specified, current date will be used.",
+          "type": "string"
+        },
+        "budget": {
+          "description": "The budget of the campaign.",
+          "type": "number"
+        },
+        "siteRestrictions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "AMAZON_BUSINESS"
+            ]
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "description": "Restrict the ad to a particular site. siteRestrictions is an optional field.  If this field is not set, ads from the campaign will appear on Amazon - including both Amazon retail and Amazon Business. \nPlease note that:\n1) AMAZON_BUSINESS option is only available for Amazon Business operated marketplaces (US, CA, MX, UK, DE, FR, IT, ES, IN, JP, AU);\n2) siteRestrictions cannot be changed post campai"
+        },
+        "targetedPGDealId": {
+          "description": "DealId associated with the campaign.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "budget",
+        "budgetType",
+        "name",
+        "state"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/campaigns",
+    "entity": "campaigns",
+    "id": "campaignId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/vnd.sbcampaignresource.v4+json",
+    "accept": "application/vnd.sbcampaignresource.v4+json",
+    "wrap": "key",
+    "key": "campaigns",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "portfolioId": {
+          "nullable": true,
+          "description": "The identifier of an existing portfolio to which the campaign is associated.",
+          "type": "string"
+        },
+        "bidding": {
+          "type": "object",
+          "properties": {
+            "bidOptimization": {
+              "description": "Whether to use automatic placement level bid optimization. If set to true, Amazon will automatically set the right placement adjustment and the bidAdjustmentsByPlacement field is ignored. If set to false, the bidAdjustmentsByPlacement field will be used to adjust bid on different placements.\nIf this field is changed from false to true, the bidAdjustmentsByPlacement field will be reset to null.",
+              "type": "boolean"
+            },
+            "shopperCohortBidAdjustments": {
+              "minItems": 0,
+              "maxItems": 1,
+              "description": "Shopper cohort based bid adjustments.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "shopperCohortType": {
+                    "description": "The shopper cohort type. The shopperCohortType is required to specify the type of shopper cohort used to apply bid adjustments. Currently only \"AUDIENCE_SEGMENT\" is supported.",
+                    "type": "string",
+                    "enum": [
+                      "AUDIENCE_SEGMENT"
+                    ]
+                  },
+                  "percentage": {
+                    "maximum": 900,
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "audienceSegments": {
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "description": "Required when \"AUDIENCE_SEGMENT\" is used for shopperCohortType.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "audienceId": {
+                          "type": "string"
+                        },
+                        "audienceSegmentType": {
+                          "description": "The audience segment type is required to specify the type of audience being used to apply bid adjustments.\n|Value               | Description|\n|---------------------|------------|\n| `SPONSORED_ADS_AMC` | This type refers to the Audience Segments created in AMC for Sponsored Ads. See [AMC API](https://advertising.amazon.com/API/docs/en-us/amc-rba#tag/Rule-based-audience) for details on how to creat",
+                          "type": "string",
+                          "enum": [
+                            "SPONSORED_ADS_AMC",
+                            "BEHAVIOR_DYNAMIC"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "bidAdjustmentsByPlacement": {
+              "minItems": 0,
+              "maxItems": 3,
+              "description": "Placement level bid adjustment. Note that this field can only be set when 'bidOptimization' is set to false.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "percentage": {
+                    "maximum": 900,
+                    "type": "number",
+                    "minimum": -99
+                  },
+                  "placement": {
+                    "description": "List of bid adjustments for placements.\n- HOME - The home page of the Amazon store.\n- DETAIL_PAGE - Product detail pages within the Amazon store.\n- OTHER - Other placement groups. Such as search pages in the Amazon Store.\n- TOP_OF_SEARCH - Top of search ads generally appear above the top search results.",
+                    "type": "string",
+                    "enum": [
+                      "HOME",
+                      "DETAIL_PAGE",
+                      "OTHER",
+                      "TOP_OF_SEARCH"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "endDate": {
+          "nullable": true,
+          "pattern": "^20[1-9][0-9]-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "endDate is optional. If endDate is specified, startDate must be specified as well. Note: This property is nullable. If null is explicitly provided in a campaign update request, any existing endDate for the campaign will be removed.",
+          "type": "string"
+        },
+        "campaignId": {
+          "description": "The identifier of the campaign.",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "description": "The name of the campaign.",
+          "type": "string",
+          "maxLength": 128
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        },
+        "startDate": {
+          "pattern": "^20[1-9][0-9]-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "startDate can only be changed if the current startDate is in the future.",
+          "type": "string"
+        },
+        "budget": {
+          "description": "The budget of the campaign. See https://advertising.amazon.com/help?entityId=ENTITYJDATFOIA05Q7#GE5QEBS6QRJJAT3A",
+          "type": "number"
+        },
+        "tags": {
+          "description": "A list of advertiser-specified custom identifiers for the campaign. Each customer identifier is a key-value pair. You can specify a maximum of 50 identifiers.",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 50,
+          "type": "object",
+          "minProperties": 0
+        }
+      },
+      "required": [
+        "campaignId"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/adGroups",
+    "entity": "adGroups",
+    "id": "adGroupId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbadgroupresource.v4+json",
+    "accept": "application/vnd.sbadgroupresource.v4+json",
+    "wrap": "key",
+    "key": "adGroups",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "campaignId": {
+          "description": "The identifier of the campaign to which the keyword is associated.",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "description": "The name of the ad group.",
+          "type": "string",
+          "maxLength": 255
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        }
+      },
+      "required": [
+        "campaignId",
+        "name",
+        "state"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/adGroups",
+    "entity": "adGroups",
+    "id": "adGroupId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/vnd.sbadgroupresource.v4+json",
+    "accept": "application/vnd.sbadgroupresource.v4+json",
+    "wrap": "key",
+    "key": "adGroups",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "description": "The name of the ad group.",
+          "type": "string",
+          "maxLength": 255
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        },
+        "adGroupId": {
+          "description": "The identifier of the keyword.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "adGroupId"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/ads",
+    "entity": "ads",
+    "id": "adId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/vnd.sbadresource.v4+json",
+    "accept": "application/vnd.sbadresource.v4+json",
+    "wrap": "key",
+    "key": "ads",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "adId": {
+          "description": "The product ad identifier.",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "description": "The name of the ad.",
+          "type": "string",
+          "maxLength": 255
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        }
+      },
+      "required": [
+        "adId"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/ads/productCollection",
+    "entity": "ads",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbadresource.v4+json",
+    "accept": "application/vnd.sbadresource.v4+json",
+    "wrap": "key",
+    "key": "ads",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "landingPage": {
+          "type": "object",
+          "properties": {
+            "asins": {
+              "minItems": 3,
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "pageType": {
+              "description": "The type of landing page, such as store page, product list (simple landing page), custom url.",
+              "type": "string",
+              "enum": [
+                "PRODUCT_LIST",
+                "STORE",
+                "CUSTOM_URL",
+                "DETAIL_PAGE"
+              ]
+            },
+            "url": {
+              "description": "URL of an existing simple landing page or Store page. Vendors may also specify the URL of a custom landing page.\nIf a custom URL is specified, the landing page must include the ASINs of at least three products that are\nadvertised as part of the campaign. Do not include this property in the request if the asins property is also\nincluded, these properties are mutually exclusive.\nNote that brandVideo",
+              "type": "string"
+            }
+          }
+        },
+        "name": {
+          "minLength": 1,
+          "description": "The name of the ad.",
+          "type": "string",
+          "maxLength": 255
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        },
+        "adGroupId": {
+          "description": "The adGroup identifier.",
+          "type": "string"
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "brandLogoCrop": {
+              "description": "The crop to apply to the selected Brand logo. A Brand logo must have minimum dimensions of 400x400. If a brandLogoAssetID is supplied but a crop is not, the crop will be defaulted to the whole image.",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              }
+            },
+            "asins": {
+              "minItems": 0,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "brandName": {
+              "minLength": 1,
+              "type": "string",
+              "maxLength": 30
+            },
+            "customImageAssetId": {
+              "type": "string"
+            },
+            "customImageCrop": {
+              "description": "The crop to apply to the selected Custom image. A Custom image must have a 1200x628 aspect ratio, with a .01 delta for floating point precision. If a customImageAssetId is supplied but a crop is not, the crop will be defaulted to the whole image.",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              }
+            },
+            "brandLogoAssetID": {
+              "type": "string"
+            },
+            "headline": {
+              "minLength": 1,
+              "description": "The headline text. Maximum length of the string is 50 characters for all marketplaces other than Japan, which has a maximum length of 35 characters.",
+              "type": "string",
+              "maxLength": 50
+            }
+          }
+        }
+      },
+      "required": [
+        "adGroupId",
+        "creative",
+        "landingPage",
+        "name",
+        "state"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/ads/productCollectionExtended",
+    "entity": "ads",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbadresource.v4+json",
+    "accept": "application/vnd.sbadresource.v4+json",
+    "wrap": "key",
+    "key": "ads",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "landingPage": {
+          "type": "object",
+          "properties": {
+            "asins": {
+              "minItems": 3,
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "pageType": {
+              "description": "The type of landing page, such as store page, product list (simple landing page), custom url.",
+              "type": "string",
+              "enum": [
+                "PRODUCT_LIST",
+                "STORE",
+                "CUSTOM_URL",
+                "DETAIL_PAGE"
+              ]
+            },
+            "url": {
+              "description": "URL of an existing simple landing page or Store page. Vendors may also specify the URL of a custom landing page.\nIf a custom URL is specified, the landing page must include the ASINs of at least three products that are\nadvertised as part of the campaign. Do not include this property in the request if the asins property is also\nincluded, these properties are mutually exclusive.\nNote that brandVideo",
+              "type": "string"
+            }
+          }
+        },
+        "name": {
+          "minLength": 1,
+          "description": "The name of the ad.",
+          "type": "string",
+          "maxLength": 255
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        },
+        "adGroupId": {
+          "description": "The adGroup identifier.",
+          "type": "string"
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "brandLogoCrop": {
+              "description": "The crop to apply to the selected Brand logo. A Brand logo must have minimum dimensions of 400x400. If a brandLogoAssetID is supplied but a crop is not, the crop will be defaulted to the whole image.",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              }
+            },
+            "asins": {
+              "minItems": 0,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "brandName": {
+              "minLength": 1,
+              "type": "string",
+              "maxLength": 30
+            },
+            "customImages": {
+              "minItems": 1,
+              "maxItems": 5,
+              "uniqueItems": true,
+              "description": "Requires minimum one custom image. You can add an optional collection of custom images that can be displayed on the ad as slideshow. Learn more about slideshow here https://advertising.amazon.com/resources/whats-new/slideshow-ads-creative-for-sponsored-brands/",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "assetId": {
+                    "type": "string"
+                  },
+                  "crop": {
+                    "description": "The crop to apply to the selected Custom image. A Custom image must have a 1200x628 aspect ratio, with a .01 delta for floating point precision. If a customImageAssetId is supplied but a crop is not, the crop will be defaulted to the whole image.",
+                    "type": "object",
+                    "properties": {
+                      "top": {
+                        "type": "number"
+                      },
+                      "left": {
+                        "type": "number"
+                      },
+                      "width": {
+                        "type": "number"
+                      },
+                      "height": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "consentToTranslate": {
+              "description": "If set to true and the headline and/or video are not in the marketplace's default language, Amazon will attempt to translate them to the marketplace's default language. If Amazon is unable to translate them, the ad will be rejected by moderation. We only support translating headlines and videos from English to German, French, Italian, Spanish, Japanese, and Dutch. See developer notes for more info",
+              "type": "boolean"
+            },
+            "creativePropertiesToOptimize": {
+              "minItems": 0,
+              "maxItems": 1,
+              "description": "If this property is enabled, Sponsored Brands will dynamically optimize by enhancing or generating creative properties based on shopper search intent.",
+              "type": "array",
+              "items": {
+                "description": "| CreativePropertyToOptimize                            |  Description                                                                            |\n|------------------------------------|-----------------------------------------------------------------------------------------|\n| HEADLINE                            | Optimizes headlines by leveraging provided versions and customizing them based on f",
+                "type": "string",
+                "enum": [
+                  "HEADLINE"
+                ]
+              }
+            },
+            "brandLogoAssetID": {
+              "type": "string"
+            },
+            "headline": {
+              "minLength": 1,
+              "type": "string",
+              "maxLength": 50
+            }
+          }
+        }
+      },
+      "required": [
+        "adGroupId",
+        "creative",
+        "landingPage",
+        "name",
+        "state"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/ads/video",
+    "entity": "ads",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbadresource.v4+json",
+    "accept": "application/vnd.sbadresource.v4+json",
+    "wrap": "key",
+    "key": "ads",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "description": "The name of the ad.",
+          "type": "string",
+          "maxLength": 255
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        },
+        "adGroupId": {
+          "description": "The adGroup identifier.",
+          "type": "string"
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "asins": {
+              "minItems": 1,
+              "maxItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "consentToTranslate": {
+              "description": "If set to true and the headline and/or video are not in the marketplace's default language, Amazon will attempt to translate them to the marketplace's default language. If Amazon is unable to translate them, the ad will be rejected by moderation. We only support translating headlines and videos from English to German, French, Italian, Spanish, Japanese, and Dutch. See developer notes for more info",
+              "type": "boolean"
+            },
+            "videoAssetIds": {
+              "minItems": 1,
+              "maxItems": 1,
+              "description": "In SB API V4, `videoMediaIds` is replaced by `videoAssetIds`.\n`videoAssetIds` will only allow Asset Library identifiers for ad creation, but responses can include mediaIds for v1 campaigns and API V3 operations.\nAt a future state, existing mediaIds will be added to Asset library for use in SB campaigns.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "adGroupId",
+        "creative",
+        "name",
+        "state"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/ads/brandVideo",
+    "entity": "ads",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbadresource.v4+json",
+    "accept": "application/vnd.sbadresource.v4+json",
+    "wrap": "key",
+    "key": "ads",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "landingPage": {
+          "type": "object",
+          "properties": {
+            "asins": {
+              "minItems": 3,
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "pageType": {
+              "description": "The type of landing page, such as store page, product list (simple landing page), custom url.",
+              "type": "string",
+              "enum": [
+                "PRODUCT_LIST",
+                "STORE",
+                "CUSTOM_URL",
+                "DETAIL_PAGE"
+              ]
+            },
+            "url": {
+              "description": "URL of an existing simple landing page or Store page. Vendors may also specify the URL of a custom landing page.\nIf a custom URL is specified, the landing page must include the ASINs of at least three products that are\nadvertised as part of the campaign. Do not include this property in the request if the asins property is also\nincluded, these properties are mutually exclusive.\nNote that brandVideo",
+              "type": "string"
+            }
+          }
+        },
+        "name": {
+          "minLength": 1,
+          "description": "The name of the ad.",
+          "type": "string",
+          "maxLength": 255
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        },
+        "adGroupId": {
+          "description": "The adGroup identifier.",
+          "type": "string"
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "asins": {
+              "minItems": 0,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "brandLogoCrop": {
+              "description": "The crop to apply to the selected Brand logo. A Brand logo must have minimum dimensions of 400x400. If a brandLogoAssetID is supplied but a crop is not, the crop will be defaulted to the whole image.",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              }
+            },
+            "brandName": {
+              "minLength": 1,
+              "type": "string",
+              "maxLength": 30
+            },
+            "consentToTranslate": {
+              "description": "If set to true and the headline and/or video are not in the marketplace's default language, Amazon will attempt to translate them to the marketplace's default language. If Amazon is unable to translate them, the ad will be rejected by moderation. We only support translating headlines and videos from English to German, French, Italian, Spanish, Japanese, and Dutch. See developer notes for more info",
+              "type": "boolean"
+            },
+            "videoAssetIds": {
+              "minItems": 1,
+              "maxItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "brandLogoAssetID": {
+              "type": "string"
+            },
+            "headline": {
+              "minLength": 1,
+              "description": "The headline text. Maximum length of the string is 50 characters for all marketplaces other than Japan, which has a maximum length of 35 characters.",
+              "type": "string",
+              "maxLength": 50
+            }
+          }
+        }
+      },
+      "required": [
+        "adGroupId",
+        "creative",
+        "landingPage",
+        "name",
+        "state"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/ads/storeSpotlight",
+    "entity": "ads",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbadresource.v4+json",
+    "accept": "application/vnd.sbadresource.v4+json",
+    "wrap": "key",
+    "key": "ads",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "landingPage": {
+          "type": "object",
+          "properties": {
+            "asins": {
+              "minItems": 3,
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "pageType": {
+              "description": "The type of landing page, such as store page, product list (simple landing page), custom url.",
+              "type": "string",
+              "enum": [
+                "PRODUCT_LIST",
+                "STORE",
+                "CUSTOM_URL",
+                "DETAIL_PAGE"
+              ]
+            },
+            "url": {
+              "description": "URL of an existing simple landing page or Store page. Vendors may also specify the URL of a custom landing page.\nIf a custom URL is specified, the landing page must include the ASINs of at least three products that are\nadvertised as part of the campaign. Do not include this property in the request if the asins property is also\nincluded, these properties are mutually exclusive.\nNote that brandVideo",
+              "type": "string"
+            }
+          }
+        },
+        "name": {
+          "minLength": 1,
+          "description": "The name of the ad.",
+          "type": "string",
+          "maxLength": 255
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        },
+        "adGroupId": {
+          "description": "The adGroup identifier.",
+          "type": "string"
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "brandLogoCrop": {
+              "description": "The crop to apply to the selected Brand logo. A Brand logo must have minimum dimensions of 400x400. If a brandLogoAssetID is supplied but a crop is not, the crop will be defaulted to the whole image.",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              }
+            },
+            "brandName": {
+              "minLength": 1,
+              "type": "string",
+              "maxLength": 30
+            },
+            "subpages": {
+              "minItems": 3,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "pageTitle": {
+                    "type": "string"
+                  },
+                  "asin": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "consentToTranslate": {
+              "description": "If set to true and the headline and/or video are not in the marketplace's default language, Amazon will attempt to translate them to the marketplace's default language. If Amazon is unable to translate them, the ad will be rejected by moderation. We only support translating headlines and videos from English to German, French, Italian, Spanish, Japanese, and Dutch. See developer notes for more info",
+              "type": "boolean"
+            },
+            "creativePropertiesToOptimize": {
+              "minItems": 0,
+              "maxItems": 1,
+              "description": "If this property is enabled, Sponsored Brands will dynamically optimize by enhancing or generating creative properties based on shopper search intent.",
+              "type": "array",
+              "items": {
+                "description": "| CreativePropertyToOptimize                            |  Description                                                                            |\n|------------------------------------|-----------------------------------------------------------------------------------------|\n| HEADLINE                            | Optimizes headlines by leveraging provided versions and customizing them based on f",
+                "type": "string",
+                "enum": [
+                  "HEADLINE"
+                ]
+              }
+            },
+            "brandLogoAssetID": {
+              "type": "string"
+            },
+            "headline": {
+              "minLength": 1,
+              "description": "The headline text. Maximum length of the string is 50 characters for all marketplaces other than Japan, which has a maximum length of 35 characters.",
+              "type": "string",
+              "maxLength": 50
+            }
+          }
+        }
+      },
+      "required": [
+        "adGroupId",
+        "creative",
+        "landingPage",
+        "name",
+        "state"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/ads/autoCollection",
+    "entity": "ads",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbadresource.v4+json",
+    "accept": "application/vnd.sbadresource.v4+json",
+    "wrap": "key",
+    "key": "ads",
+    "schema": {
+      "properties": {
+        "adGroupId": {
+          "description": "Entity object identifier.",
+          "type": "string"
+        },
+        "creative": {
+          "properties": {
+            "asinExclusions": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 1000,
+              "minItems": 0,
+              "type": "array"
+            },
+            "brandLogoAssetID": {
+              "type": "string"
+            },
+            "brandLogoCrop": {
+              "description": "The crop to apply to the selected Brand logo. A Brand logo must have minimum dimensions of 400x400. If a brandLogoAssetID is supplied but a crop is not, the crop will be defaulted to the whole image.",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              }
+            },
+            "brandName": {
+              "maxLength": 30,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "brandName"
+          ],
+          "type": "object"
+        },
+        "name": {
+          "maxLength": 255,
+          "minLength": 1,
+          "type": "string"
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        }
+      },
+      "required": [
+        "adGroupId",
+        "creative",
+        "name",
+        "state"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/v4/ads/manualCollection",
+    "entity": "ads",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbadresource.v4+json",
+    "accept": "application/vnd.sbadresource.v4+json",
+    "wrap": "key",
+    "key": "ads",
+    "schema": {
+      "properties": {
+        "adGroupId": {
+          "description": "Entity object identifier.",
+          "type": "string"
+        },
+        "creative": {
+          "properties": {
+            "asins": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10,
+              "minItems": 3,
+              "type": "array"
+            },
+            "brandLogoAssetID": {
+              "type": "string"
+            },
+            "brandLogoCrop": {
+              "description": "The crop to apply to the selected Brand logo. A Brand logo must have minimum dimensions of 400x400. If a brandLogoAssetID is supplied but a crop is not, the crop will be defaulted to the whole image.",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              }
+            },
+            "brandName": {
+              "maxLength": 30,
+              "minLength": 1,
+              "type": "string"
+            },
+            "landingPage": {
+              "properties": {
+                "pageType": {
+                  "description": "The BrandCollectionLandingPageType is used for brand collection ads, supporting only store page and product list landing pages.",
+                  "enum": [
+                    "PRODUCT_LIST",
+                    "STORE"
+                  ],
+                  "type": "string"
+                },
+                "url": {
+                  "description": "URL of an existing simple landing page or Store page for brand collection ads.\nIf the pageType is PRODUCT_LIST, the landing page must include the ASINs of at least three products that are\nadvertised as part of the campaign. Do not include this property in the request if the asins property is also\nincluded, these properties are mutually exclusive.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": {
+              "description": "Optional title for the collection. If not provided, title will be auto-generated.",
+              "maxLength": 32,
+              "type": "string"
+            }
+          },
+          "required": [
+            "asins",
+            "brandName"
+          ],
+          "type": "object"
+        },
+        "name": {
+          "maxLength": 255,
+          "minLength": 1,
+          "type": "string"
+        },
+        "state": {
+          "description": "Entity state for create or update operation.",
+          "type": "string",
+          "enum": [
+            "ENABLED",
+            "PAUSED"
+          ]
+        }
+      },
+      "required": [
+        "adGroupId",
+        "creative",
+        "name",
+        "state"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/ads/creatives/productCollection",
+    "entity": "adCreatives",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbAdCreativeResource.v4+json",
+    "accept": "application/vnd.sbAdCreativeResource.v4+json",
+    "wrap": "single",
+    "key": "adCreatives",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "adId": {
+          "description": "The unique ID of a Sponsored Brands ad.",
+          "type": "string"
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "asins": {
+              "minItems": 0,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "description": "An array of ASINs associated with the creative.",
+              "type": "array",
+              "items": {
+                "description": "ASIN",
+                "type": "string"
+              }
+            },
+            "brandLogoCrop": {
+              "description": "Asset cropping attributes",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "description": "The highest pixel from which to begin cropping",
+                  "type": "number"
+                },
+                "left": {
+                  "description": "The leftmost pixel from which to begin cropping",
+                  "type": "number"
+                },
+                "width": {
+                  "description": "The number of pixels to crop rightwards from the value specified as left",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "The number of pixels to crop down from the value specified as top",
+                  "type": "number"
+                }
+              }
+            },
+            "brandName": {
+              "description": "The displayed brand name in the ad headline.\nMaximum length is 30 characters.\nSee [the policy](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#headlines) for headline requirements.",
+              "type": "string"
+            },
+            "customImageAssetId": {
+              "description": "The identifier of the Custom image from the Store assets library.\nSee [the policy](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#customimage) for more information on what constitutes a valid Custom image.",
+              "type": "string"
+            },
+            "customImageCrop": {
+              "description": "Asset cropping attributes",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "description": "The highest pixel from which to begin cropping",
+                  "type": "number"
+                },
+                "left": {
+                  "description": "The leftmost pixel from which to begin cropping",
+                  "type": "number"
+                },
+                "width": {
+                  "description": "The number of pixels to crop rightwards from the value specified as left",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "The number of pixels to crop down from the value specified as top",
+                  "type": "number"
+                }
+              }
+            },
+            "brandLogoAssetId": {
+              "description": "The identifier of the [brand logo](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#brandlogo) image from the brand store's asset library.\nNote that for campaigns created in the Amazon Advertising console prior to release of the brand store's assets library, responses will not include a value for this field.",
+              "type": "string"
+            },
+            "headline": {
+              "description": "The headline text. Maximum length of the string is 50 characters for all marketplaces other than Japan, which has a maximum length of 35 characters.\nSee [the policy](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#headlines) for headline requirements.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "asins",
+            "brandLogoAssetId",
+            "brandName",
+            "headline"
+          ]
+        }
+      },
+      "required": [
+        "adId",
+        "creative"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/ads/creatives/productCollectionExtended",
+    "entity": "adCreatives",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbAdCreativeResource.v4+json",
+    "accept": "application/vnd.sbAdCreativeResource.v4+json",
+    "wrap": "single",
+    "key": "adCreatives",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "adId": {
+          "description": "The unique ID of a Sponsored Brands ad.",
+          "type": "string"
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "asins": {
+              "minItems": 0,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "description": "An array of ASINs associated with the creative.",
+              "type": "array",
+              "items": {
+                "description": "ASIN",
+                "type": "string"
+              }
+            },
+            "brandLogoCrop": {
+              "description": "Asset cropping attributes",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "description": "The highest pixel from which to begin cropping",
+                  "type": "number"
+                },
+                "left": {
+                  "description": "The leftmost pixel from which to begin cropping",
+                  "type": "number"
+                },
+                "width": {
+                  "description": "The number of pixels to crop rightwards from the value specified as left",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "The number of pixels to crop down from the value specified as top",
+                  "type": "number"
+                }
+              }
+            },
+            "brandName": {
+              "description": "The displayed brand name in the ad headline.\nMaximum length is 30 characters.\nSee [the policy](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#headlines) for headline requirements.",
+              "type": "string"
+            },
+            "landingPage": {
+              "description": "Landing page V2, where type is String with allowed values listed, and url or asins of that type.",
+              "type": "object",
+              "properties": {
+                "asins": {
+                  "minItems": 0,
+                  "maxItems": 100,
+                  "description": "The list of asins on the landingPage If type is PRODUCT_LIST. A minimum of 3 asins are required. For the 'PRODUCT_LIST' type, the asins property is mandatory, and the url should not be included.",
+                  "type": "array",
+                  "items": {
+                    "description": "ASIN",
+                    "type": "string"
+                  }
+                },
+                "type": {
+                  "description": "Supported types are PRODUCT_LIST, STORE, DETAIL_PAGE, CUSTOM_URL. More could be added in future.",
+                  "type": "string"
+                },
+                "url": {
+                  "description": "The url of the landingPage. When including the 'asins' property in the request, do not include this property, as they are mutually exclusive. For the PRODUCT_LIST type, the asins property is mandatory, and the url should not be included.",
+                  "type": "string"
+                }
+              }
+            },
+            "customImages": {
+              "minItems": 1,
+              "maxItems": 5,
+              "uniqueItems": true,
+              "description": "An array of customImages associated with the creative.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "assetId": {
+                    "type": "string"
+                  },
+                  "crop": {
+                    "description": "The crop to apply to the selected Custom image. A Custom image must have a 1200x628 aspect ratio, with a .01 delta for floating point precision. If a customImageAssetId is supplied but a crop is not, the crop will be defaulted to the whole image.",
+                    "type": "object",
+                    "properties": {
+                      "top": {
+                        "type": "number"
+                      },
+                      "left": {
+                        "type": "number"
+                      },
+                      "width": {
+                        "type": "number"
+                      },
+                      "height": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "consentToTranslate": {
+              "description": "If set to true and the headline and/or video are not in the marketplace's default language, Amazon will attempt to translate them to the marketplace's default language.\nIf Amazon is unable to translate them, the ad will be rejected by moderation. We only support translating headlines and videos from English to German, French, Italian, Spanish, Japanese, and Dutch. See developer notes for more info",
+              "type": "boolean"
+            },
+            "creativePropertiesToOptimize": {
+              "minItems": 0,
+              "maxItems": 1,
+              "description": "If this property is enabled, Sponsored Brands will dynamically optimize by enhancing or generating creative properties based on shopper search intent.",
+              "type": "array",
+              "items": {
+                "description": "| CreativePropertyToOptimize                            |  Description                                                                            |\n|------------------------------------|-----------------------------------------------------------------------------------------|\n| HEADLINE                            | Optimizes headlines by leveraging provided versions and customizing them based on f",
+                "type": "string",
+                "enum": [
+                  "HEADLINE"
+                ]
+              }
+            },
+            "brandLogoAssetId": {
+              "description": "The identifier of the [brand logo](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#brandlogo) image from the brand store's asset library.\nNote that for campaigns created in the Amazon Advertising console prior to release of the brand store's assets library, responses will not include a value for this field.",
+              "type": "string"
+            },
+            "headline": {
+              "description": "The headline text. Maximum length of the string is 50 characters for all marketplaces other than Japan, which has a maximum length of 35 characters.\nSee [the policy](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#headlines) for headline requirements.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "asins",
+            "brandLogoAssetId",
+            "brandName",
+            "headline"
+          ]
+        }
+      },
+      "required": [
+        "adId",
+        "creative"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/ads/creatives/video",
+    "entity": "adCreatives",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbAdCreativeResource.v4+json",
+    "accept": "application/vnd.sbAdCreativeResource.v4+json",
+    "wrap": "single",
+    "key": "adCreatives",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "adId": {
+          "description": "The unique ID of a Sponsored Brands ad.",
+          "type": "string"
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "consentToTranslate": {
+              "description": "If set to true and the heaadline and/or video are not in the marketplace's default language, Amazon will attempt to translate them to the marketplace's default language.\nIf Amazon is unable to translate them, the ad will be rejected by moderation. We only support translating headlines and videos from English to German, French, Italian, Spanish, Japanese, and Dutch. See developer notes for more inf",
+              "type": "boolean"
+            },
+            "videoAssetIds": {
+              "minItems": 1,
+              "maxItems": 1,
+              "description": "The assetIds of the original videos submitted by the advertiser.\nIf 'consentToTranslate' is set to true and translation is SUCCESSFUL then 'videoAssetIds' will return translated video assetId whereas `originalVideoAssetIds` will return the original video assetId. In all other cases, `videoAssetIds` will return original video assetId.",
+              "type": "array",
+              "items": {
+                "description": "The identifier of image/video asset from the store's asset library",
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "videoAssetIds"
+          ]
+        }
+      },
+      "required": [
+        "adId",
+        "creative"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/ads/creatives/brandVideo",
+    "entity": "adCreatives",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbAdCreativeResource.v4+json",
+    "accept": "application/vnd.sbAdCreativeResource.v4+json",
+    "wrap": "single",
+    "key": "adCreatives",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "adId": {
+          "description": "The unique ID of a Sponsored Brands ad.",
+          "type": "string"
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "asins": {
+              "minItems": 0,
+              "maxItems": 3,
+              "description": "An array of ASINs associated with the creative.",
+              "type": "array",
+              "items": {
+                "description": "ASIN",
+                "type": "string"
+              }
+            },
+            "brandLogoCrop": {
+              "description": "Asset cropping attributes",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "description": "The highest pixel from which to begin cropping",
+                  "type": "number"
+                },
+                "left": {
+                  "description": "The leftmost pixel from which to begin cropping",
+                  "type": "number"
+                },
+                "width": {
+                  "description": "The number of pixels to crop rightwards from the value specified as left",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "The number of pixels to crop down from the value specified as top",
+                  "type": "number"
+                }
+              }
+            },
+            "brandName": {
+              "description": "The displayed brand name in the ad headline.\nMaximum length is 30 characters.\nSee [the policy](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#headlines) for headline requirements.",
+              "type": "string"
+            },
+            "landingPage": {
+              "description": "Landing page V2, where type is String with allowed values listed, and url or asins of that type.",
+              "type": "object",
+              "properties": {
+                "asins": {
+                  "minItems": 0,
+                  "maxItems": 100,
+                  "description": "The list of asins on the landingPage If type is PRODUCT_LIST. A minimum of 3 asins are required. For the 'PRODUCT_LIST' type, the asins property is mandatory, and the url should not be included.",
+                  "type": "array",
+                  "items": {
+                    "description": "ASIN",
+                    "type": "string"
+                  }
+                },
+                "type": {
+                  "description": "Supported types are PRODUCT_LIST, STORE, DETAIL_PAGE, CUSTOM_URL. More could be added in future.",
+                  "type": "string"
+                },
+                "url": {
+                  "description": "The url of the landingPage. When including the 'asins' property in the request, do not include this property, as they are mutually exclusive. For the PRODUCT_LIST type, the asins property is mandatory, and the url should not be included.",
+                  "type": "string"
+                }
+              }
+            },
+            "consentToTranslate": {
+              "description": "If set to true and the headline and/or video are not in the marketplace's default language, Amazon will attempt to translate them to the marketplace's default language.\nIf Amazon is unable to translate them, the ad will be rejected by moderation. We only support translating headlines and videos from English to German, French, Italian, Spanish, Japanese, and Dutch. See developer notes for more info",
+              "type": "boolean"
+            },
+            "videoAssetIds": {
+              "minItems": 1,
+              "maxItems": 1,
+              "description": "The assetIds of the original videos submitted by the advertiser.\nIf 'consentToTranslate' is set to true and translation is SUCCESSFUL then 'videoAssetIds' will return translated video assetId whereas `originalVideoAssetIds` will return the original video assetId. In all other cases, `videoAssetIds` will return original video assetId.",
+              "type": "array",
+              "items": {
+                "description": "The identifier of image/video asset from the store's asset library",
+                "type": "string"
+              }
+            },
+            "brandLogoAssetId": {
+              "description": "The identifier of the [brand logo](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#brandlogo) image from the brand store's asset library.\nNote that for campaigns created in the Amazon Advertising console prior to release of the brand store's assets library, responses will not include a value for this field.",
+              "type": "string"
+            },
+            "headline": {
+              "description": "The headline text. Maximum length of the string is 50 characters for all marketplaces other than Japan, which has a maximum length of 35 characters.\nSee [the policy](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#headlines) for headline requirements.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "asins",
+            "brandLogoAssetId",
+            "brandName",
+            "headline",
+            "videoAssetIds"
+          ]
+        }
+      },
+      "required": [
+        "adId",
+        "creative"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/ads/creatives/storeSpotlight",
+    "entity": "adCreatives",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbAdCreativeResource.v4+json",
+    "accept": "application/vnd.sbAdCreativeResource.v4+json",
+    "wrap": "single",
+    "key": "adCreatives",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "adId": {
+          "description": "The unique ID of a Sponsored Brands ad.",
+          "type": "string"
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "brandLogoCrop": {
+              "description": "Asset cropping attributes",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "description": "The highest pixel from which to begin cropping",
+                  "type": "number"
+                },
+                "left": {
+                  "description": "The leftmost pixel from which to begin cropping",
+                  "type": "number"
+                },
+                "width": {
+                  "description": "The number of pixels to crop rightwards from the value specified as left",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "The number of pixels to crop down from the value specified as top",
+                  "type": "number"
+                }
+              }
+            },
+            "brandName": {
+              "description": "The displayed brand name in the ad headline.\nMaximum length is 30 characters.\nSee [the policy](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#headlines) for headline requirements.",
+              "type": "string"
+            },
+            "subpages": {
+              "description": "An array of subpages",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "pageTitle": {
+                    "type": "string"
+                  },
+                  "asin": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "landingPage": {
+              "description": "Landing page V2, where type is String with allowed values listed, and url or asins of that type.",
+              "type": "object",
+              "properties": {
+                "asins": {
+                  "minItems": 0,
+                  "maxItems": 100,
+                  "description": "The list of asins on the landingPage If type is PRODUCT_LIST. A minimum of 3 asins are required. For the 'PRODUCT_LIST' type, the asins property is mandatory, and the url should not be included.",
+                  "type": "array",
+                  "items": {
+                    "description": "ASIN",
+                    "type": "string"
+                  }
+                },
+                "type": {
+                  "description": "Supported types are PRODUCT_LIST, STORE, DETAIL_PAGE, CUSTOM_URL. More could be added in future.",
+                  "type": "string"
+                },
+                "url": {
+                  "description": "The url of the landingPage. When including the 'asins' property in the request, do not include this property, as they are mutually exclusive. For the PRODUCT_LIST type, the asins property is mandatory, and the url should not be included.",
+                  "type": "string"
+                }
+              }
+            },
+            "consentToTranslate": {
+              "description": "If set to true and the headline and/or video are not in the marketplace's default language, Amazon will attempt to translate them to the marketplace's default language.\nIf Amazon is unable to translate them, the ad will be rejected by moderation. We only support translating headlines and videos from English to German, French, Italian, Spanish, Japanese, and Dutch. See developer notes for more info",
+              "type": "boolean"
+            },
+            "creativePropertiesToOptimize": {
+              "minItems": 0,
+              "maxItems": 1,
+              "description": "If this property is enabled, Sponsored Brands will dynamically optimize by enhancing or generating creative properties based on shopper search intent.",
+              "type": "array",
+              "items": {
+                "description": "| CreativePropertyToOptimize                            |  Description                                                                            |\n|------------------------------------|-----------------------------------------------------------------------------------------|\n| HEADLINE                            | Optimizes headlines by leveraging provided versions and customizing them based on f",
+                "type": "string",
+                "enum": [
+                  "HEADLINE"
+                ]
+              }
+            },
+            "brandLogoAssetId": {
+              "description": "The identifier of the [brand logo](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#brandlogo) image from the brand store's asset library.\nNote that for campaigns created in the Amazon Advertising console prior to release of the brand store's assets library, responses will not include a value for this field.",
+              "type": "string"
+            },
+            "headline": {
+              "description": "The headline text. Maximum length of the string is 50 characters for all marketplaces other than Japan, which has a maximum length of 35 characters.\nSee [the policy](https://advertising.amazon.com/resources/ad-policy/sponsored-ads-policies#headlines) for headline requirements.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "brandLogoAssetId",
+            "brandName",
+            "headline",
+            "subpages"
+          ]
+        }
+      },
+      "required": [
+        "adId",
+        "creative"
+      ]
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/ads/creatives/autoCollection",
+    "entity": "adCreatives",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbadresource.v4+json",
+    "accept": "application/vnd.sbadresource.v4+json",
+    "wrap": "key",
+    "key": "ads",
+    "schema": {
+      "properties": {
+        "adId": {
+          "description": "Entity object identifier.",
+          "type": "string"
+        },
+        "creative": {
+          "properties": {
+            "asinExclusions": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 1000,
+              "minItems": 0,
+              "type": "array"
+            },
+            "brandLogoAssetID": {
+              "type": "string"
+            },
+            "brandLogoCrop": {
+              "description": "The crop to apply to the selected Brand logo. A Brand logo must have minimum dimensions of 400x400. If a brandLogoAssetID is supplied but a crop is not, the crop will be defaulted to the whole image.",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              }
+            },
+            "brandName": {
+              "maxLength": 30,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "brandName"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "adId",
+        "creative"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/ads/creatives/manualCollection",
+    "entity": "adCreatives",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/vnd.sbadresource.v4+json",
+    "accept": "application/vnd.sbadresource.v4+json",
+    "wrap": "key",
+    "key": "ads",
+    "schema": {
+      "properties": {
+        "adId": {
+          "description": "Entity object identifier.",
+          "type": "string"
+        },
+        "creative": {
+          "properties": {
+            "asins": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10,
+              "minItems": 3,
+              "type": "array"
+            },
+            "brandLogoAssetID": {
+              "type": "string"
+            },
+            "brandLogoCrop": {
+              "description": "The crop to apply to the selected Brand logo. A Brand logo must have minimum dimensions of 400x400. If a brandLogoAssetID is supplied but a crop is not, the crop will be defaulted to the whole image.",
+              "type": "object",
+              "properties": {
+                "top": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              }
+            },
+            "brandName": {
+              "maxLength": 30,
+              "minLength": 1,
+              "type": "string"
+            },
+            "landingPage": {
+              "properties": {
+                "pageType": {
+                  "description": "The BrandCollectionLandingPageType is used for brand collection ads, supporting only store page and product list landing pages.",
+                  "enum": [
+                    "PRODUCT_LIST",
+                    "STORE"
+                  ],
+                  "type": "string"
+                },
+                "url": {
+                  "description": "URL of an existing simple landing page or Store page for brand collection ads.\nIf the pageType is PRODUCT_LIST, the landing page must include the ASINs of at least three products that are\nadvertised as part of the campaign. Do not include this property in the request if the asins property is also\nincluded, these properties are mutually exclusive.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": {
+              "description": "Optional title for the collection. If not provided, title will be auto-generated.",
+              "maxLength": 32,
+              "type": "string"
+            }
+          },
+          "required": [
+            "asins",
+            "brandName"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "adId",
+        "creative"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/keywords",
+    "entity": "keywords",
+    "id": "keywordId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/json",
+    "accept": "application/vnd.sbkeywordresponse.v3+json",
+    "wrap": "array",
+    "key": "keywords",
+    "schema": {
+      "properties": {
+        "adGroupId": {
+          "description": "The identifier of an existing ad group to which the keyword is associated.",
+          "type": "integer"
+        },
+        "campaignId": {
+          "description": "The identifier of an existing campaign to which the keyword is associated.",
+          "type": "integer"
+        },
+        "keywordText": {
+          "type": "string",
+          "description": "The keyword text. The maximum number of words for this string is 10."
+        },
+        "nativeLanguageKeyword": {
+          "description": "The unlocalized keyword text in the preferred locale of the advertiser.",
+          "type": "string"
+        },
+        "nativeLanguageLocale": {
+          "description": "The locale preference of the advertiser. For example, if the advertiser’s preferred language is Simplified Chinese, set the locale to `zh_CN`. Supported locales include: Simplified Chinese (locale: zh_CN) for US, UK and CA. English (locale: en_GB) for DE, FR, IT and ES.",
+          "type": "string"
+        },
+        "matchType": {
+          "type": "string",
+          "description": "The match type. For more information, see [match types](https://advertising.amazon.com/help#GHTRFDZRJPW6764R) in the Amazon Ads support center.",
+          "enum": [
+            "broad",
+            "exact",
+            "phrase"
+          ]
+        },
+        "bid": {
+          "type": "number",
+          "description": "The bid associated with the keyword. Note that this value must be less than the budget associated with the Advertiser account. For more information, see [Keyword bid constraints by marketplace](https://advertising.amazon.com/API/docs/en-us/reference/concepts/limits#bid-constraints-by-marketplace)."
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/keywords",
+    "entity": "keywords",
+    "id": "keywordId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/json",
+    "accept": "application/vnd.sbkeywordresponse.v3+json",
+    "wrap": "array",
+    "key": "keywords",
+    "schema": {
+      "properties": {
+        "keywordId": {
+          "description": "The identifier of the keyword.",
+          "type": "integer"
+        },
+        "adGroupId": {
+          "description": "The identifier of an existing ad group to which the keyword is associated.",
+          "type": "integer"
+        },
+        "campaignId": {
+          "description": "The identifier of an existing campaign to which the keyword is associated.",
+          "type": "integer"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived",
+            "draft"
+          ]
+        },
+        "bid": {
+          "type": "number",
+          "description": "The bid associated with the keyword. Note that this value must be less than the budget associated with the Advertiser account. For more information, see the **Keyword bid constraints by marketplace** section of the [supported features](https://advertising.amazon.com/API/docs/v2/guides/supported_features) article."
+        }
+      },
+      "required": [
+        "keywordId",
+        "adGroupId",
+        "campaignId"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/negativeKeywords",
+    "entity": "negativeKeywords",
+    "id": "keywordId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/json",
+    "accept": "application/vnd.sbkeywordresponse.v3+json",
+    "wrap": "array",
+    "key": "negativeKeywords",
+    "schema": {
+      "properties": {
+        "adGroupId": {
+          "description": "The identifier of the ad group to which the negative keyword is associated.",
+          "type": "integer"
+        },
+        "campaignId": {
+          "description": "The identifier of the campaign to which the negative keyword is associated.",
+          "type": "integer"
+        },
+        "keywordText": {
+          "type": "string",
+          "description": "The keyword text. Maximum length is ten words if 'matchType' is 'negativeExact'. Maximum length is 4 words if 'matchType' is 'negativePhrase'"
+        },
+        "matchType": {
+          "type": "string",
+          "description": "The negative match type. For more information, see [negative keyword match types](https://advertising.amazon.com/help#GHTRFDZRJPW6764R) in the Amazon Ads support center.",
+          "enum": [
+            "negativeExact",
+            "negativePhrase"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/negativeKeywords",
+    "entity": "negativeKeywords",
+    "id": "keywordId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/json",
+    "accept": "application/vnd.sbkeywordresponse.v3+json",
+    "wrap": "array",
+    "key": "negativeKeywords",
+    "schema": {
+      "properties": {
+        "keywordId": {
+          "description": "The identifier of the negative keyword.",
+          "type": "integer"
+        },
+        "adGroupId": {
+          "description": "The identifier of the ad group to which the negative keyword is associated.",
+          "type": "integer"
+        },
+        "campaignId": {
+          "description": "The identifier of the campaign to which the negative keyword is associated.",
+          "type": "integer"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "archived",
+            "draft"
+          ],
+          "description": "The current state of the negative keyword."
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/targets",
+    "entity": "targets",
+    "id": "targetId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/json",
+    "accept": "application/vnd.sbcreatetargetsresponse.v3+json",
+    "wrap": "key",
+    "key": "targets",
+    "schema": {
+      "properties": {
+        "adGroupId": {
+          "type": "integer",
+          "description": "The identifier of an existing ad group. The newly created target is associated to this ad group."
+        },
+        "campaignId": {
+          "type": "integer",
+          "description": "The identifier of an existing campaign. The newly created target is associated to this campaign."
+        },
+        "expressions": {
+          "type": "array",
+          "items": {
+            "description": "A name value pair that defines a targeting expression. The `type` field defines the predicate. The `value` field defines the value to match for the predicate. ",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "asinCategorySameAs",
+                  "asinBrandSameAs",
+                  "asinPriceLessThan",
+                  "asinPriceBetween",
+                  "asinPriceGreaterThan",
+                  "asinReviewRatingLessThan",
+                  "asinReviewRatingBetween",
+                  "asinReviewRatingGreaterThan",
+                  "asinSameAs"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The text of the targeting expression. The `-` token defines a range. For example, `2-4` defines a range of 2, 3, and 4."
+              }
+            },
+            "type": "object"
+          }
+        },
+        "bid": {
+          "type": "number",
+          "description": "The associated bid. Note that this value must be less than the budget associated with the Advertiser account. For more information, see [supported features](https://advertising.amazon.com/API/docs/v2/guides/supported_features)."
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/targets",
+    "entity": "targets",
+    "id": "targetId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/json",
+    "accept": "application/vnd.updatetargetsresponse.v3+json",
+    "wrap": "key",
+    "key": "targets",
+    "schema": {
+      "properties": {
+        "targetId": {
+          "type": "integer",
+          "description": "The identifier of the target."
+        },
+        "adGroupId": {
+          "type": "integer",
+          "description": "The identifier of the ad group to which the target is associated."
+        },
+        "campaignId": {
+          "type": "integer",
+          "description": "The identifier of the campaign to which the target is associated."
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived",
+            "draft"
+          ]
+        },
+        "bid": {
+          "type": "number",
+          "description": "The associated bid. Note that this value must be less than the budget associated with the Advertiser account. For more information, see [supported features](https://advertising.amazon.com/API/docs/v2/guides/supported_features)."
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/negativeTargets",
+    "entity": "negativeTargets",
+    "id": "targetId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/json",
+    "accept": "application/vnd.sbcreatenegativetargetsrequest.v3+json",
+    "wrap": "key",
+    "key": "negativeTargets",
+    "schema": {
+      "properties": {
+        "adGroupId": {
+          "type": "integer",
+          "description": "The identifier of an existing ad group. The newly created target is associated to this ad group."
+        },
+        "campaignId": {
+          "type": "integer",
+          "description": "The identifier of an existing campaign. The newly created target is associated to this campaign."
+        },
+        "expressions": {
+          "type": "array",
+          "items": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "asinBrandSameAs",
+                  "asinSameAs"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The text of the negative expression."
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sb",
+    "path": "/sb/negativeTargets",
+    "entity": "negativeTargets",
+    "id": "targetId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/json",
+    "accept": "application/vnd.updatenegativetargetsresponse.v3+json",
+    "wrap": "key",
+    "key": "negativeTargets",
+    "schema": {
+      "properties": {
+        "targetId": {
+          "type": "integer",
+          "description": "The target identifier."
+        },
+        "adGroupId": {
+          "type": "integer",
+          "description": "The identifier of an existing ad group. The newly created target is associated to this ad group."
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived",
+            "draft"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/campaigns",
+    "entity": "campaigns",
+    "id": "campaignId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "campaigns",
+    "schema": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the campaign."
+        },
+        "budgetType": {
+          "type": "string",
+          "description": "The time period over which the amount specified in the `budget` property is allocated.",
+          "enum": [
+            "daily"
+          ]
+        },
+        "budget": {
+          "type": "number",
+          "description": "The amount of the budget."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The YYYYMMDD start date of the campaign. The date must be today or in the future."
+        },
+        "endDate": {
+          "type": "string",
+          "nullable": true,
+          "description": "The YYYYMMDD end date of the campaign."
+        },
+        "costType": {
+          "type": "string",
+          "description": "Determines how the campaign will bid and charge.\n|Name|Description|\n|----|----------|\n|cpc |[Default] The performance of this campaign is measured by the clicks triggered by the ad.|\n|vcpm |The performance of this campaign is measured by the viewed impressions triggered by the ad. |\n\nTo view minimum and maximum bids based on the costType, see [Limits](https://advertising.amazon.com/API/docs/en-us/",
+          "enum": [
+            "cpc",
+            "vcpm"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "description": "The state of the campaign.",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived"
+          ]
+        },
+        "portfolioId": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Identifier of the portfolio that will be associated with the campaign. If null then the campaign will be disassociated from existing portfolio. Campaigns with CPC and vCPM costType are supported."
+        },
+        "tactic": {
+          "type": "string",
+          "description": "The advertising tactic associated with the campaign. The following table lists available tactic names:\n|Tactic Name|Type|Description|\n|-----------|-----|-----------|\n|T00020     |Contextual targeting | Choose individual products to show your ads in placements related to those products.<br> Choose individual categories to show your ads in placements related to those categories on and off Amazon.|\n|",
+          "enum": [
+            "T00020",
+            "T00030"
+          ]
+        }
+      },
+      "required": [],
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/campaigns",
+    "entity": "campaigns",
+    "id": "campaignId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "campaigns",
+    "schema": {
+      "required": [
+        "campaignId"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the campaign."
+        },
+        "budgetType": {
+          "type": "string",
+          "description": "The time period over which the amount specified in the `budget` property is allocated.",
+          "enum": [
+            "daily"
+          ]
+        },
+        "budget": {
+          "type": "number",
+          "description": "The amount of the budget."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The YYYYMMDD start date of the campaign. The date must be today or in the future."
+        },
+        "endDate": {
+          "type": "string",
+          "nullable": true,
+          "description": "The YYYYMMDD end date of the campaign."
+        },
+        "costType": {
+          "type": "string",
+          "description": "Determines how the campaign will bid and charge.\n|Name|Description|\n|----|----------|\n|cpc |[Default] The performance of this campaign is measured by the clicks triggered by the ad.|\n|vcpm |The performance of this campaign is measured by the viewed impressions triggered by the ad. |\n\nTo view minimum and maximum bids based on the costType, see [Limits](https://advertising.amazon.com/API/docs/en-us/",
+          "enum": [
+            "cpc",
+            "vcpm"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "description": "The state of the campaign.",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived"
+          ]
+        },
+        "portfolioId": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Identifier of the portfolio that will be associated with the campaign. If null then the campaign will be disassociated from existing portfolio. Campaigns with CPC and vCPM costType are supported."
+        },
+        "campaignId": {
+          "type": "integer",
+          "description": "The identifier of the campaign."
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/adGroups",
+    "entity": "adGroups",
+    "id": "adGroupId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "adGroups",
+    "schema": {
+      "required": [
+        "campaignId",
+        "name",
+        "state"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the ad group."
+        },
+        "campaignId": {
+          "type": "integer",
+          "description": "The identifier of the campaign."
+        },
+        "defaultBid": {
+          "type": "number",
+          "description": "The amount of the default bid associated with the ad group. Used if no bid is specified."
+        },
+        "bidOptimization": {
+          "type": "string",
+          "description": "Bid Optimization for the Adgroup. Default behavior is to optimize for clicks.\n|Name|CostType|Description|\n|----|--------|-----------|\n|reach |vcpm|Optimize for viewable impressions. $1 is the minimum bid for vCPM.|\n|clicks |cpc|[Default] Optimize for page visits.|\n|conversions |cpc|Optimize for conversion.|",
+          "enum": [
+            "reach",
+            "clicks",
+            "conversions"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "description": "The state of the ad group.",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived"
+          ]
+        },
+        "creativeType": {
+          "type": "string",
+          "nullable": true,
+          "description": "The type of the associated creative. If the field is empty or null, a default value of IMAGE will be used. One ad group only supports one type (VIDEO or IMAGE) of creativeType at a time.\n|Name|Description|\n|----|-----------|\n|IMAGE |The creative will display static assets (e.g. headline, brandLogo or custom image).|\n|VIDEO |The creative will display video assets. This type of creative must have a ",
+          "enum": [
+            "IMAGE",
+            "VIDEO"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/adGroups",
+    "entity": "adGroups",
+    "id": "adGroupId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "adGroups",
+    "schema": {
+      "required": [
+        "adGroupId"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the ad group."
+        },
+        "campaignId": {
+          "type": "integer",
+          "description": "The identifier of the campaign."
+        },
+        "defaultBid": {
+          "type": "number",
+          "description": "The amount of the default bid associated with the ad group. Used if no bid is specified."
+        },
+        "bidOptimization": {
+          "type": "string",
+          "description": "Bid Optimization for the Adgroup. Default behavior is to optimize for clicks.\n|Name|CostType|Description|\n|----|--------|-----------|\n|reach |vcpm|Optimize for viewable impressions. $1 is the minimum bid for vCPM.|\n|clicks |cpc|[Default] Optimize for page visits.|\n|conversions |cpc|Optimize for conversion.|",
+          "enum": [
+            "reach",
+            "clicks",
+            "conversions"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "description": "The state of the ad group.",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived"
+          ]
+        },
+        "adGroupId": {
+          "type": "integer",
+          "description": "The identifier of the ad group."
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/productAds",
+    "entity": "productAds",
+    "id": "adId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "productAds",
+    "schema": {
+      "required": [
+        "campaignId",
+        "adGroupId",
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "description": "The state of the campaign associated with the product ad.",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived"
+          ]
+        },
+        "adGroupId": {
+          "type": "integer",
+          "description": "The identifier of the ad group."
+        },
+        "campaignId": {
+          "type": "integer",
+          "description": "The identifier of the campaign."
+        },
+        "landingPageURL": {
+          "type": "string",
+          "description": "The URL where customers will land after clicking on its link. Must be provided if a LandingPageType is set. Please note that if a single product ad sets the landing page url, only one product ad can be added to the ad group. This field is not supported when using ASIN or SKU fields.\n||Specifications|\n|------------------|------------------|\n|LandingPageType| Description|\n|STORE| The url should be i"
+        },
+        "landingPageType": {
+          "type": "string",
+          "description": "The type of the landingPage used. This field is completely optional and will be set in conjunction with the LandingPageURL to indicate the type of landing page that will be set. This field is not supported when using ASIN or SKU fields.",
+          "enum": [
+            "STORE",
+            "MOMENT",
+            "OFF_AMAZON_LINK"
+          ]
+        },
+        "adName": {
+          "type": "string",
+          "description": "The name of the ad. Note that this field is not supported when using ASIN or SKU fields."
+        },
+        "asin": {
+          "type": "string",
+          "description": "The ASIN of the product advertised by the product ad. Defined for vendors only."
+        },
+        "sku": {
+          "type": "string",
+          "description": "The SKU of the product advertised by the product ad. Defined for seller accounts only."
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/productAds",
+    "entity": "productAds",
+    "id": "adId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "productAds",
+    "schema": {
+      "required": [
+        "adId"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "description": "The state of the campaign associated with the product ad.",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived"
+          ]
+        },
+        "adId": {
+          "type": "integer",
+          "description": "The identifier of the product ad."
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/targets",
+    "entity": "targets",
+    "id": "targetId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "targets",
+    "schema": {
+      "required": [
+        "adGroupId",
+        "expressionType",
+        "expression"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived"
+          ]
+        },
+        "bid": {
+          "type": "number",
+          "description": "The bid will override the adGroup bid if specified. This field is not used for negative targeting clauses. The bid must be less than the maximum allowable bid for the campaign's marketplace; for a list of maximum allowable bids, find the [\"Bid constraints by marketplace\" table in our documentation overview](https://advertising.amazon.com/API/docs/en-us/concepts/limits#bid-constraints-by-marketplac",
+          "nullable": true,
+          "minimum": 0.02
+        },
+        "adGroupId": {
+          "type": "integer",
+          "description": "The identifier of the ad group."
+        },
+        "expressionType": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "auto"
+          ],
+          "description": "Tactic T00020 ad groups only allow manual targeting."
+        },
+        "expression": {
+          "type": "array",
+          "description": "The targeting expression to match against.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "description": "A predicate to match against in the targeting expression (only applicable to contextual targeting - T00020).\n\n* All IDs passed for category and brand-targeting predicates must be valid IDs in the Amazon Ads browse system.\n* Brand, price, and review predicates are optional and may only be specified if category is also specified.\n* Review predicates accept numbers between 0 and 5 and are inclusive.\n",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "asinSameAs",
+                      "asinCategorySameAs",
+                      "asinBrandSameAs",
+                      "asinPriceBetween",
+                      "asinPriceGreaterThan",
+                      "asinPriceLessThan",
+                      "asinReviewRatingLessThan",
+                      "asinReviewRatingGreaterThan",
+                      "asinReviewRatingBetween",
+                      "asinIsPrimeShippingEligible",
+                      "asinAgeRangeSameAs",
+                      "asinGenreSameAs",
+                      "similarProduct"
+                    ]
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "The value to be targeted."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "description": "A predicate to match against in the content targeting expression.",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "contentCategorySameAs"
+                    ]
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "The value to be targeted.\n\nThe following table shows all possible values of the `contentCategorySameAs` predicate.\n| Category              | Subcategory                             | Value                    |\n|-----------------------|-----------------------------------------|--------------------------|\n| Movies and Television | All Movies and Television               | amzn1.iab-content.SPSHQ5 |\n"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "description": "A behavioral event and list of targeting predicates that represents an audience to target (only applicable to audience targeting - T00030).\n\n* For manual ASIN-grain targeting, the value array must contain only, 'exactProduct', 'similarProduct', 'relatedProduct' and 'lookback' TargetingPredicateBase components. The 'lookback' is mandatory and the value should be set to '7', '14', '30', '60', '90', ",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "views",
+                      "audience",
+                      "purchases"
+                    ]
+                  },
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "description": "A predicate to match against inside the TargetingPredicateNested component (only applicable to audience targeting - T00030).\n\n* All IDs passed for category and brand-targeting predicates must be valid IDs in the Amazon Ads browse system.\n* Brand, price, and review predicates are optional and may only be specified if category is also specified.\n* Review predicates accept numbers between 0 and 5 and",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "asinCategorySameAs",
+                            "asinBrandSameAs",
+                            "asinPriceBetween",
+                            "asinPriceGreaterThan",
+                            "asinPriceLessThan",
+                            "asinReviewRatingLessThan",
+                            "asinReviewRatingGreaterThan",
+                            "asinReviewRatingBetween",
+                            "similarProduct",
+                            "exactProduct",
+                            "asinIsPrimeShippingEligible",
+                            "asinAgeRangeSameAs",
+                            "asinGenreSameAs",
+                            "audienceSameAs",
+                            "lookback",
+                            "negative",
+                            "relatedProduct"
+                          ]
+                        },
+                        "value": {
+                          "type": "string",
+                          "description": "The value to be targeted."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/targets",
+    "entity": "targets",
+    "id": "targetId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "targets",
+    "schema": {
+      "required": [
+        "targetId"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived"
+          ]
+        },
+        "bid": {
+          "type": "number",
+          "description": "The bid will override the adGroup bid if specified. This field is not used for negative targeting clauses. The bid must be less than the maximum allowable bid for the campaign's marketplace; for a list of maximum allowable bids, find the [\"Bid constraints by marketplace\" table in our documentation overview](https://advertising.amazon.com/API/docs/en-us/concepts/limits#bid-constraints-by-marketplac",
+          "nullable": true,
+          "minimum": 0.02
+        },
+        "targetId": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/negativeTargets",
+    "entity": "negativeTargets",
+    "id": "targetId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "negativeTargets",
+    "schema": {
+      "required": [
+        "adGroupId",
+        "expressionType",
+        "expression",
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived"
+          ]
+        },
+        "adGroupId": {
+          "type": "integer",
+          "description": "The identifier of the ad group."
+        },
+        "expression": {
+          "type": "array",
+          "description": "The expression to negatively match against.\n* Only one brand may be specified per targeting expression.\n* Only one asin may be specified per targeting expression.\n* To exclude a brand from a targeting expression, you must create a negative targeting expression in the same ad group as the positive targeting expression.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "The intent type. See the [targeting topic](https://advertising.amazon.com/help#GQCBASRVERXSARL3) in the Amazon Ads support center for more information.",
+                "enum": [
+                  "asinSameAs",
+                  "asinBrandSameAs"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "The value to be negatively targeted. Used only in manual expressions."
+              }
+            }
+          }
+        },
+        "expressionType": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "auto"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/negativeTargets",
+    "entity": "negativeTargets",
+    "id": "targetId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "negativeTargets",
+    "schema": {
+      "required": [
+        "targetId"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "paused",
+            "archived"
+          ]
+        },
+        "targetId": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/creatives",
+    "entity": "creatives",
+    "id": "creativeId",
+    "method": "POST",
+    "action": "create",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "creatives",
+    "schema": {
+      "type": "object",
+      "description": "Creative create model.",
+      "required": [
+        "adGroupId",
+        "properties"
+      ],
+      "properties": {
+        "adGroupId": {
+          "type": "number",
+          "description": "Unqiue identifier for the ad group associated with the creative."
+        },
+        "creativeType": {
+          "type": "string",
+          "nullable": true,
+          "description": "The type of the creative.\n|Name|Description|\n|----|-----------|\n|IMAGE |The creative will display static assets (e.g. headline, brandLogo or custom image).|\n|VIDEO |The creative will display video assets. This type of creative must have video assets provided. Only supported when using productAds with ASIN or SKU.|",
+          "enum": [
+            "IMAGE",
+            "VIDEO"
+          ]
+        },
+        "properties": {
+          "description": "Select customizations on your creative from any combination of headline, logo, custom image and backgrounds.",
+          "anyOf": [
+            {
+              "type": "object",
+              "description": "User-customizable properties of a creative with headline.",
+              "properties": {
+                "headline": {
+                  "type": "string",
+                  "maxLength": 50,
+                  "description": "A marketing phrase to display on the ad. This field is optional and mutable. Maximum number of characters allowed is 50."
+                },
+                "hasTermsAndConditions": {
+                  "type": "boolean",
+                  "description": "Indicates that the ad promotes a free product or service (e.g., 'buy one get one free' or 'free one-month trial') and has qualifying terms and conditions applicable to your customer. Only supported for productAds with landingPageType of OFF_AMAZON_LINK. LandingPageURL must link out to a page detailing terms and conditions or contain a link to those."
+                },
+                "originalHeadline": {
+                  "type": "string",
+                  "description": "The original headline submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `headline` will return the translated headline whereas `originalHeadline` will return the original headline. In all other cases, 'originalHeadline' and `headline` both will return the original headline."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "description": "User-customizable properties of a creative with a logo.",
+              "properties": {
+                "brandLogo": {
+                  "type": "object",
+                  "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                  "required": [
+                    "assetId",
+                    "assetVersion"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                    },
+                    "assetVersion": {
+                      "type": "string",
+                      "description": "The identifier of the particular image assetversion."
+                    },
+                    "croppingCoordinates": {
+                      "type": "object",
+                      "description": "Optional cropping coordinates to apply to the image.",
+                      "required": [
+                        "top",
+                        "left",
+                        "width",
+                        "height"
+                      ],
+                      "properties": {
+                        "top": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                        },
+                        "left": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel width of the cropping zone."
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel height of the cropping zone."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "description": "User-customizable properties of a custom image creative.",
+              "properties": {
+                "rectCustomImage": {
+                  "type": "object",
+                  "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                  "required": [
+                    "assetId",
+                    "assetVersion"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                    },
+                    "assetVersion": {
+                      "type": "string",
+                      "description": "The identifier of the particular image assetversion."
+                    },
+                    "croppingCoordinates": {
+                      "type": "object",
+                      "description": "Optional cropping coordinates to apply to the image.",
+                      "required": [
+                        "top",
+                        "left",
+                        "width",
+                        "height"
+                      ],
+                      "properties": {
+                        "top": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                        },
+                        "left": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel width of the cropping zone."
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel height of the cropping zone."
+                        }
+                      }
+                    }
+                  }
+                },
+                "squareCustomImage": {
+                  "type": "object",
+                  "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                  "required": [
+                    "assetId",
+                    "assetVersion"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                    },
+                    "assetVersion": {
+                      "type": "string",
+                      "description": "The identifier of the particular image assetversion."
+                    },
+                    "croppingCoordinates": {
+                      "type": "object",
+                      "description": "Optional cropping coordinates to apply to the image.",
+                      "required": [
+                        "top",
+                        "left",
+                        "width",
+                        "height"
+                      ],
+                      "properties": {
+                        "top": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                        },
+                        "left": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel width of the cropping zone."
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel height of the cropping zone."
+                        }
+                      }
+                    }
+                  }
+                },
+                "squareImages": {
+                  "type": "array",
+                  "description": "An optional collection of 1:1 square images which are displayed on the ad.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular image assetversion."
+                      },
+                      "croppingCoordinates": {
+                        "type": "object",
+                        "description": "Optional cropping coordinates to apply to the image.",
+                        "required": [
+                          "top",
+                          "left",
+                          "width",
+                          "height"
+                        ],
+                        "properties": {
+                          "top": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                          },
+                          "left": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                          },
+                          "width": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel width of the cropping zone."
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel height of the cropping zone."
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "horizontalImages": {
+                  "type": "array",
+                  "description": "An optional collection of 1.91:1 horizontal images which are displayed on the ad.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular image assetversion."
+                      },
+                      "croppingCoordinates": {
+                        "type": "object",
+                        "description": "Optional cropping coordinates to apply to the image.",
+                        "required": [
+                          "top",
+                          "left",
+                          "width",
+                          "height"
+                        ],
+                        "properties": {
+                          "top": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                          },
+                          "left": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                          },
+                          "width": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel width of the cropping zone."
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel height of the cropping zone."
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "verticalImages": {
+                  "type": "array",
+                  "description": "An optional collection of 9:16 vertical images which are displayed on the ad.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular image assetversion."
+                      },
+                      "croppingCoordinates": {
+                        "type": "object",
+                        "description": "Optional cropping coordinates to apply to the image.",
+                        "required": [
+                          "top",
+                          "left",
+                          "width",
+                          "height"
+                        ],
+                        "properties": {
+                          "top": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                          },
+                          "left": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                          },
+                          "width": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel width of the cropping zone."
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel height of the cropping zone."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "description": "User-customizable properties of a video creative. Use either the 'video' property for a single video, OR one or more of the aspect-ratio-specific collections (squareVideos, horizontalVideos, verticalVideos).",
+              "properties": {
+                "video": {
+                  "type": "object",
+                  "description": "This field denotes video which is displayed on the ad. This field is optional and mutable. A video asset must be provided for a VIDEO creative. Specific restrictions based on the video are listed in the following table.\n||Specifications|\n|------------------|------------------|\n|Maximum file size|500MB|\n|Aspect ratio|16:9|\n|Minimum duration|6s|\n|Maximum duration|45s|\n|Minimum frame size|1920x1080|\n",
+                  "required": [
+                    "assetId",
+                    "assetVersion"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "description": "The unique identifier of the video asset. This assetId comes from the Creative Asset Library."
+                    },
+                    "assetVersion": {
+                      "type": "string",
+                      "description": "The identifier of the particular video assetversion."
+                    },
+                    "originalAssetId": {
+                      "type": "string",
+                      "description": "The assetId of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetId` will return the assetId of the original video whereas `assetId` will return the assetId of the translated video. In all other cases, 'originalAssetId' and `assetId` both will return the assetId of the original video."
+                    },
+                    "originalAssetVersion": {
+                      "type": "string",
+                      "description": "The asset version of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetVersion` will return the asset version of the original video whereas `assetVersion` will return the asset version of the translated video. In all other cases, 'originalAssetVersion' and `assetVersion` both will return the asset version of the "
+                    }
+                  }
+                },
+                "squareVideos": {
+                  "type": "array",
+                  "description": "An optional collection of 1:1 square videos which are displayed on the ad. Currently, only one asset is supported in the array.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes video which is displayed on the ad. This field is optional and mutable. A video asset must be provided for a VIDEO creative. Specific restrictions based on the video are listed in the following table.\n||Specifications|\n|------------------|------------------|\n|Maximum file size|500MB|\n|Aspect ratio|16:9|\n|Minimum duration|6s|\n|Maximum duration|45s|\n|Minimum frame size|1920x1080|\n",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the video asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular video assetversion."
+                      },
+                      "originalAssetId": {
+                        "type": "string",
+                        "description": "The assetId of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetId` will return the assetId of the original video whereas `assetId` will return the assetId of the translated video. In all other cases, 'originalAssetId' and `assetId` both will return the assetId of the original video."
+                      },
+                      "originalAssetVersion": {
+                        "type": "string",
+                        "description": "The asset version of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetVersion` will return the asset version of the original video whereas `assetVersion` will return the asset version of the translated video. In all other cases, 'originalAssetVersion' and `assetVersion` both will return the asset version of the "
+                      }
+                    }
+                  }
+                },
+                "horizontalVideos": {
+                  "type": "array",
+                  "description": "An optional collection of 16:9 horizontal videos which are displayed on the ad. Currently, only one asset is supported in the array.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes video which is displayed on the ad. This field is optional and mutable. A video asset must be provided for a VIDEO creative. Specific restrictions based on the video are listed in the following table.\n||Specifications|\n|------------------|------------------|\n|Maximum file size|500MB|\n|Aspect ratio|16:9|\n|Minimum duration|6s|\n|Maximum duration|45s|\n|Minimum frame size|1920x1080|\n",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the video asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular video assetversion."
+                      },
+                      "originalAssetId": {
+                        "type": "string",
+                        "description": "The assetId of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetId` will return the assetId of the original video whereas `assetId` will return the assetId of the translated video. In all other cases, 'originalAssetId' and `assetId` both will return the assetId of the original video."
+                      },
+                      "originalAssetVersion": {
+                        "type": "string",
+                        "description": "The asset version of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetVersion` will return the asset version of the original video whereas `assetVersion` will return the asset version of the translated video. In all other cases, 'originalAssetVersion' and `assetVersion` both will return the asset version of the "
+                      }
+                    }
+                  }
+                },
+                "verticalVideos": {
+                  "type": "array",
+                  "description": "An optional collection of 9:16 vertical videos which are displayed on the ad. Currently, only one asset is supported in the array.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes video which is displayed on the ad. This field is optional and mutable. A video asset must be provided for a VIDEO creative. Specific restrictions based on the video are listed in the following table.\n||Specifications|\n|------------------|------------------|\n|Maximum file size|500MB|\n|Aspect ratio|16:9|\n|Minimum duration|6s|\n|Maximum duration|45s|\n|Minimum frame size|1920x1080|\n",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the video asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular video assetversion."
+                      },
+                      "originalAssetId": {
+                        "type": "string",
+                        "description": "The assetId of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetId` will return the assetId of the original video whereas `assetId` will return the assetId of the translated video. In all other cases, 'originalAssetId' and `assetId` both will return the assetId of the original video."
+                      },
+                      "originalAssetVersion": {
+                        "type": "string",
+                        "description": "The asset version of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetVersion` will return the asset version of the original video whereas `assetVersion` will return the asset version of the translated video. In all other cases, 'originalAssetVersion' and `assetVersion` both will return the asset version of the "
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "description": "User-customizable properties of a creative with background. Only supported for productAds with landingPageType of OFF_AMAZON_LINK.",
+              "properties": {
+                "backgrounds": {
+                  "type": "array",
+                  "description": "An optional collection of backgrounds which are displayed on the ad.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes background which are displayed on the ad. This field is optional and mutable.",
+                    "properties": {
+                      "color": {
+                        "type": "string",
+                        "description": "The standard HTML hex color codes of the background (e.g. '#3cb371')."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "consentToTranslate": {
+          "type": "boolean",
+          "description": "If set to true and the headline and/or video are not in the marketplace's default language, Amazon will attempt to translate them to the marketplace's default language. If Amazon is unable to translate them, the ad will be rejected by moderation. We only support translating headlines and videos from English to German, French, Italian, Spanish, Japanese, and Dutch."
+        }
+      }
+    }
+  },
+  {
+    "family": "sd",
+    "path": "/sd/creatives",
+    "entity": "creatives",
+    "id": "creativeId",
+    "method": "PUT",
+    "action": "update",
+    "media": "application/json",
+    "accept": "application/json",
+    "wrap": "array",
+    "key": "creatives",
+    "schema": {
+      "type": "object",
+      "description": "Creative update model.",
+      "required": [
+        "creativeId",
+        "properties"
+      ],
+      "properties": {
+        "creativeId": {
+          "type": "number",
+          "description": "Unique identifier of the creative."
+        },
+        "creativeType": {
+          "type": "string",
+          "nullable": true,
+          "description": "The type of the creative.\n|Name|Description|\n|----|-----------|\n|IMAGE |The creative will display static assets (e.g. headline, brandLogo or custom image).|\n|VIDEO |The creative will display video assets. This type of creative must have video assets provided. Only supported when using productAds with ASIN or SKU.|",
+          "enum": [
+            "IMAGE",
+            "VIDEO"
+          ]
+        },
+        "properties": {
+          "description": "Select customizations on your creative from any combination of headline, logo, custom image and backgrounds.",
+          "anyOf": [
+            {
+              "type": "object",
+              "description": "User-customizable properties of a creative with headline.",
+              "properties": {
+                "headline": {
+                  "type": "string",
+                  "maxLength": 50,
+                  "description": "A marketing phrase to display on the ad. This field is optional and mutable. Maximum number of characters allowed is 50."
+                },
+                "hasTermsAndConditions": {
+                  "type": "boolean",
+                  "description": "Indicates that the ad promotes a free product or service (e.g., 'buy one get one free' or 'free one-month trial') and has qualifying terms and conditions applicable to your customer. Only supported for productAds with landingPageType of OFF_AMAZON_LINK. LandingPageURL must link out to a page detailing terms and conditions or contain a link to those."
+                },
+                "originalHeadline": {
+                  "type": "string",
+                  "description": "The original headline submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `headline` will return the translated headline whereas `originalHeadline` will return the original headline. In all other cases, 'originalHeadline' and `headline` both will return the original headline."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "description": "User-customizable properties of a creative with a logo.",
+              "properties": {
+                "brandLogo": {
+                  "type": "object",
+                  "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                  "required": [
+                    "assetId",
+                    "assetVersion"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                    },
+                    "assetVersion": {
+                      "type": "string",
+                      "description": "The identifier of the particular image assetversion."
+                    },
+                    "croppingCoordinates": {
+                      "type": "object",
+                      "description": "Optional cropping coordinates to apply to the image.",
+                      "required": [
+                        "top",
+                        "left",
+                        "width",
+                        "height"
+                      ],
+                      "properties": {
+                        "top": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                        },
+                        "left": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel width of the cropping zone."
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel height of the cropping zone."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "description": "User-customizable properties of a custom image creative.",
+              "properties": {
+                "rectCustomImage": {
+                  "type": "object",
+                  "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                  "required": [
+                    "assetId",
+                    "assetVersion"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                    },
+                    "assetVersion": {
+                      "type": "string",
+                      "description": "The identifier of the particular image assetversion."
+                    },
+                    "croppingCoordinates": {
+                      "type": "object",
+                      "description": "Optional cropping coordinates to apply to the image.",
+                      "required": [
+                        "top",
+                        "left",
+                        "width",
+                        "height"
+                      ],
+                      "properties": {
+                        "top": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                        },
+                        "left": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel width of the cropping zone."
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel height of the cropping zone."
+                        }
+                      }
+                    }
+                  }
+                },
+                "squareCustomImage": {
+                  "type": "object",
+                  "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                  "required": [
+                    "assetId",
+                    "assetVersion"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                    },
+                    "assetVersion": {
+                      "type": "string",
+                      "description": "The identifier of the particular image assetversion."
+                    },
+                    "croppingCoordinates": {
+                      "type": "object",
+                      "description": "Optional cropping coordinates to apply to the image.",
+                      "required": [
+                        "top",
+                        "left",
+                        "width",
+                        "height"
+                      ],
+                      "properties": {
+                        "top": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                        },
+                        "left": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel width of the cropping zone."
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Pixel height of the cropping zone."
+                        }
+                      }
+                    }
+                  }
+                },
+                "squareImages": {
+                  "type": "array",
+                  "description": "An optional collection of 1:1 square images which are displayed on the ad.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular image assetversion."
+                      },
+                      "croppingCoordinates": {
+                        "type": "object",
+                        "description": "Optional cropping coordinates to apply to the image.",
+                        "required": [
+                          "top",
+                          "left",
+                          "width",
+                          "height"
+                        ],
+                        "properties": {
+                          "top": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                          },
+                          "left": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                          },
+                          "width": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel width of the cropping zone."
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel height of the cropping zone."
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "horizontalImages": {
+                  "type": "array",
+                  "description": "An optional collection of 1.91:1 horizontal images which are displayed on the ad.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular image assetversion."
+                      },
+                      "croppingCoordinates": {
+                        "type": "object",
+                        "description": "Optional cropping coordinates to apply to the image.",
+                        "required": [
+                          "top",
+                          "left",
+                          "width",
+                          "height"
+                        ],
+                        "properties": {
+                          "top": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                          },
+                          "left": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                          },
+                          "width": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel width of the cropping zone."
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel height of the cropping zone."
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "verticalImages": {
+                  "type": "array",
+                  "description": "An optional collection of 9:16 vertical images which are displayed on the ad.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes image which is displayed on the ad. This can either be a brand logo or a custom image. This field is optional and mutable. For custom image, both rectCustomImage and squareCustomImage should use the same asset id and asset version. Specific restrictions based on the Image type are listed in the following table.\n|Image type|Maximum file size|Minimum width|Minimum height|Accepted ",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the image asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular image assetversion."
+                      },
+                      "croppingCoordinates": {
+                        "type": "object",
+                        "description": "Optional cropping coordinates to apply to the image.",
+                        "required": [
+                          "top",
+                          "left",
+                          "width",
+                          "height"
+                        ],
+                        "properties": {
+                          "top": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the top edge of the cropping zone to the top edge of the original image."
+                          },
+                          "left": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel distance from the left edge of the cropping zone to the left edge of the original image."
+                          },
+                          "width": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel width of the cropping zone."
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Pixel height of the cropping zone."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "description": "User-customizable properties of a video creative. Use either the 'video' property for a single video, OR one or more of the aspect-ratio-specific collections (squareVideos, horizontalVideos, verticalVideos).",
+              "properties": {
+                "video": {
+                  "type": "object",
+                  "description": "This field denotes video which is displayed on the ad. This field is optional and mutable. A video asset must be provided for a VIDEO creative. Specific restrictions based on the video are listed in the following table.\n||Specifications|\n|------------------|------------------|\n|Maximum file size|500MB|\n|Aspect ratio|16:9|\n|Minimum duration|6s|\n|Maximum duration|45s|\n|Minimum frame size|1920x1080|\n",
+                  "required": [
+                    "assetId",
+                    "assetVersion"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "description": "The unique identifier of the video asset. This assetId comes from the Creative Asset Library."
+                    },
+                    "assetVersion": {
+                      "type": "string",
+                      "description": "The identifier of the particular video assetversion."
+                    },
+                    "originalAssetId": {
+                      "type": "string",
+                      "description": "The assetId of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetId` will return the assetId of the original video whereas `assetId` will return the assetId of the translated video. In all other cases, 'originalAssetId' and `assetId` both will return the assetId of the original video."
+                    },
+                    "originalAssetVersion": {
+                      "type": "string",
+                      "description": "The asset version of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetVersion` will return the asset version of the original video whereas `assetVersion` will return the asset version of the translated video. In all other cases, 'originalAssetVersion' and `assetVersion` both will return the asset version of the "
+                    }
+                  }
+                },
+                "squareVideos": {
+                  "type": "array",
+                  "description": "An optional collection of 1:1 square videos which are displayed on the ad. Currently, only one asset is supported in the array.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes video which is displayed on the ad. This field is optional and mutable. A video asset must be provided for a VIDEO creative. Specific restrictions based on the video are listed in the following table.\n||Specifications|\n|------------------|------------------|\n|Maximum file size|500MB|\n|Aspect ratio|16:9|\n|Minimum duration|6s|\n|Maximum duration|45s|\n|Minimum frame size|1920x1080|\n",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the video asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular video assetversion."
+                      },
+                      "originalAssetId": {
+                        "type": "string",
+                        "description": "The assetId of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetId` will return the assetId of the original video whereas `assetId` will return the assetId of the translated video. In all other cases, 'originalAssetId' and `assetId` both will return the assetId of the original video."
+                      },
+                      "originalAssetVersion": {
+                        "type": "string",
+                        "description": "The asset version of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetVersion` will return the asset version of the original video whereas `assetVersion` will return the asset version of the translated video. In all other cases, 'originalAssetVersion' and `assetVersion` both will return the asset version of the "
+                      }
+                    }
+                  }
+                },
+                "horizontalVideos": {
+                  "type": "array",
+                  "description": "An optional collection of 16:9 horizontal videos which are displayed on the ad. Currently, only one asset is supported in the array.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes video which is displayed on the ad. This field is optional and mutable. A video asset must be provided for a VIDEO creative. Specific restrictions based on the video are listed in the following table.\n||Specifications|\n|------------------|------------------|\n|Maximum file size|500MB|\n|Aspect ratio|16:9|\n|Minimum duration|6s|\n|Maximum duration|45s|\n|Minimum frame size|1920x1080|\n",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the video asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular video assetversion."
+                      },
+                      "originalAssetId": {
+                        "type": "string",
+                        "description": "The assetId of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetId` will return the assetId of the original video whereas `assetId` will return the assetId of the translated video. In all other cases, 'originalAssetId' and `assetId` both will return the assetId of the original video."
+                      },
+                      "originalAssetVersion": {
+                        "type": "string",
+                        "description": "The asset version of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetVersion` will return the asset version of the original video whereas `assetVersion` will return the asset version of the translated video. In all other cases, 'originalAssetVersion' and `assetVersion` both will return the asset version of the "
+                      }
+                    }
+                  }
+                },
+                "verticalVideos": {
+                  "type": "array",
+                  "description": "An optional collection of 9:16 vertical videos which are displayed on the ad. Currently, only one asset is supported in the array.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes video which is displayed on the ad. This field is optional and mutable. A video asset must be provided for a VIDEO creative. Specific restrictions based on the video are listed in the following table.\n||Specifications|\n|------------------|------------------|\n|Maximum file size|500MB|\n|Aspect ratio|16:9|\n|Minimum duration|6s|\n|Maximum duration|45s|\n|Minimum frame size|1920x1080|\n",
+                    "required": [
+                      "assetId",
+                      "assetVersion"
+                    ],
+                    "properties": {
+                      "assetId": {
+                        "type": "string",
+                        "description": "The unique identifier of the video asset. This assetId comes from the Creative Asset Library."
+                      },
+                      "assetVersion": {
+                        "type": "string",
+                        "description": "The identifier of the particular video assetversion."
+                      },
+                      "originalAssetId": {
+                        "type": "string",
+                        "description": "The assetId of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetId` will return the assetId of the original video whereas `assetId` will return the assetId of the translated video. In all other cases, 'originalAssetId' and `assetId` both will return the assetId of the original video."
+                      },
+                      "originalAssetVersion": {
+                        "type": "string",
+                        "description": "The asset version of the original video submitted by the advertiser. If 'consentToTranslate' is set to true and translation is SUCCESSFUL then `originalAssetVersion` will return the asset version of the original video whereas `assetVersion` will return the asset version of the translated video. In all other cases, 'originalAssetVersion' and `assetVersion` both will return the asset version of the "
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "description": "User-customizable properties of a creative with background. Only supported for productAds with landingPageType of OFF_AMAZON_LINK.",
+              "properties": {
+                "backgrounds": {
+                  "type": "array",
+                  "description": "An optional collection of backgrounds which are displayed on the ad.",
+                  "items": {
+                    "type": "object",
+                    "description": "This field denotes background which are displayed on the ad. This field is optional and mutable.",
+                    "properties": {
+                      "color": {
+                        "type": "string",
+                        "description": "The standard HTML hex color codes of the background (e.g. '#3cb371')."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+]

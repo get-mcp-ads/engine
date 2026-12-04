@@ -1,0 +1,13 @@
+import { appUrl } from "./urls";
+import type { Env } from "./types";
+import { BUSINESS_APP_HTML } from "./business-app-markup";
+import { fingerprint } from "./fingerprint";
+import { UI_MIME_TYPE } from "./client";
+import { openaiResourceMeta } from "./openai-ui";
+const BASE="ui://getmcpads/business-review";
+let uri:string|null=null;
+export const businessAppUri=()=>uri??=BASE+"/"+fingerprint(BUSINESS_APP_HTML);
+export const isBusinessAppUri=(v:string)=>v===BASE||v.startsWith(BASE+"/");
+export const BUSINESS_APP_RESOURCE={get uri(){return businessAppUri();},name:"business-review",mimeType:UI_MIME_TYPE,description:"Private cross-source business review, evidence and decision journal. Complete structured/text tools also work without UI."};
+export const businessUiMeta=()=>({ui:{resourceUri:businessAppUri(),visibility:["model","app"]}});
+export const businessAppContents=(requested=businessAppUri(),env:Pick<Env,"APP_BASE_URL">={})=>({contents:[{uri:requested,mimeType:UI_MIME_TYPE,text:BUSINESS_APP_HTML.split("__LOGO_BASE__").join(appUrl(env,"/home/assets/")??""),_meta:{ui:{prefersBorder:true,csp:{resourceDomains:[],connectDomains:[]}},...openaiResourceMeta("A business or landing-page review is displayed with its sources, evidence and decision journal. Breakdown rows the person ticks arrive as attachments plus one background block with their exact source and row IDs. Never add figures across sources or currencies.",["inline","fullscreen"])}}]});

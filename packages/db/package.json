@@ -1,0 +1,60 @@
+{
+  "name": "@get-mcp-ads/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./client": "./src/client.ts",
+    "./crypto": "./src/crypto.ts",
+    "./plans": "./src/plans.ts",
+    "./rtbhouse": "./src/rtbhouse.ts",
+    "./adjust": "./src/adjust.ts",
+    "./shopify": "./src/shopify.ts",
+    "./shopify-tokens": "./src/shopify-tokens.ts",
+    "./x-ads": "./src/x-ads.ts",
+    "./x-ads-tokens": "./src/x-ads-tokens.ts",
+    "./linkedin-tokens": "./src/linkedin-tokens.ts",
+    "./amazon-ads": "./src/amazon-ads.ts",
+    "./amazon-ads-tokens": "./src/amazon-ads-tokens.ts",
+    "./apple-ads": "./src/apple-ads.ts",
+    "./apple-connection": "./src/apple-connection.ts",
+    "./launcher": "./src/launcher.ts",
+    "./composio": "./src/composio.ts",
+    "./figma": "./src/figma.ts",
+    "./figma-grants": "./src/figma-grants.ts",
+    "./frameio": "./src/frameio.ts",
+    "./keepeek": "./src/keepeek.ts",
+    "./workspaces": "./src/workspaces.ts",
+    "./audit": "./src/audit.ts",
+    "./measurement": "./src/measurement.ts",
+    "./oauth": "./src/oauth.ts",
+    "./rate-policy": "./src/rate-policy.ts",
+    "./client-memory": "./src/client-memory.ts",
+    "./report-brand": "./src/report-brand.ts",
+    "./plugin-data": "./src/plugin-data.ts",
+    "./openai-ads": "./src/openai-ads.ts",
+    "./openai-ads-mutations": "./src/openai-ads-mutations.ts",
+    "./google-oauth": "./src/google-oauth.ts",
+    "./local-auth": "./src/local-auth.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "generate": "drizzle-kit generate",
+    "push": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.1",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^5.9.2"
+  },
+  "license": "AGPL-3.0-only"
+}

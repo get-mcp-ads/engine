@@ -1,0 +1,29 @@
+{
+  "timeZone": "Etc/UTC",
+  "runtimeVersion": "V8",
+  "exceptionLogging": "NONE",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/script.external_request"
+  ],
+  "urlFetchWhitelist": [
+    "https://api.example.com/"
+  ],
+  "dataStudio": {
+    "name": "Get MCP Ads",
+    "logoUrl": "https://app.example.com/brand/get-mcp-ads-oauth-120.png",
+    "company": "Get MCP Ads",
+    "companyUrl": "https://app.example.com",
+    "addonUrl": "https://app.example.com",
+    "supportUrl": "https://app.example.com",
+    "description": "Visualize complete, scheduled marketing data snapshots from Get MCP Ads.",
+    "sources": [
+      "GET_MCP_ADS"
+    ],
+    "authType": [
+      "KEY"
+    ],
+    "feeType": [
+      "FREE"
+    ]
+  }
+}

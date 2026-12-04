@@ -1,0 +1,91 @@
+const field = (key: string, group: string) => ({
+  key,
+  name: key.replaceAll("_", " "),
+  apiField: key,
+  category: group,
+  type: "native",
+  format: "number",
+});
+export const X_ALERT_METRICS = [
+  ...[
+    "impressions",
+    "engagements",
+    "clicks",
+    "link_clicks",
+    "app_clicks",
+    "card_engagements",
+    "carousel_swipes",
+    "follows",
+    "likes",
+    "replies",
+    "retweets",
+  ].map((k) => field(k, "ENGAGEMENT")),
+  ...["billed_charge_local_micro", "billed_engagements"].map((k) =>
+    field(k, "BILLING"),
+  ),
+  ...[
+    "video_15s_views",
+    "video_3s100pct_views",
+    "video_6s_views",
+    "video_content_starts",
+    "video_content_starts_with_50_ptc_view",
+    "video_cta_clicks",
+    "video_mrc_views",
+    "video_total_views",
+    "video_views_25",
+    "video_views_50",
+    "video_views_75",
+    "video_views_100",
+    "video_views_25_with_50_ptc_view",
+    "video_views_50_with_50_ptc_view",
+    "video_views_75_with_50_ptc_view",
+    "video_views_100_with_50_ptc_view",
+  ].map((k) => field(k, "VIDEO")),
+  ...[
+    "add_to_carts",
+    "add_to_wishlists",
+    "checkouts_initiated",
+    "content_views",
+    "custom",
+    "downloads",
+    "landing_page_views",
+    "payment_info_additions",
+    "purchases",
+    "searches",
+    "sessions",
+    "sign_ups",
+    "site_visits",
+    "subscriptions",
+  ].flatMap((k) =>
+    ["metric", "post_engagement", "post_view"].map((a) =>
+      field(`conversion_${k}.${a}`, "WEB_CONVERSION"),
+    ),
+  ),
+  ...Object.entries({
+    spend: ["billed_charge_local_micro"],
+    cpc: ["billed_charge_local_micro", "clicks"],
+    cpm: ["billed_charge_local_micro", "impressions"],
+    cpa: ["billed_charge_local_micro", "conversion_purchases.metric"],
+    ctr: ["clicks", "impressions"],
+    engagement_rate: ["engagements", "impressions"],
+    cost_per_link_click: ["billed_charge_local_micro", "link_clicks"],
+    video_completion_rate: ["video_views_100", "video_content_starts"],
+  }).map(([key, requiredFields]) => ({
+    key,
+    name: key.replaceAll("_", " "),
+    apiField: key,
+    type: "calculated",
+    format: ["ctr", "engagement_rate", "video_completion_rate"].includes(key)
+      ? "percentage"
+      : "currency",
+    requiredFields,
+  })),
+];
+export const X_ALERT_DIMENSIONS = [
+  {
+    key: "placement",
+    name: "Placement",
+    apiField: "placement",
+    category: "delivery",
+  },
+];

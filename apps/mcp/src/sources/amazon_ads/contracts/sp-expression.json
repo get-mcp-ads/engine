@@ -1,0 +1,32 @@
+{
+  "properties": {
+    "type": {
+      "description": "The type of targeting expression. You can specify values for the following predicates:\n| Predicate | Description |\n| --- | --- |\n| `ASIN_CATEGORY_SAME_AS` | Target the category that is the same as the category expressed. |\n| `ASIN_BRAND_SAME_AS` | Target the brand that is the same as the brand expressed. |\n| `ASIN_PRICE_LESS_THAN` | Target a price that is less than the price expressed. |\n| `ASIN_P",
+      "enum": [
+        "ASIN_AGE_RANGE_SAME_AS",
+        "ASIN_BRAND_SAME_AS",
+        "ASIN_CATEGORY_SAME_AS",
+        "ASIN_EXPANDED_FROM",
+        "ASIN_GENRE_SAME_AS",
+        "ASIN_IS_PRIME_SHIPPING_ELIGIBLE",
+        "ASIN_PRICE_BETWEEN",
+        "ASIN_PRICE_GREATER_THAN",
+        "ASIN_PRICE_LESS_THAN",
+        "ASIN_REVIEW_RATING_BETWEEN",
+        "ASIN_REVIEW_RATING_GREATER_THAN",
+        "ASIN_REVIEW_RATING_LESS_THAN",
+        "ASIN_SAME_AS",
+        "KEYWORD_GROUP_SAME_AS"
+      ],
+      "type": "string"
+    },
+    "value": {
+      "description": "The expression value",
+      "type": "string"
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "type": "object"
+}

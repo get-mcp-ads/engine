@@ -1,0 +1,46 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import worker from "../src/index";
+import * as db from "../src/db";
+import * as oauth from "../src/oauth";
+import * as rate from "../src/rate-limit";
+import { encryptToken } from "../src/crypto";
+import type { Sql } from "../src/db";
+
+const clients: Client[] = [];
+afterEach(async () => { await Promise.all(clients.splice(0).map(c => c.close())); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+it("runs Apple reads, preview and confirmed paused creation through the SDK, real credential decryption and Worker", async () => {
+  const key = "de".repeat(32);
+  const row = { id: "connection", platform: "apple_ads", account_ids: ["100"], encrypted_access_token: await encryptToken("fixture-apple-token", key), encrypted_refresh_token: null, metadata: { expiresAt: new Date(Date.now() + 3_600_000).toISOString() } };
+  const sql = vi.fn(async (s: TemplateStringsArray) => s.join("").includes("FROM ad_connections") ? [row] : []) as unknown as Sql;
+  vi.spyOn(db, "sqlFor").mockReturnValue(sql);
+  const account = { orgId: "apple-fixture", clerkUserId: "user", plan: "enterprise" as const, orgCreatedAt: "2026-01-01", dev: true };
+  vi.spyOn(oauth, "authenticateBearer").mockResolvedValue(account);
+  vi.spyOn(oauth, "touchToken").mockResolvedValue();
+  vi.spyOn(rate, "reserveRate").mockResolvedValue({ ok: true });
+  const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+    expect(init?.headers).toMatchObject({ Authorization: "Bearer fixture-apple-token", "X-AP-Context": "adAccountId=100" });
+    if (url.endsWith("/ad-accounts/100")) return Response.json({ result: { id: 100, currency: "EUR", timezone: "Europe/Paris" } });
+    if (url.endsWith("/campaigns") && init?.method === "POST") return Response.json({ result: { id: 11, ...JSON.parse(String(init.body)) } });
+    throw new Error("Unexpected API request");
+  }); vi.stubGlobal("fetch", fetcher);
+  const client = new Client({ name: "Apple integration test", version: "1" }); clients.push(client);
+  await client.connect(new StreamableHTTPClientTransport(new URL("https://mcp.test/mcp"), { requestInit: { headers: { authorization: "Bearer fixture" } }, fetch: (input, init) => worker.fetch(new Request(input, init), { TOKEN_ENCRYPTION_KEY: key }) }));
+  expect((await client.listTools()).tools.some(t => t.name === "apple_ads_get_account")).toBe(true);
+  expect((await client.listTools()).tools.some(t => t.name === "apple_ads_create_campaign")).toBe(false);
+  const found = await client.callTool({ name: "search_tools", arguments: { query: "apple_ads_create_campaign" } });
+  expect(JSON.stringify(found.content)).toContain("apple_ads_create_campaign");
+  const args = { adAccountId: "100", name: "MCP test", adamId: "123", dailyBudget: { amount: "1.00", currency: "EUR" }, countries: ["FR"] };
+  const preview = await client.callTool({ name: "run_write_tool", arguments: { name: "apple_ads_create_campaign", arguments: args } });
+  expect(preview.isError).not.toBe(true); expect(JSON.stringify(preview.content)).toContain("PAUSED");
+  expect(fetcher.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
+  const applied = await client.callTool({ name: "run_write_tool", arguments: { name: "apple_ads_create_campaign", arguments: { ...args, confirm: true } } });
+  expect(applied.isError).not.toBe(true);
+  const appliedText = (applied.content as { type: string; text?: string }[]).find(c => c.type === "text")?.text;
+  expect(JSON.parse(appliedText!)).toMatchObject({ applied: true, result: { status: "PAUSED" } });
+  expect(fetcher.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+  fetcher.mockClear();
+  const foreign = await client.callTool({ name: "run_write_tool", arguments: { name: "apple_ads_create_campaign", arguments: { ...args, adAccountId: "999", confirm: true } } });
+  expect(foreign.isError).toBe(true); expect(JSON.stringify(foreign)).toContain("ACCOUNT_NOT_ALLOWED"); expect(fetcher).not.toHaveBeenCalled();
+});

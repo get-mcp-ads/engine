@@ -1,0 +1,7 @@
+.preview/
+.clerk/
+.env.local
+
+# Wizard handoff is local installation context, not application source.
+.posthog/
+.claude/skills/integration-nextjs-app-router/

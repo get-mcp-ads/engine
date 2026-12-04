@@ -1,0 +1,21 @@
+client_id = "your-shopify-client-id"
+name = "Get MCP Ads"
+application_url = "https://app.example.com/oauth/shopify/start"
+embedded = false
+
+[access_scopes]
+scopes = "read_products,write_products,read_inventory,write_inventory,read_locations,read_orders,read_customers,read_discounts,write_discounts"
+
+[auth]
+redirect_urls = ["https://app.example.com/oauth/shopify/callback"]
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  topics = ["app/uninstalled"]
+  uri = "https://app.example.com/api/webhooks/shopify"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "https://app.example.com/api/webhooks/shopify"

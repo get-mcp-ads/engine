@@ -1,0 +1,35 @@
+{
+  "name": "@get-mcp-ads/mcp",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:apps": "vitest run test/mcp-app-integration.test.ts test/creative-app.test.ts test/creative-app-sizing.test.ts test/daily-trends-app.test.ts test/creative-kpi-action.test.ts test/sheet-app-interaction.test.ts src/sheet-app.test.ts test/launcher/app-interaction.test.ts test/launcher/source-app-v8.test.ts test/business-gateway.test.ts test/landing-gateway.test.ts test/sheet-gateway.test.ts test/launcher/gateway.test.ts && node test/mcp-apps-browser.mjs"
+  },
+  "dependencies": {
+    "@get-mcp-ads/data": "workspace:*",
+    "@get-mcp-ads/db": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@neondatabase/serverless": "^1.1.0",
+    "ajv": "8.18.0",
+    "fflate": "0.8.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "24.13.3",
+    "@types/pg": "^8.23.1",
+    "jsdom": "^26.1.0",
+    "pg": "^8.23.0",
+    "standardwebhooks": "1.1.1",
+    "typescript": "^5.9.2",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.171.0"
+  },
+  "license": "AGPL-3.0-only"
+}

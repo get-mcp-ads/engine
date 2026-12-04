@@ -1,0 +1,44 @@
+name = "getmcpads-mcp"
+main = "src/worker.ts"
+compatibility_date = "2026-08-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "production"
+MCP_PUBLIC_URL = "https://mcp.example.com/mcp"
+MCP_ISSUER = "https://mcp.example.com"
+APP_BASE_URL = "https://app.example.com"
+ADS_OPENAI_ENABLED = "false"
+ADS_OPENAI_WRITES_ENABLED = "false"
+ADS_OPENAI_ACTIVATION_ENABLED = "false"
+ADS_META_READ_ONLY = "false"
+LAUNCHER_MODE = "sandbox"
+LAUNCHER_STORAGE_LIMIT_BYTES = "100000000000"
+ADS_AMAZON_MCP_ENABLED = "false"
+ADS_REDDIT_MCP_ENABLED = "false"
+ADS_BING_MCP_ENABLED = "false"
+ADS_BING_PRODUCTION_WRITES_ENABLED = "false"
+
+[triggers]
+crons = ["17 * * * *", "*/5 * * * *"]
+
+[[services]]
+binding = "DATA_CONTROL"
+service = "getmcpads-data"
+entrypoint = "DataControlGateway"
+
+[[r2_buckets]]
+binding = "LAUNCHER_MEDIA"
+bucket_name = "getmcpads-launcher-media"
+
+[[queues.producers]]
+binding = "LAUNCHER_QUEUE"
+queue = "getmcpads-launcher-jobs"
+
+[[queues.consumers]]
+queue = "getmcpads-launcher-jobs"
+max_batch_size = 1
+max_batch_timeout = 1
+max_retries = 4
+max_concurrency = 100
+dead_letter_queue = "getmcpads-launcher-dead-letter"

@@ -1,0 +1,122 @@
+[
+  {
+    "plan": "pro",
+    "scope": "meta",
+    "alerts": false,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_client_memory get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources get_team import_launcher_media list_accounts meta_get_campaigns meta_get_insights open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives update_plugin_settings"
+  },
+  {
+    "plan": "pro",
+    "scope": "tiktok",
+    "alerts": false,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_client_memory get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources import_launcher_media list_accounts note_event open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives tiktok_get_campaigns tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "pro",
+    "scope": "meta_tiktok",
+    "alerts": false,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources get_team import_launcher_media list_accounts meta_get_insights open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "pro",
+    "scope": "all",
+    "alerts": false,
+    "names": "amazon_ads_get_report change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review ga4_run_report get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sources get_team google_ads_get_insights gsc_query_search_analytics import_launcher_media list_accounts meta_get_insights open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export pinterest_get_delivery_metrics prepare_campaign_launch publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "team",
+    "scope": "meta",
+    "alerts": false,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_client_memory get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources get_team import_launcher_media list_accounts meta_get_campaigns meta_get_insights open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives update_plugin_settings"
+  },
+  {
+    "plan": "team",
+    "scope": "meta",
+    "alerts": true,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch get_alert_options get_connection_status get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources import_launcher_media list_accounts list_alerts manage_alert meta_get_insights note_event open_ads_cockpit open_alert open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_alert prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives start_alert update_plugin_settings"
+  },
+  {
+    "plan": "team",
+    "scope": "tiktok",
+    "alerts": false,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_client_memory get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources import_launcher_media list_accounts note_event open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives tiktok_get_campaigns tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "team",
+    "scope": "tiktok",
+    "alerts": true,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review get_alert_options get_connection_status get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources import_launcher_media list_accounts list_alerts manage_alert open_ads_cockpit open_alert open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_alert prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives start_alert tiktok_get_campaigns tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "team",
+    "scope": "meta_tiktok",
+    "alerts": false,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources get_team import_launcher_media list_accounts meta_get_insights open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "team",
+    "scope": "meta_tiktok",
+    "alerts": true,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_alert_options get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sources import_launcher_media list_accounts list_alerts manage_alert meta_get_campaigns meta_get_insights open_ads_cockpit open_alert open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_alert prepare_campaign_launch publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives start_alert tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "team",
+    "scope": "all",
+    "alerts": false,
+    "names": "amazon_ads_get_report change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review ga4_run_report get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sources get_team google_ads_get_insights gsc_query_search_analytics import_launcher_media list_accounts meta_get_insights open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export pinterest_get_delivery_metrics prepare_campaign_launch publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "team",
+    "scope": "all",
+    "alerts": true,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch ga4_run_report get_alert_options get_connection_status get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sources get_team google_ads_get_insights gsc_query_search_analytics import_launcher_media list_accounts list_alerts manage_alert meta_get_insights open_ads_cockpit open_alert open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_alert prepare_campaign_launch publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives start_alert tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "enterprise",
+    "scope": "meta",
+    "alerts": false,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_client_memory get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources get_team import_launcher_media list_accounts meta_get_campaigns meta_get_insights open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives update_plugin_settings"
+  },
+  {
+    "plan": "enterprise",
+    "scope": "meta",
+    "alerts": true,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch get_alert_options get_connection_status get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources import_launcher_media list_accounts list_alerts manage_alert meta_get_insights note_event open_ads_cockpit open_alert open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_alert prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives start_alert update_plugin_settings"
+  },
+  {
+    "plan": "enterprise",
+    "scope": "tiktok",
+    "alerts": false,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_client_memory get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources import_launcher_media list_accounts note_event open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives tiktok_get_campaigns tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "enterprise",
+    "scope": "tiktok",
+    "alerts": true,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review get_alert_options get_connection_status get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources import_launcher_media list_accounts list_alerts manage_alert open_ads_cockpit open_alert open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_alert prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives start_alert tiktok_get_campaigns tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "enterprise",
+    "scope": "meta_tiktok",
+    "alerts": false,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sheet_export_options get_sources get_team import_launcher_media list_accounts meta_get_insights open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_campaign_launch prepare_sheet_export publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "enterprise",
+    "scope": "meta_tiktok",
+    "alerts": true,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review get_alert_options get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sources import_launcher_media list_accounts list_alerts manage_alert meta_get_campaigns meta_get_insights open_ads_cockpit open_alert open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_alert prepare_campaign_launch publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives start_alert tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "enterprise",
+    "scope": "all",
+    "alerts": false,
+    "names": "amazon_ads_get_report change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch create_business_review create_landing_page_review ga4_run_report get_connection_status get_creative_gallery get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sources get_team google_ads_get_insights gsc_query_search_analytics import_launcher_media list_accounts meta_get_insights open_ads_cockpit open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export pinterest_get_delivery_metrics prepare_campaign_launch publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives tiktok_get_insights update_plugin_settings"
+  },
+  {
+    "plan": "enterprise",
+    "scope": "all",
+    "alerts": true,
+    "names": "change_campaigns choose_ad_account choose_creatives connect_source continue_campaign_launch ga4_run_report get_alert_options get_connection_status get_creative_performance get_creative_trends get_launcher_media_import get_launcher_media_selection get_launcher_options get_plugin_settings get_sources get_team google_ads_get_insights gsc_query_search_analytics import_launcher_media list_accounts list_alerts manage_alert meta_get_insights open_ads_cockpit open_alert open_business_review open_campaign_launch open_creative_review open_landing_page_review open_sheet_export prepare_alert prepare_campaign_launch publish_campaign_launch remember retry_campaign_launch_step select_ad_accounts show_creatives start_alert tiktok_get_insights update_plugin_settings"
+  }
+]

@@ -1,0 +1,64 @@
+export interface PinterestMetricDefinition {
+  key: string;
+  name: string;
+  description: string;
+  category: MetricCategory;
+  format: MetricFormat;
+  apiField: string;
+  type: "api" | "calculated";
+  formula?: string;
+  dependencies?: string[];
+  dataLevels?: PinterestDataLevel[];
+}
+
+export interface PinterestDimensionDefinition {
+  key: string;
+  name: string;
+  description: string;
+  category: DimensionCategory;
+  apiField: string;
+  requiredLevel?: DataLevel;
+  requiresTargetingEndpoint?: boolean;
+  incompatibleWith?: string[];
+  possibleValues?: string[];
+}
+
+export type MetricCategory =
+  | "core"
+  | "spend"
+  | "video"
+  | "engagement"
+  | "conversion"
+  | "web"
+  | "app"
+  | "shopping"
+  | "awareness"
+  | "calculated";
+
+export type DimensionCategory = "id" | "time" | "targeting" | "creative";
+
+export type DataLevel =
+  | "ADVERTISER"
+  | "CAMPAIGN"
+  | "AD_GROUP"
+  | "AD"
+  | "PIN_PROMOTION"
+  | "PRODUCT_GROUP";
+
+export type MetricFormat =
+  | "number"
+  | "currency"
+  | "percentage"
+  | "duration"
+  | "ratio"
+  | "string";
+
+export type PinterestDataLevelType =
+  | "AD_ACCOUNT"
+  | "CAMPAIGN"
+  | "AD_GROUP"
+  | "AD"
+  | "PIN"
+  | "PRODUCT_GROUP";
+
+export type PinterestDataLevel = "AD_ACCOUNT" | "CAMPAIGN" | "AD_GROUP" | "AD" | "PRODUCT_GROUP";

@@ -1,0 +1,52 @@
+name = "getmcpads-data"
+main = "src/index.ts"
+compatibility_date = "2026-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[ratelimits]]
+name = "DATA_EDGE_LIMIT"
+namespace_id = "1001"
+simple = { limit = 240, period = 60 }
+
+[vars]
+ENVIRONMENT = "production"
+DATA_PUBLIC_URL = "https://api.example.com"
+APP_BASE_URL = "https://app.example.com"
+ADS_OPENAI_ENABLED = "false"
+EMAIL_DELIVERY_ENABLED = "false"
+
+[[r2_buckets]]
+binding = "DATA_RESULTS"
+bucket_name = "getmcpads-data-results"
+
+[[queues.producers]]
+binding = "DATA_QUEUE"
+queue = "getmcpads-data-jobs"
+
+[[queues.consumers]]
+queue = "getmcpads-data-jobs"
+max_batch_size = 5
+max_batch_timeout = 5
+max_retries = 5
+max_concurrency = 4
+dead_letter_queue = "getmcpads-data-dead-letter"
+
+[[workflows]]
+name = "getmcpads-data-segment"
+binding = "DATA_WORKFLOW"
+class_name = "DataSegmentWorkflow"
+
+[triggers]
+crons = ["* * * * *"]
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[limits]
+cpu_ms = 30000
+
+[[services]]
+binding = "SOURCE_GATEWAY"
+service = "getmcpads-mcp"
+entrypoint = "DataSourceGateway"

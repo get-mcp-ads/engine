@@ -1,0 +1,38 @@
+{
+  "name": "@get-mcp-ads/data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/contracts.ts",
+    "./policy": "./src/policy.ts",
+    "./keys": "./src/keys.ts",
+    "./crypto": "./src/crypto.ts",
+    "./store": "./src/store.ts",
+    "./format": "./src/format.ts",
+    "./catalog": "./src/catalog.ts",
+    "./adjust": "./src/adjust.ts",
+    "./meta-values": "./src/meta-values.ts",
+    "./google": "./src/google.ts",
+    "./sheets": "./src/sheets.ts",
+    "./alerts": "./src/alerts.ts",
+    "./openai-ads": "./src/openai-ads.ts",
+    "./source-availability": "./src/source-availability.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@get-mcp-ads/db": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vitest": "^4.1.12",
+    "@types/node": "^24.3.0",
+    "pg": "^8.23.0",
+    "@types/pg": "^8.23.1"
+  },
+  "license": "AGPL-3.0-only"
+}

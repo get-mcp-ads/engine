@@ -1,0 +1,2771 @@
+{
+ "kind": "media_plan",
+ "plan": {
+  "id": "7d1f2a4e-5b6c-4d7e-8f90-1a2b3c4d5e6f",
+  "name": "Halvane FA27",
+  "kind": "period",
+  "revision": 3,
+  "state": "draft",
+  "version": 1,
+  "validatedVersion": null,
+  "draftVersion": 1,
+  "period": {
+   "start": "2027-08-30",
+   "end": "2027-12-31"
+  },
+  "currency": "EUR",
+  "advertiser": "Halvane Distribution SA",
+  "updatedAt": "2026-10-30T19:10:00.000Z",
+  "source": {
+   "kind": "xlsx",
+   "file_name": "media-plan-template.xlsx",
+   "importedAt": "2026-10-30T18:02:00.000Z"
+  }
+ },
+ "summary": {
+  "totals": {
+   "planned": 1260400,
+   "stated": 1380000,
+   "reserve": 134600,
+   "byMarket": {
+    "FR": 692000,
+    "ES": 217400,
+    "IT": 206000,
+    "BE-FR": 30000,
+    "BE-NL": 50000,
+    "CH": 65000
+   },
+   "byFlight": {
+    "rent": 295500,
+    "bf": 263000,
+    "xmas": 561900,
+    "ao": 140000
+   }
+  },
+  "platforms": [
+   {
+    "platform": "meta_ads",
+    "label": "Meta",
+    "lines": 32,
+    "budget": 837933.33,
+    "campaigns": 24,
+    "adSets": 28,
+    "ads": 31,
+    "ready": 0,
+    "blocked": 25
+   },
+   {
+    "platform": "tiktok_ads",
+    "label": "TikTok",
+    "lines": 16,
+    "budget": 377466.67,
+    "campaigns": 14,
+    "adSets": 15,
+    "ads": 16,
+    "ready": 0,
+    "blocked": 14
+   },
+   {
+    "platform": "google_ads",
+    "label": "Google Ads",
+    "lines": 1,
+    "budget": 25000,
+    "campaigns": 0,
+    "adSets": 0,
+    "ads": 0,
+    "ready": 0,
+    "blocked": 0
+   },
+   {
+    "platform": "snapchat_ads",
+    "label": "Snapchat",
+    "lines": 1,
+    "budget": 20000,
+    "campaigns": 0,
+    "adSets": 0,
+    "ads": 0,
+    "ready": 0,
+    "blocked": 0
+   }
+  ],
+  "counts": {
+   "lines": 50,
+   "ready": 0,
+   "blocked": 39,
+   "notLaunched": 11,
+   "campaigns": 38,
+   "adSets": 43,
+   "ads": 47
+  },
+  "checks": [
+   {
+    "code": "TOTAL_MISMATCH",
+    "blocking": true,
+    "message": "Lines add up to 1260400 EUR plus a 134600 EUR reserve, the plan states 1380000 EUR: 15000 EUR over the total. Spread the difference over the lines, or correct the total the file means."
+   },
+   {
+    "code": "PACING_NOT_APPLIED",
+    "blocking": false,
+    "message": "FR Meta Sales Black Friday Quartelo prospecting: Weighted pacing asked by fr-meta-sal-bf-qtl-pros, fr-meta-sal-bf-qtl-rt: a campaign lifetime budget cannot carry it. The platform spreads it alone."
+   },
+   {
+    "code": "PACING_NOT_APPLIED",
+    "blocking": false,
+    "message": "FR Meta Sales Black Friday Quartelo retargeting: Weighted pacing asked by fr-meta-sal-bf-qtl-pros, fr-meta-sal-bf-qtl-rt: a campaign lifetime budget cannot carry it. The platform spreads it alone."
+   },
+   {
+    "code": "LEARNING_RISK",
+    "blocking": false,
+    "message": "FR Meta Sales abandoned carts Quartelo: About 31.8 conversions a week at the 22 EUR target CPA: under the 50 a week Meta needs to leave learning."
+   },
+   {
+    "code": "TIKTOK_CONVERT_UNVALIDATED",
+    "blocking": false,
+    "message": "FR TikTok Sales Black Friday Quartelo: CONVERT or VALUE optimisation has not been validated live on TikTok yet."
+   },
+   {
+    "code": "TIKTOK_CONVERT_UNVALIDATED",
+    "blocking": false,
+    "message": "FR TikTok Sales Christmas Quartelo (Smart+): CONVERT or VALUE optimisation has not been validated live on TikTok yet."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "BE-FR Meta Awareness Back to school Halvane: Market BE-FR: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "BE-NL Meta Awareness Back to school Halvane: Market BE-NL: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "BE-FR TikTok Awareness Black Friday Halvane: Market BE-FR: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "BE-NL TikTok Awareness Black Friday Halvane: Market BE-NL: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "BE-NL Meta Consideration traffic Black Friday Halvane: Market BE-NL: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "BE-FR Meta Awareness Christmas Halvane: Market BE-FR: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "BE-NL Meta Awareness Christmas Halvane: Market BE-NL: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "BE-FR Meta Sales Christmas Quartelo: Market BE-FR: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "BE-NL Meta Sales Christmas Quartelo: Market BE-NL: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "SCHEDULE_RULE",
+    "blocking": false,
+    "message": "CH Meta Awareness Back to school Halvane: No delivery on sun: those days are removed from the active days."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "CH Meta Awareness Back to school Halvane: Market CH: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "SCHEDULE_RULE",
+    "blocking": false,
+    "message": "CH Meta Consideration traffic Black Friday Halvane: No delivery on sun: those days are removed from the active days."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "CH Meta Consideration traffic Black Friday Halvane: Market CH: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "SCHEDULE_RULE",
+    "blocking": false,
+    "message": "CH Meta Awareness Christmas Halvane: No delivery on sun: those days are removed from the active days."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "CH Meta Awareness Christmas Halvane: Market CH: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "SCHEDULE_RULE",
+    "blocking": false,
+    "message": "CH TikTok Awareness Christmas Halvane: No delivery on sun: those days are removed from the active days."
+   },
+   {
+    "code": "PLACE_NOT_READ",
+    "blocking": false,
+    "message": "CH TikTok Awareness Christmas Halvane: Market CH: its places and languages on this platform are found when the plan is imported, updated or prepared."
+   },
+   {
+    "code": "TARGET_CURRENCY",
+    "blocking": false,
+    "message": "CH TikTok Awareness Christmas Halvane: CPM target of 6 CHF on an account in EUR: 6.38 EUR at the plan rate."
+   }
+  ]
+ },
+ "questions": [
+  {
+   "id": "q-account-meta-fr-hlv",
+   "kind": "ambiguous",
+   "message": "Which Meta account runs plan account Halvane FR (act_200000000000101 in the file)?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "meta-fr-hlv"
+   },
+   "field": "accountId",
+   "options": [
+    {
+     "value": "act_990000000000001",
+     "label": "Northpeak Media (act_990000000000001)"
+    }
+   ]
+  },
+  {
+   "id": "q-account-meta-fr-qtl",
+   "kind": "ambiguous",
+   "message": "Which Meta account runs plan account Quartelo FR (act_200000000000102 in the file)?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "meta-fr-qtl"
+   },
+   "field": "accountId",
+   "options": [
+    {
+     "value": "act_990000000000001",
+     "label": "Northpeak Media (act_990000000000001)"
+    }
+   ]
+  },
+  {
+   "id": "q-account-meta-es",
+   "kind": "ambiguous",
+   "message": "Which Meta account runs plan account Halvane Iberia (act_200000000000103 in the file)?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "meta-es"
+   },
+   "field": "accountId",
+   "options": [
+    {
+     "value": "act_990000000000001",
+     "label": "Northpeak Media (act_990000000000001)"
+    }
+   ]
+  },
+  {
+   "id": "q-account-meta-it",
+   "kind": "ambiguous",
+   "message": "Which Meta account runs plan account Halvane Italia (act_200000000000104 in the file)?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "meta-it"
+   },
+   "field": "accountId",
+   "options": [
+    {
+     "value": "act_990000000000001",
+     "label": "Northpeak Media (act_990000000000001)"
+    }
+   ]
+  },
+  {
+   "id": "q-account-meta-be",
+   "kind": "ambiguous",
+   "message": "Which Meta account runs plan account Halvane Belgium (act_200000000000105 in the file)?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "meta-be"
+   },
+   "field": "accountId",
+   "options": [
+    {
+     "value": "act_990000000000001",
+     "label": "Northpeak Media (act_990000000000001)"
+    }
+   ]
+  },
+  {
+   "id": "q-account-meta-ch",
+   "kind": "ambiguous",
+   "message": "Which Meta account runs plan account Halvane Schweiz (act_200000000000106 in the file)?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "meta-ch"
+   },
+   "field": "accountId",
+   "options": [
+    {
+     "value": "act_990000000000001",
+     "label": "Northpeak Media (act_990000000000001)"
+    }
+   ]
+  },
+  {
+   "id": "q-account-tt-fr",
+   "kind": "ambiguous",
+   "message": "Which TikTok account runs plan account HLV FR TikTok (7400000000000000101 in the file)?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "tt-fr"
+   },
+   "field": "accountId",
+   "options": [
+    {
+     "value": "7990000000000000001",
+     "label": "Northpeak0416 (7990000000000000001)"
+    }
+   ]
+  },
+  {
+   "id": "q-account-tt-es",
+   "kind": "ambiguous",
+   "message": "Which TikTok account runs plan account HLV ES TikTok (7400000000000000102 in the file)?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "tt-es"
+   },
+   "field": "accountId",
+   "options": [
+    {
+     "value": "7990000000000000001",
+     "label": "Northpeak0416 (7990000000000000001)"
+    }
+   ]
+  },
+  {
+   "id": "q-account-tt-it",
+   "kind": "ambiguous",
+   "message": "Which TikTok account runs plan account HLV IT TikTok (7400000000000000103 in the file)?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "tt-it"
+   },
+   "field": "accountId",
+   "options": [
+    {
+     "value": "7990000000000000001",
+     "label": "Northpeak0416 (7990000000000000001)"
+    }
+   ]
+  },
+  {
+   "id": "q-account-tt-eu",
+   "kind": "ambiguous",
+   "message": "Which TikTok account runs plan account HLV Benelux CH TikTok (7400000000000000104 in the file)?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "tt-eu"
+   },
+   "field": "accountId",
+   "options": [
+    {
+     "value": "7990000000000000001",
+     "label": "Northpeak0416 (7990000000000000001)"
+    }
+   ]
+  },
+  {
+   "id": "q-m-creative-nl",
+   "kind": "missing",
+   "message": "The Back to school 15 s video in Dutch is planned, but its file does not exist yet (delivery announced for 23/08/2027). Give a link once it is delivered.",
+   "blocking": true,
+   "entity": {
+    "kind": "creative",
+    "id": "cr-rent15-nl"
+   },
+   "field": "source",
+   "options": []
+  },
+  {
+   "id": "q-m-interests",
+   "kind": "unsupported",
+   "message": "The interests \"Cooking\" and \"Young parents\" are written as text. No Meta ID is invented, and the interest search tool does not exist yet. Keep these lines on broad targeting, or wait?",
+   "blocking": true,
+   "entity": {
+    "kind": "audience",
+    "id": "aud-int-cuisine"
+   },
+   "field": "interests",
+   "options": [
+    {
+     "value": "broad",
+     "label": "Switch to broad targeting"
+    },
+    {
+     "value": "wait",
+     "label": "Wait for the interest tool"
+    }
+   ]
+  },
+  {
+   "id": "q-m-meta-locale",
+   "kind": "unsupported",
+   "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+   "blocking": true,
+   "entity": {
+    "kind": "market",
+    "id": "CH"
+   },
+   "field": "languageTargeting",
+   "options": [
+    {
+     "value": "regions_only",
+     "label": "Target by region only (region IDs to be provided)"
+    },
+    {
+     "value": "wait",
+     "label": "Wait for the language tool"
+    }
+   ]
+  },
+  {
+   "id": "q-m-regions",
+   "kind": "missing",
+   "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+   "blocking": true,
+   "entity": {
+    "kind": "market",
+    "id": "BE-FR"
+   },
+   "field": "regions",
+   "options": [
+    {
+     "value": "country_and_language",
+     "label": "Target the whole country with the language"
+    },
+    {
+     "value": "wait",
+     "label": "Wait for the region IDs"
+    }
+   ]
+  },
+  {
+   "id": "q-m-pixel-be",
+   "kind": "missing",
+   "message": "Dataset 300000000000105 of the Halvane Belgium account is not accessible. 3 Belgian lines need it: Quartelo Christmas sales optimise for purchases, Black Friday traffic for landing page views. Grant access to the dataset, or choose another one?",
+   "blocking": true,
+   "entity": {
+    "kind": "account",
+    "id": "meta-be"
+   },
+   "field": "tracking.metaPixelId",
+   "options": [
+    {
+     "value": "grant_access",
+     "label": "Grant access to the plan's dataset"
+    },
+    {
+     "value": "other_dataset",
+     "label": "Choose another dataset"
+    }
+   ]
+  },
+  {
+   "id": "q-m-brand-creative",
+   "kind": "conflict",
+   "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?",
+   "blocking": true,
+   "entity": {
+    "kind": "creative",
+    "id": "cr-bf10-fr"
+   },
+   "field": "copy.headline",
+   "options": [
+    {
+     "value": "qtl_versions",
+     "label": "Provide Quartelo versions"
+    },
+    {
+     "value": "keep",
+     "label": "Keep the Halvane creatives"
+    }
+   ]
+  },
+  {
+   "id": "q-m-smart-placements",
+   "kind": "conflict",
+   "message": "TikTok Sales Christmas Quartelo (Smart+) is on automatic placements: Pangle and Global App Bundle remain possible. Rule r-no-pangle forbids them for sales. Switch the line to TikTok only, or lift the rule for it?",
+   "blocking": true,
+   "entity": {
+    "kind": "line",
+    "id": "fr-tt-sal-xmas-qtl"
+   },
+   "field": "placements",
+   "options": [
+    {
+     "value": [
+      "tiktok"
+     ],
+     "label": "TikTok only"
+    },
+    {
+     "value": "exception",
+     "label": "Lift the rule for this line"
+    }
+   ]
+  },
+  {
+   "id": "q-m-blocklist",
+   "kind": "missing",
+   "message": "The publisher exclusion list \"Agency exclusion list 2027\" is named without an ID. Give its ID in each Meta and TikTok account, or confirm it is already applied at account level.",
+   "blocking": false,
+   "entity": {
+    "kind": "rule",
+    "id": "r-brand-safety"
+   },
+   "field": "params.blockListLabels",
+   "options": []
+  },
+  {
+   "id": "q-m-memory-cpa",
+   "kind": "conflict",
+   "message": "The plan sets a CPA of 22 EUR for sales. The client sheet says 25 EUR on Meta. Which one should be kept?",
+   "blocking": false,
+   "entity": {
+    "kind": "objective",
+    "id": "obj-sal"
+   },
+   "field": "targets.cpa",
+   "options": [
+    {
+     "value": 22,
+     "label": "22 EUR, plan value"
+    },
+    {
+     "value": 25,
+     "label": "25 EUR, client sheet value"
+    }
+   ]
+  },
+  {
+   "id": "q-m-approvers",
+   "kind": "missing",
+   "message": "Client approval is assigned to direction.marketing@halvane.example. This address must be a workspace member to approve a version.",
+   "blocking": false,
+   "entity": {
+    "kind": "rule",
+    "id": "r-signoff"
+   },
+   "field": "params.approverIds",
+   "options": []
+  }
+ ],
+ "accounts": [
+  {
+   "ref": "meta-fr-hlv",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Halvane FR",
+   "planAccountId": "act_200000000000101",
+   "used": true,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "meta-fr-qtl",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Quartelo FR",
+   "planAccountId": "act_200000000000102",
+   "used": true,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "meta-es",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Halvane Iberia",
+   "planAccountId": "act_200000000000103",
+   "used": true,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "meta-it",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Halvane Italia",
+   "planAccountId": "act_200000000000104",
+   "used": true,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "meta-be",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Halvane Belgium",
+   "planAccountId": "act_200000000000105",
+   "used": true,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "meta-ch",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Halvane Schweiz",
+   "planAccountId": "act_200000000000106",
+   "used": true,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "tt-fr",
+   "platform": "tiktok_ads",
+   "label": "TikTok",
+   "planName": "HLV FR TikTok",
+   "planAccountId": "7400000000000000101",
+   "used": true,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "7990000000000000001",
+     "accountName": "Northpeak0416"
+    }
+   ]
+  },
+  {
+   "ref": "tt-es",
+   "platform": "tiktok_ads",
+   "label": "TikTok",
+   "planName": "HLV ES TikTok",
+   "planAccountId": "7400000000000000102",
+   "used": true,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "7990000000000000001",
+     "accountName": "Northpeak0416"
+    }
+   ]
+  },
+  {
+   "ref": "tt-it",
+   "platform": "tiktok_ads",
+   "label": "TikTok",
+   "planName": "HLV IT TikTok",
+   "planAccountId": "7400000000000000103",
+   "used": true,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "7990000000000000001",
+     "accountName": "Northpeak0416"
+    }
+   ]
+  },
+  {
+   "ref": "tt-eu",
+   "platform": "tiktok_ads",
+   "label": "TikTok",
+   "planName": "HLV Benelux CH TikTok",
+   "planAccountId": "7400000000000000104",
+   "used": true,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "7990000000000000001",
+     "accountName": "Northpeak0416"
+    }
+   ]
+  },
+  {
+   "ref": "snap-fr",
+   "platform": "snapchat_ads",
+   "label": "Snapchat",
+   "planName": "Halvane FR Snap",
+   "planAccountId": "5f1c0a2e-0000-4000-8000-000000000101",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "e2388280-0000-4000-8000-000000000001",
+     "accountName": "GET MCP ADS Sandbox"
+    }
+   ]
+  },
+  {
+   "ref": "gads-it",
+   "platform": "google_ads",
+   "label": "Google Ads",
+   "planName": "Halvane IT YouTube",
+   "planAccountId": "1002003001",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "9900000002",
+     "accountName": "GET MCP ADS — SANDBOX EUR"
+    }
+   ]
+  }
+ ],
+ "validation": {
+  "ready": false,
+  "blockers": [
+   {
+    "kind": "question",
+    "id": "q-m-creative-nl",
+    "message": "The Back to school 15 s video in Dutch is planned, but its file does not exist yet (delivery announced for 23/08/2027). Give a link once it is delivered."
+   },
+   {
+    "kind": "question",
+    "id": "q-m-interests",
+    "message": "The interests \"Cooking\" and \"Young parents\" are written as text. No Meta ID is invented, and the interest search tool does not exist yet. Keep these lines on broad targeting, or wait?"
+   },
+   {
+    "kind": "question",
+    "id": "q-m-meta-locale",
+    "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?"
+   },
+   {
+    "kind": "question",
+    "id": "q-m-regions",
+    "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?"
+   },
+   {
+    "kind": "question",
+    "id": "q-m-pixel-be",
+    "message": "Dataset 300000000000105 of the Halvane Belgium account is not accessible. 3 Belgian lines need it: Quartelo Christmas sales optimise for purchases, Black Friday traffic for landing page views. Grant access to the dataset, or choose another one?"
+   },
+   {
+    "kind": "question",
+    "id": "q-m-brand-creative",
+    "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?"
+   },
+   {
+    "kind": "question",
+    "id": "q-m-smart-placements",
+    "message": "TikTok Sales Christmas Quartelo (Smart+) is on automatic placements: Pangle and Global App Bundle remain possible. Rule r-no-pangle forbids them for sales. Switch the line to TikTok only, or lift the rule for it?"
+   },
+   {
+    "kind": "check",
+    "code": "TOTAL_MISMATCH",
+    "message": "Lines add up to 1260400 EUR plus a 134600 EUR reserve, the plan states 1380000 EUR: 15000 EUR over the total. Spread the difference over the lines, or correct the total the file means."
+   }
+  ]
+ },
+ "naming": {
+  "campaign": "{market}_{brandCode}_{objectiveCode}_{flightCode}_{platformCode}_{start:YYYYMM}",
+  "adSet": "{market}_{audienceCode}_{optimizationCode}_{placementCode}_{language}",
+  "ad": "{creativeCode}_{formatCode}_{ratio}_{language}_v{creativeVersion}",
+  "examples": [
+   {
+    "level": "campaign",
+    "name": "FR_HLV_AWA_RENT_META_202708"
+   },
+   {
+    "level": "adSet",
+    "name": "FR_BRD1865_REACH_AUTO_FR"
+   },
+   {
+    "level": "ad",
+    "name": "RENT15_VID_916_FR_V1"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "id": "fr-meta-awa-rent-hlv",
+   "label": "FR Meta Awareness Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "rent",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 60000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane FR is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_HLV_AWA_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "FR_BRD1865_REACH_AUTO_FR",
+     "ads": [
+      "RENT15_VID_916_FR_V1",
+      "RENTIMG_IMG_45_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 60000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-tra-rent-hlv",
+   "label": "FR Meta Consideration traffic Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "rent",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 25000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane FR is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "INTERESTS_UNRESOLVED",
+     "message": "Interests are text only: no Meta interest ID is invented, and no interest search tool exists yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "The interests \"Cooking\" and \"Young parents\" are written as text. No Meta ID is invented, and the interest search tool does not exist yet. Keep these lines on broad targeting, or wait?",
+     "questionId": "q-m-interests"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_HLV_TRA_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "FR_INTCUIS_LPV_AUTO_FR",
+     "ads": [
+      "RENTCAR_CAR_11_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 25000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-sal-bf-qtl-pros",
+   "label": "FR Meta Sales Black Friday Quartelo prospecting",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "bf",
+   "accountRef": "meta-fr-qtl",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 50000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Quartelo FR is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?",
+     "questionId": "q-m-brand-creative"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_QTL_SAL_BF_META_202711",
+   "adSets": [
+    {
+     "name": "FR_LAL1_CONV_AUTO_FR",
+     "ads": [
+      "BF10_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 70000,
+    "level": "campaign"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-sal-bf-qtl-rt",
+   "label": "FR Meta Sales Black Friday Quartelo retargeting",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "bf",
+   "accountRef": "meta-fr-qtl",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 20000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Quartelo FR is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?",
+     "questionId": "q-m-brand-creative"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_QTL_SAL_BF_META_202711",
+   "adSets": [
+    {
+     "name": "FR_RT30_CONV_AUTO_FR",
+     "ads": [
+      "BF10_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 70000,
+    "level": "campaign"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-cat-bf-hlv",
+   "label": "FR Meta Catalog Black Friday Halvane",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "bf",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 50000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-awa-xmas-hlv",
+   "label": "FR Meta Awareness Christmas Halvane",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 80000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane FR is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_HLV_AWA_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "FR_BRD2554_REACH_FBF+IGF+IGS+IGR+FBR_FR",
+     "ads": [
+      "XMAS20_VID_916_FR_V1",
+      "XMASIMG_IMG_45_FR_V1"
+     ]
+    }
+   ],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-sal-xmas-qtl",
+   "label": "FR Meta Sales Christmas Quartelo",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "meta-fr-qtl",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 60000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Quartelo FR is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?",
+     "questionId": "q-m-brand-creative"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_QTL_SAL_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "FR_BRD2554X_CONV_AUTO_FR",
+     "ads": [
+      "XMASCAR_CAR_11_FR_V1",
+      "XMAS20_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 2500,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-app-ao-qtl",
+   "label": "FR Meta App installs Quartelo Android",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "ao",
+   "accountRef": "meta-fr-qtl",
+   "start": "2027-09-01",
+   "end": "2027-12-31",
+   "budget": 24000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-d2s-ao-hlv",
+   "label": "FR Meta Drive-to-store Halvane",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "ao",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-09-01",
+   "end": "2027-12-31",
+   "budget": 40000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-sal-ao-qtl-rt",
+   "label": "FR Meta Sales abandoned carts Quartelo",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "ao",
+   "accountRef": "meta-fr-qtl",
+   "start": "2027-09-01",
+   "end": "2027-12-31",
+   "budget": 12000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Quartelo FR is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_QTL_SAL_AO_META_202709",
+   "adSets": [
+    {
+     "name": "FR_CART7_CONV_AUTO_FR",
+     "ads": [
+      "RTCAR_CAR_11_FR_V1"
+     ]
+    }
+   ],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-awa-rent-hlv",
+   "label": "FR TikTok Awareness Back to school Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "rent",
+   "accountRef": "tt-fr",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 40000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV FR TikTok is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_HLV_AWA_RENT_TT_202708",
+   "adSets": [
+    {
+     "name": "FR_BRD1854_REACH_TT_FR",
+     "ads": [
+      "RENT15_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 40000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-vv-bf-hlv",
+   "label": "FR TikTok Video views Black Friday Halvane (Spark Ads)",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "bf",
+   "accountRef": "tt-fr",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 30000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV FR TikTok is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_HLV_VV_BF_TT_202711",
+   "adSets": [
+    {
+     "name": "FR_BRD1834_VV_TT_FR",
+     "ads": [
+      "BFSPARK_POST_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 2000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-sal-bf-qtl",
+   "label": "FR TikTok Sales Black Friday Quartelo",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "bf",
+   "accountRef": "tt-fr",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 35000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV FR TikTok is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?",
+     "questionId": "q-m-brand-creative"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_QTL_SAL_BF_TT_202711",
+   "adSets": [
+    {
+     "name": "FR_BRD1854_CONV_TT_FR",
+     "ads": [
+      "BF10_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-awa-xmas-hlv",
+   "label": "FR TikTok Awareness Christmas Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "tt-fr",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 60000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV FR TikTok is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_HLV_AWA_XMAS_TT_202712",
+   "adSets": [
+    {
+     "name": "FR_BRD1854_REACH_TT_FR",
+     "ads": [
+      "XMAS20_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-topview-xmas-hlv",
+   "label": "FR TikTok TopView Christmas Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "tt-fr",
+   "start": "2027-12-15",
+   "end": "2027-12-15",
+   "budget": 25000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-sal-xmas-qtl",
+   "label": "FR TikTok Sales Christmas Quartelo (Smart+)",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "tt-fr",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 30000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV FR TikTok is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "PLACEMENT_RULE",
+     "message": "Automatic placements keep pangle and global_app_bundle possible, which r-no-pangle excludes. Choose TikTok only for this line, or lift the rule for it."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?",
+     "questionId": "q-m-brand-creative"
+    },
+    {
+     "code": "QUESTION",
+     "message": "TikTok Sales Christmas Quartelo (Smart+) is on automatic placements: Pangle and Global App Bundle remain possible. Rule r-no-pangle forbids them for sales. Switch the line to TikTok only, or lift the rule for it?",
+     "questionId": "q-m-smart-placements"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_QTL_SAL_XMAS_TT_202712",
+   "adSets": [
+    {
+     "name": "FR_AUTO_CONV_AUTO_FR",
+     "ads": [
+      "XMAS20_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 30000,
+    "level": "campaign"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-app-ao-qtl",
+   "label": "FR TikTok App installs Quartelo iOS",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "ao",
+   "accountRef": "tt-fr",
+   "start": "2027-09-01",
+   "end": "2027-12-31",
+   "budget": 16000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-snap-awa-xmas-hlv",
+   "label": "FR Snapchat Awareness Christmas Halvane",
+   "platform": "snapchat_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "snap-fr",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 20000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-lea-xmas-hlv",
+   "label": "FR Meta Leads card Halvane Pass (option)",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 15000,
+   "currency": "EUR",
+   "status": "on_hold",
+   "scope": "launch",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "on_hold",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "es-meta-awa-rent-hlv",
+   "label": "ES Meta Awareness Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "ES",
+   "flightId": "rent",
+   "accountRef": "meta-es",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 30000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Iberia is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "ES_HLV_AWA_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "ES_BRD1865_REACH_AUTO_ES",
+     "ads": [
+      "RENT15_VID_916_ES_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 30000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "es-tt-awa-rent-hlv",
+   "label": "ES TikTok Awareness Back to school Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "ES",
+   "flightId": "rent",
+   "accountRef": "tt-es",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 25000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV ES TikTok is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "ES_HLV_AWA_RENT_TT_202708",
+   "adSets": [
+    {
+     "name": "ES_BRD1854_REACH_TT_ES",
+     "ads": [
+      "RENT15_VID_916_ES_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 25000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "es-tt-vv-rent-hlv",
+   "label": "ES TikTok Creative test Back to school Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "ES",
+   "flightId": "rent",
+   "accountRef": "tt-es",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 500,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV ES TikTok is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "BUDGET_BELOW_PLATFORM_MIN",
+     "message": "TikTok ad group at 17.85 EUR per day: below the platform minimum."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "ES_HLV_VV_RENT_TT_202708",
+   "adSets": [
+    {
+     "name": "ES_BRD1834_VV_TT_ES",
+     "ads": [
+      "RENT15_VID_916_ES_V1",
+      "RENT06_VID_916_ES_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 500,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "es-meta-sal-bf-qtl",
+   "label": "ES Meta Sales Black Friday Quartelo",
+   "platform": "meta_ads",
+   "marketId": "ES",
+   "flightId": "bf",
+   "accountRef": "meta-es",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 30000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Iberia is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?",
+     "questionId": "q-m-brand-creative"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "ES_QTL_SAL_BF_META_202711",
+   "adSets": [
+    {
+     "name": "ES_BRD2554_CONV_AUTO_ES",
+     "ads": [
+      "BF10_VID_916_ES_V1"
+     ]
+    }
+   ],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "es-meta-awa-xmas-hlv",
+   "label": "ES Meta Awareness Christmas Halvane",
+   "platform": "meta_ads",
+   "marketId": "ES",
+   "flightId": "xmas",
+   "accountRef": "meta-es",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 33300,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Iberia is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "ES_HLV_AWA_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "ES_BRD1865_REACH_AUTO_ES",
+     "ads": [
+      "XMAS20_VID_916_ES_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 1387.5,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "es-tt-awa-xmas-hlv",
+   "label": "ES TikTok Awareness Christmas Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "ES",
+   "flightId": "xmas",
+   "accountRef": "tt-es",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 33300,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV ES TikTok is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "ES_HLV_AWA_XMAS_TT_202712",
+   "adSets": [
+    {
+     "name": "ES_BRD1854_REACH_TT_ES",
+     "ads": [
+      "XMAS20_VID_916_ES_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 1387.5,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "es-meta-sal-xmas-qtl",
+   "label": "ES Meta Sales Christmas Quartelo",
+   "platform": "meta_ads",
+   "marketId": "ES",
+   "flightId": "xmas",
+   "accountRef": "meta-es",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 33300,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Iberia is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?",
+     "questionId": "q-m-brand-creative"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "ES_QTL_SAL_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "ES_BRD2554_VAL_AUTO_ES",
+     "ads": [
+      "XMAS20_VID_916_ES_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 1387.5,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "es-tt-app-ao-qtl",
+   "label": "ES TikTok App installs Quartelo Android",
+   "platform": "tiktok_ads",
+   "marketId": "ES",
+   "flightId": "ao",
+   "accountRef": "tt-es",
+   "start": "2027-09-01",
+   "end": "2027-12-31",
+   "budget": 12000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV ES TikTok is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "ES_QTL_APP_AO_TT_202709",
+   "adSets": [
+    {
+     "name": "ES_AND1844_INST_TT+PAN_ES",
+     "ads": [
+      "APP15_VID_916_ES_V1"
+     ]
+    }
+   ],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "es-meta-d2s-ao-hlv",
+   "label": "ES Meta Drive-to-store Halvane",
+   "platform": "meta_ads",
+   "marketId": "ES",
+   "flightId": "ao",
+   "accountRef": "meta-es",
+   "start": "2027-09-01",
+   "end": "2027-12-31",
+   "budget": 20000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "it-meta-awa-rent-hlv",
+   "label": "IT Meta Awareness Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "IT",
+   "flightId": "rent",
+   "accountRef": "meta-it",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 25000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Italia is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "IT_HLV_AWA_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "IT_BRD1865_REACH_AUTO_IT",
+     "ads": [
+      "RENT15_VID_916_IT_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 25000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "it-meta-tra-rent-hlv",
+   "label": "IT Meta Consideration traffic Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "IT",
+   "flightId": "rent",
+   "accountRef": "meta-it",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 16666.67,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Italia is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "INTERESTS_UNRESOLVED",
+     "message": "Interests are text only: no Meta interest ID is invented, and no interest search tool exists yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "The interests \"Cooking\" and \"Young parents\" are written as text. No Meta ID is invented, and the interest search tool does not exist yet. Keep these lines on broad targeting, or wait?",
+     "questionId": "q-m-interests"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "IT_HLV_TRA_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "IT_INTCUIS_LPV_AUTO_IT",
+     "ads": [
+      "RENTCAR_CAR_11_IT_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 16666.67,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "it-meta-vv-rent-hlv",
+   "label": "IT Meta Video views Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "IT",
+   "flightId": "rent",
+   "accountRef": "meta-it",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 16666.66,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Italia is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "IT_HLV_VV_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "IT_BRD1854_THRU_AUTO_IT",
+     "ads": [
+      "RENT15_VID_916_IT_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 16666.66,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "it-tt-vv-rent-hlv",
+   "label": "IT TikTok Video views Back to school Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "IT",
+   "flightId": "rent",
+   "accountRef": "tt-it",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 16666.67,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV IT TikTok is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "IT_HLV_VV_RENT_TT_202708",
+   "adSets": [
+    {
+     "name": "IT_BRD1834_VV_TT_IT",
+     "ads": [
+      "RENT15_VID_916_IT_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 16666.67,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "it-meta-cat-bf-hlv",
+   "label": "IT Meta Catalog Black Friday Halvane",
+   "platform": "meta_ads",
+   "marketId": "IT",
+   "flightId": "bf",
+   "accountRef": "meta-it",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 20000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "it-meta-awa-xmas-hlv",
+   "label": "IT Meta Awareness Christmas Halvane",
+   "platform": "meta_ads",
+   "marketId": "IT",
+   "flightId": "xmas",
+   "accountRef": "meta-it",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 40000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Italia is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "IT_HLV_AWA_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "IT_BRD1865_REACH_AUTO_IT",
+     "ads": [
+      "XMAS20_VID_916_IT_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 40000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "it-tt-awa-xmas-hlv",
+   "label": "IT TikTok Awareness Christmas Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "IT",
+   "flightId": "xmas",
+   "accountRef": "tt-it",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 30000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV IT TikTok is not matched to an account selected in this workspace yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "IT_HLV_AWA_XMAS_TT_202712",
+   "adSets": [
+    {
+     "name": "IT_BRD1854_REACH_TT_IT",
+     "ads": [
+      "XMAS20_VID_916_IT_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 1250,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "it-meta-d2s-ao-hlv",
+   "label": "IT Meta Drive-to-store Halvane",
+   "platform": "meta_ads",
+   "marketId": "IT",
+   "flightId": "ao",
+   "accountRef": "meta-it",
+   "start": "2027-09-01",
+   "end": "2027-12-31",
+   "budget": 16000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "it-yt-awa-xmas-hlv",
+   "label": "IT YouTube Awareness Christmas Halvane",
+   "platform": "google_ads",
+   "marketId": "IT",
+   "flightId": "xmas",
+   "accountRef": "gads-it",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 25000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "be-fr-meta-awa-rent-hlv",
+   "label": "BE-FR Meta Awareness Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "BE-FR",
+   "flightId": "rent",
+   "accountRef": "meta-be",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 8000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Belgium is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+     "questionId": "q-m-meta-locale"
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "BE-FR_HLV_AWA_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "BE-FR_BRD1865_REACH_AUTO_FR",
+     "ads": [
+      "RENT15_VID_916_FR_V1",
+      "POSTRENT_POST_11_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 8000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "be-nl-meta-awa-rent-hlv",
+   "label": "BE-NL Meta Awareness Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "BE-NL",
+   "flightId": "rent",
+   "accountRef": "meta-be",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 12000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Belgium is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "CREATIVE_MISSING",
+     "message": "Back to school 15 s NL: file missing, delivery planned on 2027-08-23."
+    },
+    {
+     "code": "QUESTION",
+     "message": "The Back to school 15 s video in Dutch is planned, but its file does not exist yet (delivery announced for 23/08/2027). Give a link once it is delivered.",
+     "questionId": "q-m-creative-nl"
+    },
+    {
+     "code": "QUESTION",
+     "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+     "questionId": "q-m-meta-locale"
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "BE-NL_HLV_AWA_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "BE-NL_BRD1865_REACH_AUTO_NL",
+     "ads": [
+      "RENT15_VID_916_NL_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 12000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "be-fr-tt-awa-bf-hlv",
+   "label": "BE-FR TikTok Awareness Black Friday Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "BE-FR",
+   "flightId": "bf",
+   "accountRef": "tt-eu",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 6000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV Benelux CH TikTok is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "BE-FR_HLV_AWA_BF_TT_202711",
+   "adSets": [
+    {
+     "name": "BE-FR_BRD1854_REACH_TT_FR",
+     "ads": [
+      "BF10_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 400,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "be-nl-tt-awa-bf-hlv",
+   "label": "BE-NL TikTok Awareness Black Friday Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "BE-NL",
+   "flightId": "bf",
+   "accountRef": "tt-eu",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 8000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV Benelux CH TikTok is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "BE-NL_HLV_AWA_BF_TT_202711",
+   "adSets": [
+    {
+     "name": "BE-NL_BRD1854_REACH_TT_NL",
+     "ads": [
+      "BF10_VID_916_NL_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 8000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "be-nl-meta-tra-bf-hlv",
+   "label": "BE-NL Meta Consideration traffic Black Friday Halvane",
+   "platform": "meta_ads",
+   "marketId": "BE-NL",
+   "flightId": "bf",
+   "accountRef": "meta-be",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 4000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Belgium is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+     "questionId": "q-m-meta-locale"
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    },
+    {
+     "code": "QUESTION",
+     "message": "Dataset 300000000000105 of the Halvane Belgium account is not accessible. 3 Belgian lines need it: Quartelo Christmas sales optimise for purchases, Black Friday traffic for landing page views. Grant access to the dataset, or choose another one?",
+     "questionId": "q-m-pixel-be"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "BE-NL_HLV_TRA_BF_META_202711",
+   "adSets": [
+    {
+     "name": "BE-NL_BRD1865_LPV_AUTO_NL",
+     "ads": [
+      "BF10_VID_916_NL_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 4000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "be-fr-meta-awa-xmas-hlv",
+   "label": "BE-FR Meta Awareness Christmas Halvane",
+   "platform": "meta_ads",
+   "marketId": "BE-FR",
+   "flightId": "xmas",
+   "accountRef": "meta-be",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 12000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Belgium is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+     "questionId": "q-m-meta-locale"
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "BE-FR_HLV_AWA_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "BE-FR_BRD1865_REACH_AUTO_FR",
+     "ads": [
+      "XMAS20_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 500,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "be-nl-meta-awa-xmas-hlv",
+   "label": "BE-NL Meta Awareness Christmas Halvane",
+   "platform": "meta_ads",
+   "marketId": "BE-NL",
+   "flightId": "xmas",
+   "accountRef": "meta-be",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 18000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Belgium is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+     "questionId": "q-m-meta-locale"
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "BE-NL_HLV_AWA_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "BE-NL_BRD1865_REACH_AUTO_NL",
+     "ads": [
+      "XMAS20_VID_916_NL_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 750,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "be-fr-meta-sal-xmas-qtl",
+   "label": "BE-FR Meta Sales Christmas Quartelo",
+   "platform": "meta_ads",
+   "marketId": "BE-FR",
+   "flightId": "xmas",
+   "accountRef": "meta-be",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 4000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Belgium is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+     "questionId": "q-m-meta-locale"
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    },
+    {
+     "code": "QUESTION",
+     "message": "Dataset 300000000000105 of the Halvane Belgium account is not accessible. 3 Belgian lines need it: Quartelo Christmas sales optimise for purchases, Black Friday traffic for landing page views. Grant access to the dataset, or choose another one?",
+     "questionId": "q-m-pixel-be"
+    },
+    {
+     "code": "QUESTION",
+     "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?",
+     "questionId": "q-m-brand-creative"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "BE-FR_QTL_SAL_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "BE-FR_BRD2554_CONV_AUTO_FR",
+     "ads": [
+      "XMAS20_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 4000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "be-nl-meta-sal-xmas-qtl",
+   "label": "BE-NL Meta Sales Christmas Quartelo",
+   "platform": "meta_ads",
+   "marketId": "BE-NL",
+   "flightId": "xmas",
+   "accountRef": "meta-be",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 8000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Belgium is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+     "questionId": "q-m-meta-locale"
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    },
+    {
+     "code": "QUESTION",
+     "message": "Dataset 300000000000105 of the Halvane Belgium account is not accessible. 3 Belgian lines need it: Quartelo Christmas sales optimise for purchases, Black Friday traffic for landing page views. Grant access to the dataset, or choose another one?",
+     "questionId": "q-m-pixel-be"
+    },
+    {
+     "code": "QUESTION",
+     "message": "Some Quartelo lines (Quartelo page and identity, site quartelo.example) run creatives whose title names Halvane: Black Friday 10 s FR, Christmas 20 s FR, Black Friday 10 s ES, Christmas 20 s ES, Christmas 20 s NL. Provide Quartelo versions, or confirm these Halvane creatives are intended?",
+     "questionId": "q-m-brand-creative"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "BE-NL_QTL_SAL_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "BE-NL_BRD2554_CONV_AUTO_NL",
+     "ads": [
+      "XMAS20_VID_916_NL_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 8000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "ch-meta-awa-rent-hlv",
+   "label": "CH Meta Awareness Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "CH",
+   "flightId": "rent",
+   "accountRef": "meta-ch",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 20000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Schweiz is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+     "questionId": "q-m-meta-locale"
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "CH_HLV_AWA_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "CH_BRD1865_REACH_AUTO_DE",
+     "ads": [
+      "RENT15_VID_916_DE_V1"
+     ]
+    },
+    {
+     "name": "CH_BRD1865_REACH_AUTO_FR",
+     "ads": [
+      "RENT15_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 18800,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "ch-meta-tra-bf-hlv",
+   "label": "CH Meta Consideration traffic Black Friday Halvane",
+   "platform": "meta_ads",
+   "marketId": "CH",
+   "flightId": "bf",
+   "accountRef": "meta-ch",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 10000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Schweiz is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+     "questionId": "q-m-meta-locale"
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "CH_HLV_TRA_BF_META_202711",
+   "adSets": [
+    {
+     "name": "CH_BRD1865_LPV_AUTO_DE",
+     "ads": [
+      "BF10CH_VID_916_DE_V1"
+     ]
+    },
+    {
+     "name": "CH_BRD1865_LPV_AUTO_FR",
+     "ads": [
+      "BF10CH_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 9400,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "ch-meta-awa-xmas-hlv",
+   "label": "CH Meta Awareness Christmas Halvane",
+   "platform": "meta_ads",
+   "marketId": "CH",
+   "flightId": "xmas",
+   "accountRef": "meta-ch",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 25000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account Halvane Schweiz is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "Language targeting is requested in Belgium and Switzerland. On Meta, no tool can find language IDs yet. How should these Meta ad sets be targeted?",
+     "questionId": "q-m-meta-locale"
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "CH_HLV_AWA_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "CH_BRD1865_REACH_AUTO_DE",
+     "ads": [
+      "XMAS20_VID_916_DE_V1"
+     ]
+    },
+    {
+     "name": "CH_BRD1865_REACH_AUTO_FR",
+     "ads": [
+      "XMAS20_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 23500,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "ch-tt-awa-xmas-hlv",
+   "label": "CH TikTok Awareness Christmas Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "CH",
+   "flightId": "xmas",
+   "accountRef": "tt-eu",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 10000,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "ACCOUNT_UNRESOLVED",
+     "message": "The plan account HLV Benelux CH TikTok is not matched to an account selected in this workspace yet."
+    },
+    {
+     "code": "QUESTION",
+     "message": "The regions of Belgium and Switzerland are written as text (Wallonia, Flanders, Brussels-Capital, French-speaking Switzerland, German-speaking Switzerland). No region ID is invented, on Meta or on TikTok. Provide their IDs, or target the whole country with the language?",
+     "questionId": "q-m-regions"
+    }
+   ],
+   "skipped": null,
+   "campaignName": "CH_HLV_AWA_XMAS_TT_202712",
+   "adSets": [
+    {
+     "name": "CH_BRD1854_REACH_TT_DE",
+     "ads": [
+      "XMAS20_VID_916_DE_V1"
+     ]
+    },
+    {
+     "name": "CH_BRD1854_REACH_TT_FR",
+     "ads": [
+      "XMAS20_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "lifetime",
+    "amount": 10000,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  }
+ ],
+ "launches": [],
+ "progress": {
+  "planned": {
+   "campaigns": 0,
+   "adSets": 0,
+   "ads": 0
+  },
+  "created": {
+   "campaigns": 0,
+   "adSets": 0,
+   "ads": 0
+  },
+  "failed": 0,
+  "running": false
+ },
+ "nextAction": "Ask the person the open blocking questions one at a time, apply the answers with update_media_plan, then offer to validate."
+}

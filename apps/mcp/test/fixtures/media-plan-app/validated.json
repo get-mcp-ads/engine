@@ -1,0 +1,601 @@
+{
+ "kind": "media_plan",
+ "plan": {
+  "id": "7d1f2a4e-5b6c-4d7e-8f90-1a2b3c4d5e6f",
+  "name": "Halvane FA27",
+  "kind": "period",
+  "revision": 5,
+  "state": "validated",
+  "version": 1,
+  "validatedVersion": 1,
+  "draftVersion": null,
+  "period": {
+   "start": "2027-08-30",
+   "end": "2027-12-31"
+  },
+  "currency": "EUR",
+  "advertiser": "Halvane Distribution SA",
+  "updatedAt": "2026-10-30T19:10:00.000Z",
+  "source": {
+   "kind": "xlsx",
+   "file_name": "media-plan-template.xlsx",
+   "importedAt": "2026-10-30T18:02:00.000Z"
+  }
+ },
+ "summary": {
+  "totals": {
+   "planned": 2565,
+   "stated": null,
+   "reserve": 0,
+   "byMarket": {
+    "FR": 2565
+   },
+   "byFlight": {
+    "rent": 840,
+    "bf": 375,
+    "xmas": 740,
+    "ao": 610
+   }
+  },
+  "platforms": [
+   {
+    "platform": "tiktok_ads",
+    "label": "TikTok",
+    "lines": 4,
+    "budget": 1360,
+    "campaigns": 3,
+    "adSets": 3,
+    "ads": 3,
+    "ready": 2,
+    "blocked": 1
+   },
+   {
+    "platform": "meta_ads",
+    "label": "Meta",
+    "lines": 6,
+    "budget": 1205,
+    "campaigns": 3,
+    "adSets": 3,
+    "ads": 5,
+    "ready": 2,
+    "blocked": 1
+   }
+  ],
+  "counts": {
+   "lines": 10,
+   "ready": 4,
+   "blocked": 2,
+   "notLaunched": 4,
+   "campaigns": 6,
+   "adSets": 6,
+   "ads": 8
+  },
+  "checks": []
+ },
+ "questions": [],
+ "accounts": [
+  {
+   "ref": "meta-fr-hlv",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Northpeak Media",
+   "planAccountId": "act_990000000000001",
+   "used": true,
+   "match": {
+    "accountId": "act_990000000000001",
+    "accountName": "Northpeak Media",
+    "currency": "EUR"
+   },
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "meta-fr-qtl",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Quartelo FR",
+   "planAccountId": "act_200000000000102",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "meta-es",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Halvane Iberia",
+   "planAccountId": "act_200000000000103",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "meta-it",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Halvane Italia",
+   "planAccountId": "act_200000000000104",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "meta-be",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Halvane Belgium",
+   "planAccountId": "act_200000000000105",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "meta-ch",
+   "platform": "meta_ads",
+   "label": "Meta",
+   "planName": "Halvane Schweiz",
+   "planAccountId": "act_200000000000106",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "act_990000000000001",
+     "accountName": "Northpeak Media"
+    }
+   ]
+  },
+  {
+   "ref": "tt-fr",
+   "platform": "tiktok_ads",
+   "label": "TikTok",
+   "planName": "Northpeak0416",
+   "planAccountId": "7990000000000000001",
+   "used": true,
+   "match": {
+    "accountId": "7990000000000000001",
+    "accountName": "Northpeak0416",
+    "currency": "EUR"
+   },
+   "candidates": [
+    {
+     "accountId": "7990000000000000001",
+     "accountName": "Northpeak0416"
+    }
+   ]
+  },
+  {
+   "ref": "tt-es",
+   "platform": "tiktok_ads",
+   "label": "TikTok",
+   "planName": "HLV ES TikTok",
+   "planAccountId": "7400000000000000102",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "7990000000000000001",
+     "accountName": "Northpeak0416"
+    }
+   ]
+  },
+  {
+   "ref": "tt-it",
+   "platform": "tiktok_ads",
+   "label": "TikTok",
+   "planName": "HLV IT TikTok",
+   "planAccountId": "7400000000000000103",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "7990000000000000001",
+     "accountName": "Northpeak0416"
+    }
+   ]
+  },
+  {
+   "ref": "tt-eu",
+   "platform": "tiktok_ads",
+   "label": "TikTok",
+   "planName": "HLV Benelux CH TikTok",
+   "planAccountId": "7400000000000000104",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "7990000000000000001",
+     "accountName": "Northpeak0416"
+    }
+   ]
+  },
+  {
+   "ref": "snap-fr",
+   "platform": "snapchat_ads",
+   "label": "Snapchat",
+   "planName": "Halvane FR Snap",
+   "planAccountId": "5f1c0a2e-0000-4000-8000-000000000101",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "e2388280-0000-4000-8000-000000000001",
+     "accountName": "GET MCP ADS Sandbox"
+    }
+   ]
+  },
+  {
+   "ref": "gads-it",
+   "platform": "google_ads",
+   "label": "Google Ads",
+   "planName": "Halvane IT YouTube",
+   "planAccountId": "1002003001",
+   "used": false,
+   "match": null,
+   "candidates": [
+    {
+     "accountId": "9900000002",
+     "accountName": "GET MCP ADS — SANDBOX EUR"
+    }
+   ]
+  }
+ ],
+ "validation": {
+  "ready": true,
+  "blockers": []
+ },
+ "naming": {
+  "campaign": "{market}_{brandCode}_{objectiveCode}_{flightCode}_{platformCode}_{start:YYYYMM}",
+  "adSet": "{market}_{audienceCode}_{optimizationCode}_{placementCode}_{language}",
+  "ad": "{creativeCode}_{formatCode}_{ratio}_{language}_v{creativeVersion}",
+  "examples": [
+   {
+    "level": "campaign",
+    "name": "FR_HLV_AWA_RENT_META_202708"
+   },
+   {
+    "level": "adSet",
+    "name": "FR_BRD1865_REACH_AUTO_FR"
+   },
+   {
+    "level": "ad",
+    "name": "RENT15_VID_916_FR_V1"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "id": "fr-meta-awa-rent-hlv",
+   "label": "FR Meta Awareness Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "rent",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 140,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "ready",
+   "reasons": [],
+   "skipped": null,
+   "campaignName": "FR_HLV_AWA_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "FR_BRD1865_REACH_AUTO_FR",
+     "ads": [
+      "RENT15_VID_916_FR_V1",
+      "RENTIMG_IMG_45_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 5,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-tra-rent-hlv",
+   "label": "FR Meta Consideration traffic Back to school Halvane",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "rent",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 140,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "INTERESTS_UNRESOLVED",
+     "message": "Interests are text only: no Meta interest ID is invented, and no interest search tool exists yet."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_HLV_TRA_RENT_META_202708",
+   "adSets": [
+    {
+     "name": "FR_INTCUIS_LPV_AUTO_FR",
+     "ads": [
+      "RENTCAR_CAR_11_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 5,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-cat-bf-hlv",
+   "label": "FR Meta Catalog Black Friday Halvane",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "bf",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 75,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-awa-xmas-hlv",
+   "label": "FR Meta Awareness Christmas Halvane",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 120,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "ready",
+   "reasons": [],
+   "skipped": null,
+   "campaignName": "FR_HLV_AWA_XMAS_META_202712",
+   "adSets": [
+    {
+     "name": "FR_BRD2554_REACH_FBF+IGF+IGS+IGR+FBR_FR",
+     "ads": [
+      "XMAS20_VID_916_FR_V1",
+      "XMASIMG_IMG_45_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 5,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-d2s-ao-hlv",
+   "label": "FR Meta Drive-to-store Halvane",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "ao",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-09-01",
+   "end": "2027-12-31",
+   "budget": 610,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-awa-rent-hlv",
+   "label": "FR TikTok Awareness Back to school Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "rent",
+   "accountRef": "tt-fr",
+   "start": "2027-08-30",
+   "end": "2027-09-26",
+   "budget": 560,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "ready",
+   "reasons": [],
+   "skipped": null,
+   "campaignName": "FR_HLV_AWA_RENT_TT_202708",
+   "adSets": [
+    {
+     "name": "FR_BRD1854_REACH_TT_FR",
+     "ads": [
+      "RENT15_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 20,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-vv-bf-hlv",
+   "label": "FR TikTok Video views Black Friday Halvane (Spark Ads)",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "bf",
+   "accountRef": "tt-fr",
+   "start": "2027-11-15",
+   "end": "2027-11-29",
+   "budget": 300,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "blocked",
+   "reasons": [
+    {
+     "code": "MEDIA_MISSING",
+     "message": "Black Friday creator Spark Ads: no file for TikTok account 7990000000000000001."
+    }
+   ],
+   "skipped": null,
+   "campaignName": "FR_HLV_VV_BF_TT_202711",
+   "adSets": [
+    {
+     "name": "FR_BRD1834_VV_TT_FR",
+     "ads": [
+      "BFSPARK_POST_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 20,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-awa-xmas-hlv",
+   "label": "FR TikTok Awareness Christmas Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "tt-fr",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 480,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "launch",
+   "state": "ready",
+   "reasons": [],
+   "skipped": null,
+   "campaignName": "FR_HLV_AWA_XMAS_TT_202712",
+   "adSets": [
+    {
+     "name": "FR_BRD1854_REACH_TT_FR",
+     "ads": [
+      "XMAS20_VID_916_FR_V1"
+     ]
+    }
+   ],
+   "created": {
+    "budget": "daily",
+    "amount": 20,
+    "level": "adset"
+   },
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-tt-topview-xmas-hlv",
+   "label": "FR TikTok TopView Christmas Halvane",
+   "platform": "tiktok_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "tt-fr",
+   "start": "2027-12-15",
+   "end": "2027-12-15",
+   "budget": 20,
+   "currency": "EUR",
+   "status": "planned",
+   "scope": "track",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "tracked only",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  },
+  {
+   "id": "fr-meta-lea-xmas-hlv",
+   "label": "FR Meta Leads card Halvane Pass (option)",
+   "platform": "meta_ads",
+   "marketId": "FR",
+   "flightId": "xmas",
+   "accountRef": "meta-fr-hlv",
+   "start": "2027-12-01",
+   "end": "2027-12-24",
+   "budget": 120,
+   "currency": "EUR",
+   "status": "on_hold",
+   "scope": "launch",
+   "state": "not_launched",
+   "reasons": [],
+   "skipped": "on_hold",
+   "campaignName": null,
+   "adSets": [],
+   "launch": null,
+   "progress": null
+  }
+ ],
+ "launches": [],
+ "progress": {
+  "planned": {
+   "campaigns": 0,
+   "adSets": 0,
+   "ads": 0
+  },
+  "created": {
+   "campaigns": 0,
+   "adSets": 0,
+   "ads": 0
+  },
+  "failed": 0,
+  "running": false
+ },
+ "nextAction": "4 line(s) are ready: prepare_media_plan_launch prepares them as paused proposals."
+}

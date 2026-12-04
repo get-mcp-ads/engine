@@ -1,0 +1,10 @@
+import "./google";
+import "./microsoft";
+import "./pinterest";
+import "./snapchat";
+import "./x";
+import "./reddit";
+import "./openai";
+export { RESOLVERS, resolvePlaces } from "./index";
+import "./meta";
+import "./tiktok";

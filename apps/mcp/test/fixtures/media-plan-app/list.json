@@ -1,0 +1,30 @@
+{
+ "kind": "media_plan_list",
+ "plans": [
+  {
+   "id": "7d1f2a4e-5b6c-4d7e-8f90-1a2b3c4d5e6f",
+   "name": "Halvane FA27",
+   "kind": "period",
+   "state": "validated",
+   "period": {
+    "start": "2027-08-30",
+    "end": "2027-12-31"
+   },
+   "updatedAt": "2026-10-30T19:10:00.000Z",
+   "revision": 6
+  },
+  {
+   "id": "1c9e7b2a-3d4f-4a5b-8c6d-7e8f9a0b1c2d",
+   "name": "Quartelo always-on",
+   "kind": "standing",
+   "state": "draft",
+   "period": {
+    "start": "2027-01-01",
+    "end": "2027-12-31"
+   },
+   "updatedAt": "2026-10-28T09:12:00.000Z",
+   "revision": 2
+  }
+ ],
+ "nextAction": "Ask which plan to open."
+}

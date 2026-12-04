@@ -1,0 +1,149 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { sqlClient } from "./sql-client";
+import type { Sql } from "../src/db";
+import type { BoundAccount } from "../src/types";
+import { callTool } from "../src/gateway";
+import { withReportMemory } from "../src/client-memory-tools";
+import { CLIENT_MEMORY_TARGET_STATEMENTS, ensureClientMemorySchema, resetClientMemorySchemaCache } from "@get-mcp-ads/db/client-memory";
+import type { WorkspaceSql } from "@get-mcp-ads/db/workspaces";
+
+const url = process.env.DATABASE_URL_TEST;
+const local = !!url && /localhost|127\.0\.0\.1/.test(url);
+const env = { TOKEN_ENCRYPTION_KEY: "a".repeat(64) };
+
+type Payload = Record<string, any>;
+const json = (result: { content: { type: string; text?: string }[] }) => JSON.parse(result.content[0].text!) as Payload;
+
+describe.skipIf(!local)("client memory targets on PostgreSQL", () => {
+  let sql: Sql;
+  let close: () => Promise<void>;
+  const org = crypto.randomUUID(), user = crypto.randomUUID(), clerk = `clerk_${user}`;
+  let workspace = "";
+  let account: BoundAccount;
+  const ids: Record<string, string> = {};
+
+  beforeAll(async () => {
+    const client = sqlClient(url!);
+    sql = client.sql as unknown as Sql;
+    close = client.close;
+    resetClientMemorySchemaCache(sql as unknown as WorkspaceSql);
+    expect(await ensureClientMemorySchema(sql as unknown as WorkspaceSql)).toBe(true);
+    await sql`INSERT INTO orgs(id,name,plan) VALUES(${org},'Maison Soleil','team')`;
+    await sql`INSERT INTO users(id,clerk_user_id,email,name) VALUES(${user},${clerk},'nina@soleil.test','Nina')`;
+    await sql`INSERT INTO memberships(org_id,user_id,role) VALUES(${org},${user},'owner')`;
+    [{ id: workspace }] = (await sql`SELECT id FROM workspaces WHERE org_id=${org} AND is_default`) as { id: string }[];
+    await sql`INSERT INTO ad_connections(org_id,platform,status,account_ids,metadata) VALUES(${org},'meta_ads','active','["act_123"]',${JSON.stringify({ available: [{ id: "act_123", label: "Soleil FR", currency: "EUR" }] })}::jsonb)`;
+    account = {
+      orgId: org, userId: user, clerkUserId: clerk, plan: "team", orgCreatedAt: new Date().toISOString(), dev: false,
+      workspaces: [{ id: workspace, name: "Maison Soleil", permission: "write" }],
+    };
+  });
+
+  afterAll(async () => {
+    if (!sql) return;
+    await sql`DELETE FROM client_journal WHERE org_id=${org}`;
+    await sql`DELETE FROM client_memory_entries WHERE org_id=${org}`;
+    await sql`DELETE FROM tool_events WHERE org_id=${org}`.catch(() => undefined);
+    await sql`DELETE FROM orgs WHERE id=${org}`;
+    await sql`DELETE FROM users WHERE id=${user}`;
+    await close();
+  });
+
+  it("replays the target schema without effect", async () => {
+    const run = (statement: string) => sql(Object.assign([statement], { raw: [statement] }) as unknown as TemplateStringsArray);
+    for (let i = 0; i < 2; i++) for (const statement of CLIENT_MEMORY_TARGET_STATEMENTS) await run(statement);
+    const [state] = (await sql`SELECT count(*)::int AS n FROM pg_constraint WHERE conrelid='client_memory_entries'::regclass AND pg_get_constraintdef(oid) LIKE '%target%'`) as { n: number }[];
+    expect(state.n).toBe(1);
+  });
+
+  it("saves targets at three scopes, each with its Objective line", async () => {
+    const client = await callTool("remember", { action: "add", target: { metric: "cpa", value: 40, direction: "max", currency: "eur", label: "purchase" } }, account, sql, env);
+    expect(client.isError).not.toBe(true);
+    expect(json(client).line).toMatchObject({ section: "objective", text: "Target CPA (purchase): at most 40 EUR", target: { metric: "cpa", value: 40, direction: "max", currency: "EUR", label: "purchase" }, platform: null });
+    ids.client = json(client).line.id;
+
+    const roas = await callTool("remember", { action: "add", section: "objective", text: "blended, 7-day click", target: { metric: "roas", value: 4, direction: "min" } }, account, sql, env);
+    expect(json(roas).line.text).toBe("Target ROAS: at least 4x. blended, 7-day click");
+    ids.roas = json(roas).line.id;
+
+    const platform = await callTool("remember", { action: "add", platform: "meta_ads", target: { metric: "cpa", value: 38, direction: "max", currency: "EUR" } }, account, sql, env);
+    expect(platform.isError).not.toBe(true);
+    expect(json(platform).line).toMatchObject({ platform: null, account_id: null, text: "Target CPA on Meta Ads: at most 38 EUR", target: { platform: "meta_ads" } });
+    ids.platform = json(platform).line.id;
+
+    const scoped = await callTool("remember", { action: "add", platform: "meta_ads", account_id: "act_123", target: { metric: "cpa", value: 35, direction: "max", currency: "EUR" } }, account, sql, env);
+    expect(json(scoped).line).toMatchObject({ platform: "meta_ads", account_id: "123", text: "Target CPA: at most 35 EUR" });
+    expect(json(scoped).line.target).not.toHaveProperty("platform");
+    ids.account = json(scoped).line.id;
+
+    const free = await callTool("remember", { action: "add", section: "objective", text: "Conversion that counts: web purchase" }, account, sql, env);
+    expect(json(free).line).toMatchObject({ target: null });
+  });
+
+  it("refuses a second target on the same scope, and invalid ones", async () => {
+    const twice = await callTool("remember", { action: "add", target: { metric: "cpa", value: 30, direction: "max", currency: "EUR" } }, account, sql, env);
+    expect(twice.isError).toBe(true);
+    expect(json(twice).error).toMatchObject({ code: "MEMORY_DUPLICATE", id: ids.client, conflict: "target" });
+    const band = await callTool("remember", { action: "add", target: { metric: "spend", value: 10000, direction: "min", currency: "EUR" } }, account, sql, env);
+    expect(band.isError).not.toBe(true);
+    ids.spend = json(band).line.id;
+    for (const bad of [
+      { action: "add", target: { metric: "roas", value: 4, direction: "min", currency: "EUR" } },
+      { action: "add", section: "rules", target: { metric: "cpa", value: 1, direction: "max" } },
+      { action: "add", platform: "meta_ads", text: "x" },
+      { action: "add", platform: "nowhere_ads", target: { metric: "cpa", value: 1, direction: "max" } },
+      { action: "add", platform: "meta_ads", account_id: "act_999", target: { metric: "cpa", value: 1, direction: "max" } },
+    ]) {
+      const refused = await callTool("remember", bad, account, sql, env);
+      expect(refused.isError, JSON.stringify(bad)).toBe(true);
+      expect(JSON.stringify(refused)).toMatch(/MEMORY_INVALID|ACCOUNT_NOT_ALLOWED/);
+    }
+  });
+
+  it("returns the targets with list_accounts and get_client_memory", async () => {
+    const listed = json(await callTool("list_accounts", {}, account, sql, env));
+    const memory = listed.workspaces[0].clientMemory;
+    const lines = memory.fiches.flatMap((f: Payload) => f.lines);
+    expect(lines.find((l: Payload) => l.id === ids.client)).toMatchObject({ text: "Target CPA (purchase): at most 40 EUR", target: { metric: "cpa", value: 40 } });
+    expect(lines.find((l: Payload) => l.text === "Conversion that counts: web purchase")).not.toHaveProperty("target");
+    expect(memory.targets.map((t: Payload) => `${t.metric}:${t.scope}:${t.value}`).sort()).toEqual(["cpa:account:35", "cpa:client:40", "cpa:platform:38", "roas:client:4", "spend:client:10000"]);
+
+    const forAccount = json(await callTool("get_client_memory", { platform: "meta_ads", account_id: "act_123", include_journal: false }, account, sql, env));
+    expect(forAccount.targets.map((t: Payload) => `${t.metric}:${t.scope}:${t.value}`)).toEqual(["spend:client:10000", "cpa:account:35", "roas:client:4"]);
+    const whole = json(await callTool("get_client_memory", { include_journal: false }, account, sql, env));
+    expect(whole.targets).toHaveLength(5);
+  });
+
+  it("joins the applicable targets to a report", async () => {
+    const report = { content: [{ type: "text", text: "{}" }], structuredContent: {} };
+    const joined = await withReportMemory(sql, account, "meta_get_insights", { adAccountId: "act_123", datePreset: "last_7d" }, report);
+    const memory = joined.structuredContent.clientMemory as Payload;
+    expect(memory.targets.map((t: Payload) => `${t.metric}:${t.scope}`)).toEqual(["spend:client", "cpa:account", "roas:client"]);
+    expect(String((joined.content[1] as { text: string }).text)).toContain("Target CPA on Meta Ads: at most 38 EUR");
+  });
+
+  it("edits a target, and lets a person's rewrite win over it", async () => {
+    const updated = await callTool("remember", { action: "replace", id: ids.client, target: { metric: "cpa", value: 42, direction: "max", currency: "EUR" } }, account, sql, env);
+    expect(json(updated).line).toMatchObject({ text: "Target CPA: at most 42 EUR", target: { value: 42 } });
+    const rewritten = await callTool("remember", { action: "replace", id: ids.client, text: "CPA autour de 45 € en ce moment" }, account, sql, env);
+    expect(json(rewritten).line).toMatchObject({ text: "CPA autour de 45 € en ce moment", target: null });
+    const back = await callTool("remember", { action: "replace", id: ids.client, target: { metric: "cpa", value: 45, direction: "max", currency: "EUR" } }, account, sql, env);
+    expect(json(back).line.text).toBe("Target CPA: at most 45 EUR");
+    const cleared = await callTool("remember", { action: "replace", id: ids.client, target: null }, account, sql, env);
+    expect(json(cleared).line).toMatchObject({ text: "Target CPA: at most 45 EUR", target: null });
+    const moved = await callTool("remember", { action: "replace", id: ids.roas, section: "learned" }, account, sql, env);
+    expect(json(moved).line).toMatchObject({ section: "learned", target: null });
+    const clash = await callTool("remember", { action: "replace", id: ids.client, platform: "meta_ads", target: { metric: "cpa", value: 50, direction: "max", currency: "EUR" } }, account, sql, env);
+    expect(json(clash).error).toMatchObject({ code: "MEMORY_DUPLICATE", id: ids.platform });
+    await callTool("remember", { action: "remove", id: ids.platform }, account, sql, env);
+    const again = await callTool("remember", { action: "replace", id: ids.client, platform: "meta_ads", target: { metric: "cpa", value: 50, direction: "max", currency: "EUR" } }, account, sql, env);
+    expect(json(again).line).toMatchObject({ text: "Target CPA on Meta Ads: at most 50 EUR", target: { platform: "meta_ads" } });
+  });
+
+  it("accepts targets on every plan", async () => {
+    const added = await callTool("remember", { action: "add", target: { metric: "ctr", value: 1.2, direction: "min" } }, { ...account, plan: "free" }, sql, env);
+    expect(JSON.stringify(added)).not.toContain("PLAN_REQUIRED");
+    const [row] = (await sql`SELECT count(*)::int AS n FROM client_memory_entries WHERE org_id=${org} AND target->>'metric' = 'ctr'`) as { n: number }[];
+    expect(row.n).toBe(1);
+  });
+});

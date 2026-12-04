@@ -1,0 +1,4528 @@
+{
+ "schemaVersion": 1,
+ "frame": {
+  "name": "Get MCP Ads Meta Q4 2027",
+  "code": "M427",
+  "advertiser": "Get MCP Ads",
+  "period": {
+   "start": "2027-10-04",
+   "end": "2027-12-26"
+  },
+  "currency": "EUR",
+  "budgetTotal": {
+   "amount": 12000,
+   "currency": "EUR"
+  },
+  "budgetBasis": "net_media",
+  "agencyFee": {
+   "percent": 0,
+   "method": "on_top"
+  },
+  "reserve": {
+   "amount": 0,
+   "currency": "EUR",
+   "label": "Unallocated reserve"
+  },
+  "defaultTimezone": "Europe/Paris",
+  "sourceFiles": [
+   {
+    "id": "f-template",
+    "name": "media-plan-demo-meta-q4-2027.xlsx",
+    "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "sha256": "3587d1ccce151844fdfd6bbfe58f595b517644221db61485e6ee93f62ed0fee4",
+    "importedAt": "2027-06-28T10:00:00+02:00",
+    "importedBy": "user_planner_demo",
+    "parser": "xlsx-v1"
+   }
+  ],
+  "notes": "Meta only. EUR 12,000 to spend in full, no more, no less. Each visual is delivered in all its formats: one ad per visual. Everything is created paused on the Demo workspace.",
+  "provenance": {
+   "name": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B5",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "code": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B6",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "advertiser": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B7",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "period.start": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B8",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "period.end": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B9",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "currency": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B10",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "budgetBasis": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B11",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "budgetTotal.amount": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B12",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "agencyFee.percent": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B13",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "agencyFee.method": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B14",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "extraCosts": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!A15:C15",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true,
+    "note": "label in A, amount in B, detail in C"
+   },
+   "defaultTimezone": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B16",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "notes": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B18",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "reserve.amount": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B27",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   }
+  }
+ },
+ "brands": [
+  {
+   "id": "gma",
+   "name": "Get MCP Ads",
+   "code": "GMA",
+   "legalName": "Get MCP Ads",
+   "identities": [
+    {
+     "platform": "meta_ads",
+     "accountRef": "meta-gma",
+     "pageId": "9900000000000101"
+    },
+    {
+     "platform": "tiktok_ads",
+     "accountRef": "tt-gma",
+     "identityType": "TT_USER",
+     "identityId": "4e7a5f5f-0000-4000-8000-000000000001"
+    },
+    {
+     "platform": "snapchat_ads",
+     "accountRef": "snap-gma",
+     "profileId": "6b7336d8-0000-4000-8000-000000000001",
+     "brandName": "Northpeak"
+    },
+    {
+     "platform": "google_ads",
+     "accountRef": "gads-gma",
+     "brandName": "Get MCP Ads",
+     "logoCreativeId": "cr-logo-1x1"
+    },
+    {
+     "platform": "x_ads",
+     "accountRef": "x-gma",
+     "profileId": "2990000000000000001",
+     "fundingInstrumentId": "1dkp6b"
+    },
+    {
+     "platform": "reddit_ads",
+     "accountRef": "rdt-gma",
+     "profileId": "t2_demouser01"
+    }
+   ],
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!A59",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B59",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "legalName": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!C59",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "identities.0": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!A64:K64",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "identities.1": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!A65:K65",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "identities.2": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!A66:K66",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "identities.3": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!A67:K67",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "identities.4": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!A68:K68",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "identities.5": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!A69:K69",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  }
+ ],
+ "markets": [
+  {
+   "id": "FR",
+   "label": "France",
+   "countries": [
+    "FR"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "languageTargeting": false,
+   "timezone": "Europe/Paris",
+   "currency": "EUR",
+   "provenance": {
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B74",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "countries": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!C74",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!E74",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languageTargeting": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!F74",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "timezone": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!H74",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!I74",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "PARIS",
+   "label": "Paris, 20 km radius",
+   "countries": [
+    "FR"
+   ],
+   "cities": [
+    "Paris"
+   ],
+   "cityRadius": {
+    "value": 20,
+    "unit": "km"
+   },
+   "languages": [
+    "fr"
+   ],
+   "languageTargeting": false,
+   "timezone": "Europe/Paris",
+   "currency": "EUR",
+   "provenance": {
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B75",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "countries": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!C75",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!E75",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languageTargeting": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!F75",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "timezone": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!H75",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!I75",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "cities": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!J75",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "cityRadius": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!L75",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "LYON",
+   "label": "Lyon, 16 km radius (Meta minimum)",
+   "countries": [
+    "FR"
+   ],
+   "cities": [
+    "Lyon"
+   ],
+   "cityRadius": {
+    "value": 16,
+    "unit": "km"
+   },
+   "languages": [
+    "fr"
+   ],
+   "languageTargeting": false,
+   "timezone": "Europe/Paris",
+   "currency": "EUR",
+   "provenance": {
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B76",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "countries": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!C76",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!E76",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languageTargeting": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!F76",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "timezone": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!H76",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!I76",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "cities": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!J76",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "cityRadius": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!L76",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "SUD",
+   "label": "Marseille and Nice, 40 km radius",
+   "countries": [
+    "FR"
+   ],
+   "cities": [
+    "Marseille",
+    "Nice"
+   ],
+   "cityRadius": {
+    "value": 40,
+    "unit": "km"
+   },
+   "languages": [
+    "fr"
+   ],
+   "languageTargeting": false,
+   "timezone": "Europe/Paris",
+   "currency": "EUR",
+   "provenance": {
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B77",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "countries": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!C77",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!E77",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languageTargeting": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!F77",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "timezone": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!H77",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!I77",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "cities": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!J77",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "cityRadius": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!L77",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "FRHORS",
+   "label": "France excl. Ile-de-France and Lyon",
+   "countries": [
+    "FR"
+   ],
+   "exclude": {
+    "regions": [
+     "Ile-de-France"
+    ],
+    "cities": [
+     "Lyon"
+    ]
+   },
+   "languages": [
+    "fr"
+   ],
+   "languageTargeting": false,
+   "timezone": "Europe/Paris",
+   "currency": "EUR",
+   "provenance": {
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B78",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "countries": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!C78",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!E78",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languageTargeting": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!F78",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "timezone": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!H78",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!I78",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "exclude": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!M78",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "BEFR",
+   "label": "French-speaking Belgium",
+   "countries": [
+    "BE"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "languageTargeting": true,
+   "timezone": "Europe/Brussels",
+   "currency": "EUR",
+   "provenance": {
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B79",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "countries": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!C79",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!E79",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languageTargeting": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!F79",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "timezone": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!H79",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!I79",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  }
+ ],
+ "accounts": [
+  {
+   "id": "meta-gma",
+   "platform": "meta_ads",
+   "accountId": "act_990000000000001",
+   "accountName": "Northpeak Media",
+   "currency": "EUR",
+   "marketIds": [
+    "FR",
+    "PARIS",
+    "LYON",
+    "SUD",
+    "FRHORS",
+    "BEFR"
+   ],
+   "brandIds": [
+    "gma"
+   ],
+   "tracking": {
+    "metaPixelId": "9900000000000201"
+   },
+   "status": "unresolved",
+   "provenance": {
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B84",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountName": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!C84",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!D84",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!J84",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!E84",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!F84",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "tracking": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!G84:I84",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  }
+ ],
+ "fx": {
+  "base": "EUR",
+  "rates": [
+   {
+    "currency": "CHF",
+    "rate": 0.94,
+    "asOf": "2026-10-31"
+   }
+  ]
+ },
+ "flights": [
+  {
+   "id": "t4",
+   "name": "Autumn Q4",
+   "code": "T4",
+   "start": "2027-10-04",
+   "end": "2027-12-26",
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!B94",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!C94",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "start": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!D94",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "end": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Frame!E94",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  }
+ ],
+ "objectives": [
+  {
+   "id": "obj-awa",
+   "label": "Awareness",
+   "objective": "awareness",
+   "funnelStage": "upper",
+   "primaryKpi": "cpm",
+   "targets": [
+    {
+     "metric": "cpm",
+     "value": 6,
+     "direction": "max",
+     "currency": "EUR"
+    }
+   ],
+   "provenance": {
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!B3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objective": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!C3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true,
+     "note": "label from the Objective list, canonical value read in the Lists sheet"
+    },
+    "funnelStage": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!D3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "primaryKpi": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!E3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "targets.0": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!A10:J10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "obj-tra",
+   "label": "Traffic",
+   "objective": "traffic",
+   "funnelStage": "mid",
+   "primaryKpi": "cpc",
+   "targets": [
+    {
+     "metric": "cpc",
+     "value": 0.5,
+     "direction": "max",
+     "currency": "EUR"
+    }
+   ],
+   "businessKpis": [
+    {
+     "label": "Site visits",
+     "target": "tracked",
+     "source": "GA4"
+    }
+   ],
+   "provenance": {
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!B4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objective": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!C4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true,
+     "note": "label from the Objective list, canonical value read in the Lists sheet"
+    },
+    "funnelStage": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!D4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "primaryKpi": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!E4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "targets.0": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!A11:J11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "businessKpis.0": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!A17:D17",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "obj-vv",
+   "label": "Video views",
+   "objective": "video_views",
+   "funnelStage": "mid",
+   "primaryKpi": "cpv",
+   "targets": [
+    {
+     "metric": "cpv",
+     "value": 0.02,
+     "direction": "max",
+     "currency": "EUR"
+    }
+   ],
+   "provenance": {
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!B5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objective": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!C5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true,
+     "note": "label from the Objective list, canonical value read in the Lists sheet"
+    },
+    "funnelStage": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!D5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "primaryKpi": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!E5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "targets.0": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!A12:J12",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "obj-eng",
+   "label": "Engagement",
+   "objective": "engagement",
+   "funnelStage": "mid",
+   "primaryKpi": "cpm",
+   "targets": [
+    {
+     "metric": "cpm",
+     "value": 5,
+     "direction": "max",
+     "currency": "EUR"
+    }
+   ],
+   "provenance": {
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!B6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objective": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!C6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true,
+     "note": "label from the Objective list, canonical value read in the Lists sheet"
+    },
+    "funnelStage": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!D6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "primaryKpi": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!E6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "targets.0": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Target KPIs!A13:J13",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  }
+ ],
+ "audiences": [
+  {
+   "id": "aud-brd2544",
+   "name": "Broad 25-44",
+   "code": "BRD2544",
+   "kind": "broad",
+   "ageMin": 25,
+   "ageMax": 44,
+   "bindings": [],
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!B2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!C2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "kind": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!D2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ageMin": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!E2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ageMax": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!F2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "aud-brd4565",
+   "name": "Broad 45-65",
+   "code": "BRD4565",
+   "kind": "broad",
+   "ageMin": 45,
+   "ageMax": 65,
+   "bindings": [],
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!B3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!C3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "kind": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!D3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ageMin": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!E3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ageMax": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!F3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "aud-brd2565",
+   "name": "Broad 25-65",
+   "code": "BRD2565",
+   "kind": "broad",
+   "ageMin": 25,
+   "ageMax": 65,
+   "bindings": [],
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!B4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!C4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "kind": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!D4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ageMin": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!E4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ageMax": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!F4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "aud-site30",
+   "name": "example.com visitors 30 d",
+   "code": "SITE30",
+   "kind": "retargeting",
+   "retargeting": {
+    "source": "website",
+    "windowDays": 30
+   },
+   "bindings": [
+    {
+     "accountRef": "meta-gma",
+     "nativeId": "120251570306330185",
+     "status": "resolved"
+    }
+   ],
+   "notes": "Used as an exclusion.",
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!B5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!C5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "kind": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!D5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "retargeting": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!I5:J5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bindings": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!R5:T5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "notes": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!U5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "aud-page365",
+   "name": "Page interactions 365 d",
+   "code": "PAGE365",
+   "kind": "retargeting",
+   "retargeting": {
+    "source": "engagers",
+    "windowDays": 365
+   },
+   "bindings": [
+    {
+     "accountRef": "meta-gma",
+     "nativeId": "120251570218790185",
+     "status": "resolved"
+    }
+   ],
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!B6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!C6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "kind": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!D6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "retargeting": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!I6:J6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bindings": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!R6:T6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "aud-lal1",
+   "name": "Lookalike 1% Page interactions",
+   "code": "LAL1",
+   "kind": "lookalike",
+   "lookalike": {
+    "sourceAudienceId": "aud-page365",
+    "percent": 1
+   },
+   "excludeAudienceIds": [
+    "aud-site30"
+   ],
+   "bindings": [
+    {
+     "accountRef": "meta-gma",
+     "nativeId": "120251570219520185",
+     "status": "resolved"
+    }
+   ],
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!B7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!C7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "kind": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!D7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "lookalike": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!K7:L7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "excludeAudienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!M7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bindings": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!R7:T7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "aud-brd2565x",
+   "name": "Broad 25-65 excl. visitors 30 d",
+   "code": "BRD2565X",
+   "kind": "broad",
+   "ageMin": 25,
+   "ageMax": 65,
+   "excludeAudienceIds": [
+    "aud-site30"
+   ],
+   "bindings": [],
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!B8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!C8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "kind": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!D8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ageMin": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!E8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ageMax": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!F8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "excludeAudienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Audiences!M8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  }
+ ],
+ "creatives": [
+  {
+   "id": "cr-static-4x5-fr",
+   "name": "Static 4:5 FR",
+   "code": "STATIC",
+   "version": 1,
+   "format": "image",
+   "ratios": [
+    "4:5"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "marketIds": [
+    "FR",
+    "PARIS",
+    "LYON",
+    "SUD",
+    "FRHORS",
+    "BEFR"
+   ],
+   "source": {
+    "kind": "link",
+    "url": "https://drive.google.com/file/d/EXAMPLE_DEMO_FILE_000000000000003/view"
+   },
+   "copy": [
+    {
+     "language": "fr",
+     "primaryText": "Run Meta, Google, TikTok and your other platforms from Claude or ChatGPT.",
+     "headline": "Your campaigns in the conversation",
+     "description": "Every new campaign is created paused.",
+     "cta": "LEARN_MORE"
+    }
+   ],
+   "status": "linked",
+   "notes": "File GMA_Static_4x5.jpg.",
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!B2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!C2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "version": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!D2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "format": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!E2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ratios": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!F2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!H2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!I2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "source": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!J2:K2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "copy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!M2:P2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!Q2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "notes": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!S2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "cr-static-9x16-fr",
+   "name": "Static 9:16 FR",
+   "code": "STATIC",
+   "version": 1,
+   "format": "image",
+   "ratios": [
+    "9:16"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "marketIds": [
+    "FR",
+    "PARIS",
+    "LYON",
+    "SUD",
+    "FRHORS",
+    "BEFR"
+   ],
+   "source": {
+    "kind": "link",
+    "url": "https://drive.google.com/file/d/1EtV1wQt3C5rJ2LWAhtFPW9GW9nqSjzJP/view"
+   },
+   "copy": [
+    {
+     "language": "fr",
+     "primaryText": "Run Meta, Google, TikTok and your other platforms from Claude or ChatGPT.",
+     "headline": "Your campaigns in the conversation",
+     "description": "Every new campaign is created paused.",
+     "cta": "LEARN_MORE"
+    }
+   ],
+   "status": "linked",
+   "notes": "File GMA_Static_9x16.jpg.",
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!B3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!C3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "version": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!D3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "format": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!E3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ratios": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!F3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!H3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!I3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "source": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!J3:K3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "copy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!M3:P3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!Q3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "notes": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!S3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "cr-static-1.91x1-fr",
+   "name": "Static 1.91:1 FR",
+   "code": "STATIC",
+   "version": 1,
+   "format": "image",
+   "ratios": [
+    "1.91:1"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "marketIds": [
+    "FR",
+    "PARIS",
+    "LYON",
+    "SUD",
+    "FRHORS",
+    "BEFR"
+   ],
+   "source": {
+    "kind": "link",
+    "url": "https://drive.google.com/file/d/EXAMPLE_DEMO_FILE_000000000000002/view"
+   },
+   "copy": [
+    {
+     "language": "fr",
+     "primaryText": "Run Meta, Google, TikTok and your other platforms from Claude or ChatGPT.",
+     "headline": "Your campaigns in the conversation",
+     "description": "Every new campaign is created paused.",
+     "cta": "LEARN_MORE"
+    }
+   ],
+   "status": "linked",
+   "notes": "File GMA_Static_1.91x1.jpg.",
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!B4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!C4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "version": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!D4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "format": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!E4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ratios": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!F4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!H4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!I4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "source": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!J4:K4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "copy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!M4:P4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!Q4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "notes": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!S4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "cr-static-1x1-fr",
+   "name": "Static 1:1 FR",
+   "code": "STATIC",
+   "version": 1,
+   "format": "image",
+   "ratios": [
+    "1:1"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "marketIds": [
+    "FR",
+    "PARIS",
+    "LYON",
+    "SUD",
+    "FRHORS",
+    "BEFR"
+   ],
+   "source": {
+    "kind": "link",
+    "url": "https://drive.google.com/file/d/EXAMPLE_DEMO_FILE_000000000000001/view"
+   },
+   "copy": [
+    {
+     "language": "fr",
+     "primaryText": "Run Meta, Google, TikTok and your other platforms from Claude or ChatGPT.",
+     "headline": "Your campaigns in the conversation",
+     "description": "Every new campaign is created paused.",
+     "cta": "LEARN_MORE"
+    }
+   ],
+   "status": "linked",
+   "notes": "File GMA_Static_1x1.jpg.",
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!B5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!C5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "version": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!D5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "format": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!E5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ratios": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!F5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!H5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!I5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "source": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!J5:K5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "copy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!M5:P5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!Q5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "notes": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!S5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "cr-hero-4x5-fr",
+   "name": "Hero 4:5 FR",
+   "code": "HERO",
+   "version": 1,
+   "format": "video",
+   "ratios": [
+    "4:5"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "marketIds": [
+    "FR",
+    "PARIS",
+    "LYON",
+    "SUD",
+    "FRHORS",
+    "BEFR"
+   ],
+   "source": {
+    "kind": "link",
+    "url": "https://drive.google.com/file/d/1NMu2jELY3Pz76qbJfxaqKJ3qEAbActAD/view"
+   },
+   "copy": [
+    {
+     "language": "fr",
+     "primaryText": "Run Meta, Google, TikTok and your other platforms from Claude or ChatGPT.",
+     "headline": "Your campaigns in the conversation",
+     "description": "Every new campaign is created paused.",
+     "cta": "LEARN_MORE"
+    }
+   ],
+   "status": "linked",
+   "notes": "File GMA_Hero_4x5.mp4. Cover: GMA_Static_4x5.jpg.",
+   "coverCreativeId": "cr-static-4x5-fr",
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!B6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!C6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "version": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!D6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "format": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!E6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ratios": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!F6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!H6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!I6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "source": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!J6:K6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "copy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!M6:P6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!Q6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "notes": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!S6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "cr-hero-9x16-fr",
+   "name": "Hero 9:16 FR",
+   "code": "HERO",
+   "version": 1,
+   "format": "video",
+   "ratios": [
+    "9:16"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "marketIds": [
+    "FR",
+    "PARIS",
+    "LYON",
+    "SUD",
+    "FRHORS",
+    "BEFR"
+   ],
+   "source": {
+    "kind": "link",
+    "url": "https://drive.google.com/file/d/1sxiC3tZuPBhkYQXVTnZcSnbjRS0EQrGk/view"
+   },
+   "copy": [
+    {
+     "language": "fr",
+     "primaryText": "Run Meta, Google, TikTok and your other platforms from Claude or ChatGPT.",
+     "headline": "Your campaigns in the conversation",
+     "description": "Every new campaign is created paused.",
+     "cta": "LEARN_MORE"
+    }
+   ],
+   "status": "linked",
+   "notes": "File GMA_Hero_9x16.mp4. Cover: GMA_Static_9x16.jpg.",
+   "coverCreativeId": "cr-static-9x16-fr",
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!B7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!C7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "version": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!D7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "format": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!E7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ratios": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!F7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!H7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!I7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "source": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!J7:K7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "copy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!M7:P7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!Q7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "notes": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!S7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "cr-hero-16x9-fr",
+   "name": "Hero 16:9 FR",
+   "code": "HERO",
+   "version": 1,
+   "format": "video",
+   "ratios": [
+    "16:9"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "marketIds": [
+    "FR",
+    "PARIS",
+    "LYON",
+    "SUD",
+    "FRHORS",
+    "BEFR"
+   ],
+   "source": {
+    "kind": "link",
+    "url": "https://drive.google.com/file/d/1SO9ixNDVOAuzu1V14Z5aC7BNT_6IYSDp/view"
+   },
+   "copy": [
+    {
+     "language": "fr",
+     "primaryText": "Run Meta, Google, TikTok and your other platforms from Claude or ChatGPT.",
+     "headline": "Your campaigns in the conversation",
+     "description": "Every new campaign is created paused.",
+     "cta": "LEARN_MORE"
+    }
+   ],
+   "status": "linked",
+   "notes": "File GMA_Hero_16x9.mp4. Cover: GMA_Static_16x9.jpg.",
+   "coverCreativeId": "cr-static-16x9-fr",
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!B8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!C8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "version": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!D8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "format": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!E8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ratios": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!F8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!H8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!I8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "source": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!J8:K8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "copy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!M8:P8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!Q8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "notes": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!S8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "cr-static-16x9-fr",
+   "name": "Static 16:9 FR",
+   "code": "STATIC",
+   "version": 1,
+   "format": "image",
+   "ratios": [
+    "16:9"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "marketIds": [
+    "FR",
+    "PARIS",
+    "LYON",
+    "SUD",
+    "FRHORS",
+    "BEFR"
+   ],
+   "source": {
+    "kind": "link",
+    "url": "https://drive.google.com/file/d/1sa_Aso1m-__OnQE5L6EpHJ-qqF6-gFMy/view"
+   },
+   "copy": [
+    {
+     "language": "fr",
+     "primaryText": "Run Meta, Google, TikTok and your other platforms from Claude or ChatGPT.",
+     "headline": "Your campaigns in the conversation",
+     "description": "Every new campaign is created paused.",
+     "cta": "LEARN_MORE"
+    }
+   ],
+   "status": "linked",
+   "notes": "File GMA_Static_16x9.jpg. Cover for the 16:9 video, not an ad.",
+   "provenance": {
+    "code": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!B9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "name": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!C9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "version": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!D9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "format": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!E9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "ratios": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!F9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "languages": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!H9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!I9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "source": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!J9:K9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "copy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!M9:P9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!Q9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "notes": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Formats and creatives!S9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  }
+ ],
+ "lines": [
+  {
+   "id": "m4-fr-awa-img",
+   "sourceKey": "m4-fr-awa-img",
+   "label": "FR Awareness, visual all formats",
+   "kind": "executable",
+   "scope": "launch",
+   "status": "planned",
+   "platform": "meta_ads",
+   "brandId": "gma",
+   "marketId": "FR",
+   "accountRef": "meta-gma",
+   "objectiveId": "obj-awa",
+   "campaignKey": "m4-fr-awa-img",
+   "buyingType": "auction",
+   "automation": "manual",
+   "flightId": "t4",
+   "budget": {
+    "amount": 1500,
+    "currency": "EUR",
+    "period": "flight",
+    "level": "adset",
+    "mode": "daily",
+    "pacing": "even"
+   },
+   "bid": {
+    "strategy": "lowest_cost"
+   },
+   "optimizationGoal": "reach",
+   "destination": {
+    "type": "web",
+    "url": "https://www.example.com/?campaign=meta-t4-2027"
+   },
+   "audienceIds": [
+    "aud-brd2565"
+   ],
+   "placements": {
+    "mode": "automatic"
+   },
+   "creativeIds": [
+    "cr-static-4x5-fr",
+    "cr-static-9x16-fr",
+    "cr-static-1.91x1-fr"
+   ],
+   "dependsOn": [],
+   "tags": [],
+   "provenance": {
+    "sourceKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!A2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!B2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!C2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!D2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!E2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!F2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!G2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountRef": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!J2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objectiveId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!K2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "campaignKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!L2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "flightId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!M2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.amount": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!P2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Q2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.period": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!R2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.level": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!T2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.mode": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!U2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.pacing": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!V2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "buyingType": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!W2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "automation": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!X2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bid.strategy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Y2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "optimizationGoal": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AB2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.type": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AC2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.url": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AD2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "audienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AF2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "placements": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AG2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "creativeIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AJ2",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "m4-fr-tra-img",
+   "sourceKey": "m4-fr-tra-img",
+   "label": "FR Traffic, visual all formats",
+   "kind": "executable",
+   "scope": "launch",
+   "status": "planned",
+   "platform": "meta_ads",
+   "brandId": "gma",
+   "marketId": "FR",
+   "accountRef": "meta-gma",
+   "objectiveId": "obj-tra",
+   "campaignKey": "m4-fr-tra-img",
+   "buyingType": "auction",
+   "automation": "manual",
+   "flightId": "t4",
+   "budget": {
+    "amount": 1750,
+    "currency": "EUR",
+    "period": "flight",
+    "level": "adset",
+    "mode": "daily",
+    "pacing": "even"
+   },
+   "bid": {
+    "strategy": "lowest_cost"
+   },
+   "optimizationGoal": "landing_page_views",
+   "destination": {
+    "type": "web",
+    "url": "https://www.example.com/?campaign=meta-t4-2027"
+   },
+   "audienceIds": [
+    "aud-brd2565"
+   ],
+   "placements": {
+    "mode": "automatic"
+   },
+   "creativeIds": [
+    "cr-static-4x5-fr",
+    "cr-static-9x16-fr",
+    "cr-static-1.91x1-fr"
+   ],
+   "dependsOn": [],
+   "tags": [],
+   "provenance": {
+    "sourceKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!A3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!B3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!C3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!D3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!E3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!F3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!G3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountRef": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!J3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objectiveId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!K3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "campaignKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!L3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "flightId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!M3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.amount": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!P3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Q3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.period": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!R3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.level": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!T3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.mode": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!U3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.pacing": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!V3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "buyingType": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!W3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "automation": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!X3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bid.strategy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Y3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "optimizationGoal": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AB3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.type": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AC3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.url": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AD3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "audienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AF3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "placements": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AG3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "creativeIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AJ3",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "m4-fr-vv-vid",
+   "sourceKey": "m4-fr-vv-vid",
+   "label": "FR Video views, video all formats",
+   "kind": "executable",
+   "scope": "launch",
+   "status": "planned",
+   "platform": "meta_ads",
+   "brandId": "gma",
+   "marketId": "FR",
+   "accountRef": "meta-gma",
+   "objectiveId": "obj-vv",
+   "campaignKey": "m4-fr-vv-vid",
+   "buyingType": "auction",
+   "automation": "manual",
+   "flightId": "t4",
+   "budget": {
+    "amount": 1250,
+    "currency": "EUR",
+    "period": "flight",
+    "level": "adset",
+    "mode": "daily",
+    "pacing": "even"
+   },
+   "bid": {
+    "strategy": "lowest_cost"
+   },
+   "optimizationGoal": "thruplay",
+   "destination": {
+    "type": "web",
+    "url": "https://www.example.com/?campaign=meta-t4-2027"
+   },
+   "audienceIds": [
+    "aud-brd2565"
+   ],
+   "placements": {
+    "mode": "automatic"
+   },
+   "creativeIds": [
+    "cr-hero-4x5-fr",
+    "cr-hero-9x16-fr",
+    "cr-hero-16x9-fr"
+   ],
+   "dependsOn": [],
+   "tags": [],
+   "provenance": {
+    "sourceKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!A4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!B4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!C4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!D4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!E4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!F4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!G4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountRef": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!J4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objectiveId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!K4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "campaignKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!L4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "flightId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!M4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.amount": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!P4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Q4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.period": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!R4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.level": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!T4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.mode": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!U4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.pacing": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!V4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "buyingType": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!W4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "automation": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!X4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bid.strategy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Y4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "optimizationGoal": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AB4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.type": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AC4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.url": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AD4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "audienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AF4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "placements": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AG4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "creativeIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AJ4",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "m4-paris-tra",
+   "sourceKey": "m4-paris-tra",
+   "label": "Paris 20 km Traffic",
+   "kind": "executable",
+   "scope": "launch",
+   "status": "planned",
+   "platform": "meta_ads",
+   "brandId": "gma",
+   "marketId": "PARIS",
+   "accountRef": "meta-gma",
+   "objectiveId": "obj-tra",
+   "campaignKey": "m4-paris-tra",
+   "buyingType": "auction",
+   "automation": "manual",
+   "flightId": "t4",
+   "budget": {
+    "amount": 1111,
+    "currency": "EUR",
+    "period": "flight",
+    "level": "adset",
+    "mode": "daily",
+    "pacing": "even"
+   },
+   "bid": {
+    "strategy": "lowest_cost"
+   },
+   "optimizationGoal": "landing_page_views",
+   "destination": {
+    "type": "web",
+    "url": "https://www.example.com/?campaign=meta-t4-2027"
+   },
+   "audienceIds": [
+    "aud-brd2565"
+   ],
+   "placements": {
+    "mode": "automatic"
+   },
+   "creativeIds": [
+    "cr-static-4x5-fr",
+    "cr-static-9x16-fr",
+    "cr-static-1.91x1-fr"
+   ],
+   "dependsOn": [],
+   "tags": [],
+   "provenance": {
+    "sourceKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!A5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!B5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!C5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!D5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!E5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!F5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!G5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountRef": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!J5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objectiveId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!K5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "campaignKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!L5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "flightId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!M5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.amount": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!P5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Q5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.period": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!R5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.level": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!T5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.mode": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!U5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.pacing": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!V5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "buyingType": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!W5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "automation": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!X5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bid.strategy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Y5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "optimizationGoal": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AB5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.type": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AC5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.url": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AD5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "audienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AF5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "placements": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AG5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "creativeIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AJ5",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "m4-lyon-tra",
+   "sourceKey": "m4-lyon-tra",
+   "label": "Lyon 16 km Traffic",
+   "kind": "executable",
+   "scope": "launch",
+   "status": "planned",
+   "platform": "meta_ads",
+   "brandId": "gma",
+   "marketId": "LYON",
+   "accountRef": "meta-gma",
+   "objectiveId": "obj-tra",
+   "campaignKey": "m4-lyon-tra",
+   "buyingType": "auction",
+   "automation": "manual",
+   "flightId": "t4",
+   "budget": {
+    "amount": 777,
+    "currency": "EUR",
+    "period": "flight",
+    "level": "adset",
+    "mode": "daily",
+    "pacing": "even"
+   },
+   "bid": {
+    "strategy": "lowest_cost"
+   },
+   "optimizationGoal": "link_clicks",
+   "destination": {
+    "type": "web",
+    "url": "https://www.example.com/?campaign=meta-t4-2027"
+   },
+   "audienceIds": [
+    "aud-brd2565"
+   ],
+   "placements": {
+    "mode": "automatic"
+   },
+   "creativeIds": [
+    "cr-static-4x5-fr",
+    "cr-static-9x16-fr",
+    "cr-static-1.91x1-fr"
+   ],
+   "dependsOn": [],
+   "tags": [],
+   "provenance": {
+    "sourceKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!A6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!B6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!C6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!D6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!E6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!F6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!G6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountRef": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!J6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objectiveId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!K6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "campaignKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!L6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "flightId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!M6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.amount": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!P6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Q6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.period": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!R6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.level": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!T6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.mode": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!U6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.pacing": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!V6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "buyingType": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!W6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "automation": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!X6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bid.strategy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Y6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "optimizationGoal": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AB6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.type": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AC6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.url": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AD6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "audienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AF6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "placements": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AG6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "creativeIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AJ6",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "m4-sud-awa",
+   "sourceKey": "m4-sud-awa",
+   "label": "Marseille and Nice 40 km Awareness",
+   "kind": "executable",
+   "scope": "launch",
+   "status": "planned",
+   "platform": "meta_ads",
+   "brandId": "gma",
+   "marketId": "SUD",
+   "accountRef": "meta-gma",
+   "objectiveId": "obj-awa",
+   "campaignKey": "m4-sud-awa",
+   "buyingType": "auction",
+   "automation": "manual",
+   "flightId": "t4",
+   "budget": {
+    "amount": 999,
+    "currency": "EUR",
+    "period": "flight",
+    "level": "adset",
+    "mode": "daily",
+    "pacing": "even"
+   },
+   "bid": {
+    "strategy": "lowest_cost"
+   },
+   "optimizationGoal": "reach",
+   "destination": {
+    "type": "web",
+    "url": "https://www.example.com/?campaign=meta-t4-2027"
+   },
+   "audienceIds": [
+    "aud-brd2565"
+   ],
+   "placements": {
+    "mode": "automatic"
+   },
+   "creativeIds": [
+    "cr-hero-4x5-fr",
+    "cr-hero-9x16-fr",
+    "cr-hero-16x9-fr"
+   ],
+   "dependsOn": [],
+   "tags": [],
+   "provenance": {
+    "sourceKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!A7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!B7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!C7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!D7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!E7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!F7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!G7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountRef": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!J7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objectiveId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!K7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "campaignKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!L7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "flightId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!M7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.amount": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!P7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Q7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.period": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!R7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.level": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!T7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.mode": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!U7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.pacing": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!V7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "buyingType": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!W7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "automation": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!X7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bid.strategy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Y7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "optimizationGoal": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AB7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.type": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AC7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.url": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AD7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "audienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AF7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "placements": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AG7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "creativeIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AJ7",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "m4-frout-tra",
+   "sourceKey": "m4-frout-tra",
+   "label": "France excl. IDF and Lyon Traffic",
+   "kind": "executable",
+   "scope": "launch",
+   "status": "planned",
+   "platform": "meta_ads",
+   "brandId": "gma",
+   "marketId": "FRHORS",
+   "accountRef": "meta-gma",
+   "objectiveId": "obj-tra",
+   "campaignKey": "m4-frout-tra",
+   "buyingType": "auction",
+   "automation": "manual",
+   "flightId": "t4",
+   "budget": {
+    "amount": 1613,
+    "currency": "EUR",
+    "period": "flight",
+    "level": "adset",
+    "mode": "daily",
+    "pacing": "even"
+   },
+   "bid": {
+    "strategy": "lowest_cost"
+   },
+   "optimizationGoal": "landing_page_views",
+   "destination": {
+    "type": "web",
+    "url": "https://www.example.com/?campaign=meta-t4-2027"
+   },
+   "audienceIds": [
+    "aud-brd2565"
+   ],
+   "placements": {
+    "mode": "automatic"
+   },
+   "creativeIds": [
+    "cr-static-4x5-fr",
+    "cr-static-9x16-fr",
+    "cr-static-1.91x1-fr"
+   ],
+   "dependsOn": [],
+   "tags": [],
+   "provenance": {
+    "sourceKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!A8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!B8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!C8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!D8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!E8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!F8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!G8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountRef": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!J8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objectiveId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!K8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "campaignKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!L8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "flightId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!M8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.amount": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!P8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Q8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.period": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!R8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.level": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!T8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.mode": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!U8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.pacing": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!V8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "buyingType": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!W8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "automation": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!X8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bid.strategy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Y8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "optimizationGoal": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AB8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.type": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AC8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.url": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AD8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "audienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AF8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "placements": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AG8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "creativeIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AJ8",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "m4-be-tra",
+   "sourceKey": "m4-be-tra",
+   "label": "Belgium FR Traffic",
+   "kind": "executable",
+   "scope": "launch",
+   "status": "planned",
+   "platform": "meta_ads",
+   "brandId": "gma",
+   "marketId": "BEFR",
+   "accountRef": "meta-gma",
+   "objectiveId": "obj-tra",
+   "campaignKey": "m4-be-tra",
+   "buyingType": "auction",
+   "automation": "manual",
+   "flightId": "t4",
+   "budget": {
+    "amount": 1000,
+    "currency": "EUR",
+    "period": "flight",
+    "level": "adset",
+    "mode": "daily",
+    "pacing": "even"
+   },
+   "bid": {
+    "strategy": "lowest_cost"
+   },
+   "optimizationGoal": "landing_page_views",
+   "destination": {
+    "type": "web",
+    "url": "https://www.example.com/?campaign=meta-t4-2027"
+   },
+   "audienceIds": [
+    "aud-brd2565"
+   ],
+   "placements": {
+    "mode": "automatic"
+   },
+   "creativeIds": [
+    "cr-static-4x5-fr",
+    "cr-static-9x16-fr",
+    "cr-static-1.91x1-fr"
+   ],
+   "dependsOn": [],
+   "tags": [],
+   "provenance": {
+    "sourceKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!A9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!B9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!C9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!D9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!E9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!F9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!G9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountRef": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!J9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objectiveId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!K9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "campaignKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!L9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "flightId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!M9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.amount": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!P9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Q9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.period": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!R9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.level": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!T9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.mode": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!U9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.pacing": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!V9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "buyingType": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!W9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "automation": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!X9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bid.strategy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Y9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "optimizationGoal": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AB9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.type": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AC9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.url": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AD9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "audienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AF9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "placements": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AG9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "creativeIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AJ9",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "m4-fr-eng",
+   "sourceKey": "m4-fr-eng",
+   "label": "FR Engagement, square only",
+   "kind": "executable",
+   "scope": "launch",
+   "status": "planned",
+   "platform": "meta_ads",
+   "brandId": "gma",
+   "marketId": "FR",
+   "accountRef": "meta-gma",
+   "objectiveId": "obj-eng",
+   "campaignKey": "m4-fr-eng",
+   "buyingType": "auction",
+   "automation": "manual",
+   "flightId": "t4",
+   "budget": {
+    "amount": 1000,
+    "currency": "EUR",
+    "period": "flight",
+    "level": "adset",
+    "mode": "daily",
+    "pacing": "even"
+   },
+   "bid": {
+    "strategy": "lowest_cost"
+   },
+   "optimizationGoal": "engagement",
+   "destination": {
+    "type": "web",
+    "url": "https://www.example.com/?campaign=meta-t4-2027"
+   },
+   "audienceIds": [
+    "aud-brd2565"
+   ],
+   "placements": {
+    "mode": "automatic"
+   },
+   "creativeIds": [
+    "cr-static-1x1-fr"
+   ],
+   "dependsOn": [],
+   "tags": [],
+   "provenance": {
+    "sourceKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!A10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!B10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!C10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!D10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!E10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!F10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!G10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountRef": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!J10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objectiveId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!K10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "campaignKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!L10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "flightId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!M10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.amount": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!P10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Q10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.period": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!R10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.level": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!T10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.mode": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!U10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.pacing": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!V10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "buyingType": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!W10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "automation": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!X10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bid.strategy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Y10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "optimizationGoal": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AB10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.type": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AC10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.url": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AD10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "audienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AF10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "placements": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AG10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "creativeIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AJ10",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "m4-be-awa-vid",
+   "sourceKey": "m4-be-awa-vid",
+   "label": "Belgium FR Awareness, video all formats",
+   "kind": "executable",
+   "scope": "launch",
+   "status": "planned",
+   "platform": "meta_ads",
+   "brandId": "gma",
+   "marketId": "BEFR",
+   "accountRef": "meta-gma",
+   "objectiveId": "obj-awa",
+   "campaignKey": "m4-be-awa-vid",
+   "buyingType": "auction",
+   "automation": "manual",
+   "flightId": "t4",
+   "budget": {
+    "amount": 1000,
+    "currency": "EUR",
+    "period": "flight",
+    "level": "adset",
+    "mode": "daily",
+    "pacing": "even"
+   },
+   "bid": {
+    "strategy": "lowest_cost"
+   },
+   "optimizationGoal": "reach",
+   "destination": {
+    "type": "web",
+    "url": "https://www.example.com/?campaign=meta-t4-2027"
+   },
+   "audienceIds": [
+    "aud-brd2565"
+   ],
+   "placements": {
+    "mode": "automatic"
+   },
+   "creativeIds": [
+    "cr-hero-4x5-fr",
+    "cr-hero-9x16-fr",
+    "cr-hero-16x9-fr"
+   ],
+   "dependsOn": [],
+   "tags": [],
+   "provenance": {
+    "sourceKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!A11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "label": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!B11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "status": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!C11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!D11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "brandId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!E11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "marketId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!F11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "platform": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!G11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "accountRef": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!J11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "objectiveId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!K11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "campaignKey": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!L11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "flightId": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!M11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.amount": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!P11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.currency": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Q11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.period": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!R11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.level": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!T11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.mode": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!U11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "budget.pacing": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!V11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "buyingType": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!W11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "automation": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!X11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "bid.strategy": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!Y11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "optimizationGoal": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AB11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.type": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AC11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "destination.url": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AD11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "audienceIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AF11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "placements": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AG11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "creativeIds": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Lines!AJ11",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  }
+ ],
+ "rules": [
+  {
+   "id": "r-cap-season",
+   "text": "Cap: EUR 12,000 net over the period, spent in full.",
+   "kind": "budget_cap",
+   "scope": {},
+   "params": {
+    "amount": 12000,
+    "currency": "EUR",
+    "basis": "net_media"
+   },
+   "enforcement": "block",
+   "provenance": {
+    "text": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!C96",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "kind": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B96",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "params": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!I96",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!D96:H96",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "enforcement": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!J96",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "r-naming",
+   "text": "Campaigns, ad sets and ads follow the naming convention.",
+   "kind": "naming_required",
+   "scope": {},
+   "params": {},
+   "enforcement": "block",
+   "provenance": {
+    "text": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!C97",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "kind": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B97",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "params": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!I97",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!D97:H97",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "enforcement": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!J97",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  },
+  {
+   "id": "r-paused",
+   "text": "Everything is created paused.",
+   "kind": "guideline",
+   "scope": {},
+   "params": {},
+   "enforcement": "block",
+   "provenance": {
+    "text": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!C98",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "kind": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B98",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "params": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!I98",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "scope": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!D98:H98",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    },
+    "enforcement": {
+     "source": "file",
+     "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!J98",
+     "at": "2027-06-28T10:00:00+02:00",
+     "confirmed": true
+    }
+   }
+  }
+ ],
+ "naming": {
+  "campaign": "{market}_{brandCode}_{objectiveCode}_{flightCode}_{platformCode}_{start:YYYYMM}",
+  "adSet": "{market}_{audienceCode}_{optimizationCode}_{placementCode}_{language}",
+  "ad": "{creativeCode}_{formatCode}_{ratio}_{language}_v{creativeVersion}",
+  "separator": "_",
+  "listSeparator": "+",
+  "case": "upper",
+  "asciiOnly": true,
+  "codes": {
+   "platform": {
+    "meta_ads": "META",
+    "tiktok_ads": "TT",
+    "snapchat_ads": "SNAP",
+    "google_ads": "GADS",
+    "pinterest_ads": "PIN",
+    "bing_ads": "MSA",
+    "openai_ads": "OAI",
+    "x_ads": "X",
+    "reddit_ads": "RDT"
+   },
+   "platformSource": {
+    "meta_ads": "meta",
+    "tiktok_ads": "tiktok",
+    "snapchat_ads": "snapchat",
+    "google_ads": "google",
+    "pinterest_ads": "pinterest",
+    "bing_ads": "microsoft",
+    "openai_ads": "chatgpt",
+    "x_ads": "x",
+    "reddit_ads": "reddit"
+   },
+   "objective": {
+    "awareness": "AWA",
+    "traffic": "TRA",
+    "video_views": "VV",
+    "sales": "SAL",
+    "catalog_sales": "CAT",
+    "app_promotion": "APP",
+    "store_traffic": "D2S",
+    "leads": "LEA",
+    "engagement": "ENG"
+   },
+   "optimization": {
+    "reach": "REACH",
+    "impressions": "IMP",
+    "video_views": "VV",
+    "thruplay": "THRU",
+    "link_clicks": "CLIC",
+    "landing_page_views": "LPV",
+    "conversions": "CONV",
+    "value": "VAL",
+    "leads": "LEAD",
+    "app_installs": "INST",
+    "engagement": "ENG"
+   },
+   "placement": {
+    "automatic": "AUTO",
+    "facebook_feed": "FBF",
+    "facebook_reels": "FBR",
+    "facebook_stories": "FBS",
+    "instagram_feed": "IGF",
+    "instagram_stories": "IGS",
+    "instagram_reels": "IGR",
+    "messenger": "MSG",
+    "audience_network": "AN",
+    "tiktok": "TT",
+    "pangle": "PAN",
+    "global_app_bundle": "GAB"
+   },
+   "format": {
+    "image": "IMG",
+    "video": "VID",
+    "carousel": "CAR",
+    "story": "STO",
+    "flexible": "FLX",
+    "collection": "COL",
+    "existing_post": "POST",
+    "text": "TXT"
+   },
+   "ratio": {
+    "9:16": "916",
+    "1:1": "11",
+    "4:5": "45",
+    "16:9": "169",
+    "2:3": "23",
+    "1.91:1": "191",
+    "4:1": "41"
+   },
+   "budgetLevel": {
+    "adset": "ABO",
+    "campaign": "CBO"
+   },
+   "buyingType": {
+    "auction": "AUC",
+    "reservation": "RES"
+   }
+  },
+  "custom": {},
+  "enforcement": "block",
+  "provenance": {
+   "campaign": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B3",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "adSet": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B4",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "ad": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B5",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "separator": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B6",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "listSeparator": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B7",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "case": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B8",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "asciiOnly": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B9",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "enforcement": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B10",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "codes.platform": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!A14:C22",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "codes.platformSource": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!A23:C31",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "codes.objective": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!A32:C40",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "codes.optimization": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!A41:C51",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "codes.placement": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!A52:C63",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "codes.format": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!A64:C71",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "codes.ratio": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!A72:C78",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "codes.budgetLevel": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!A79:C80",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "codes.buyingType": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!A81:C82",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   }
+  }
+ },
+ "utm": {
+  "mode": "static",
+  "params": {
+   "utm_source": "{platformSource}",
+   "utm_medium": "paid_social",
+   "utm_campaign": "{campaignName}",
+   "utm_content": "{adName}"
+  },
+  "case": "lower",
+  "overwriteExisting": false,
+  "provenance": {
+   "params.utm_source": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B86",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "params.utm_medium": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B87",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "params.utm_campaign": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B88",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "params.utm_content": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B89",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "mode": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B90",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "case": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B91",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   },
+   "overwriteExisting": {
+    "source": "file",
+    "ref": "media-plan-demo-meta-q4-2027.xlsx!Rules!B92",
+    "at": "2027-06-28T10:00:00+02:00",
+    "confirmed": true
+   }
+  }
+ },
+ "questions": []
+}
