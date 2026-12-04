@@ -46,9 +46,9 @@
   <a href="https://www.getmcpads.com/tools/bing-ads" title="Microsoft Advertising"><img alt="Microsoft Advertising" src="https://www.getmcpads.com/home/assets/microsoft.svg" width="32"></a>&nbsp;
   <a href="https://www.getmcpads.com/tools/reddit-ads" title="Reddit Ads"><img alt="Reddit Ads" src="https://www.getmcpads.com/home/assets/reddit.svg" width="32"></a>&nbsp;
   <a href="https://www.getmcpads.com/tools/snapchat-ads" title="Snapchat Ads"><img alt="Snapchat Ads" src="https://www.getmcpads.com/home/assets/snapchat.svg" width="32"></a>&nbsp;
-  <a href="https://www.getmcpads.com/tools/amazon-ads" title="Amazon Ads"><img alt="Amazon Ads" src="https://www.getmcpads.com/home/assets/amazon-ads.svg" width="32"></a>&nbsp;
-  <a href="https://www.getmcpads.com/tools/apple-ads" title="Apple Ads"><img alt="Apple Ads" src="https://www.getmcpads.com/home/assets/apple-ads.svg" width="32"></a>&nbsp;
-  <a href="https://www.getmcpads.com/tools/chatgpt-ads" title="ChatGPT Ads"><img alt="ChatGPT Ads" src="https://www.getmcpads.com/home/assets/chatgpt.svg" width="32"></a>&nbsp;
+  <a href="https://www.getmcpads.com/tools/amazon-ads" title="Amazon Ads"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.getmcpads.com/home/assets/amazon-ads-dark.svg"><img alt="Amazon Ads" src="https://www.getmcpads.com/home/assets/amazon-ads.svg" width="32"></picture></a>&nbsp;
+  <a href="https://www.getmcpads.com/tools/apple-ads" title="Apple Ads"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.getmcpads.com/home/assets/apple-ads-dark.svg"><img alt="Apple Ads" src="https://www.getmcpads.com/home/assets/apple-ads.svg" width="32"></picture></a>&nbsp;
+  <a href="https://www.getmcpads.com/tools/chatgpt-ads" title="ChatGPT Ads"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.getmcpads.com/home/assets/chatgpt-dark.svg"><img alt="ChatGPT Ads" src="https://www.getmcpads.com/home/assets/chatgpt.svg" width="32"></picture></a>&nbsp;
   <a href="https://www.getmcpads.com/tools/rtb-house" title="RTB House"><img alt="RTB House" src="https://www.getmcpads.com/home/assets/rtb-house.svg" width="32"></a>&nbsp;
   <a href="https://www.getmcpads.com/tools/adjust" title="Adjust"><img alt="Adjust" src="https://www.getmcpads.com/home/assets/adjust.svg" width="32"></a>
 </p>
@@ -59,13 +59,13 @@
 <p align="center"><strong>Use them from your AI assistant</strong></p>
 <p align="center">
   <a href="https://www.getmcpads.com/assistants/claude" title="Claude"><img alt="Claude" src="https://www.getmcpads.com/home/assets/claude.svg" width="32"></a>&nbsp;
-  <a href="https://www.getmcpads.com/assistants/chatgpt" title="ChatGPT"><img alt="ChatGPT" src="https://www.getmcpads.com/home/assets/chatgpt.svg" width="32"></a>&nbsp;
+  <a href="https://www.getmcpads.com/assistants/chatgpt" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.getmcpads.com/home/assets/chatgpt-dark.svg"><img alt="ChatGPT" src="https://www.getmcpads.com/home/assets/chatgpt.svg" width="32"></picture></a>&nbsp;
   <a href="https://www.getmcpads.com/assistants/claude-code" title="Claude Code"><img alt="Claude Code" src="https://www.getmcpads.com/home/assets/claude-code.svg" width="32"></a>&nbsp;
-  <a href="https://www.getmcpads.com/assistants/codex" title="Codex"><img alt="Codex" src="https://www.getmcpads.com/home/assets/codex.svg" width="32"></a>&nbsp;
-  <a href="https://www.getmcpads.com/assistants/cursor" title="Cursor"><img alt="Cursor" src="https://www.getmcpads.com/home/assets/cursor.svg" width="32"></a>&nbsp;
+  <a href="https://www.getmcpads.com/assistants/codex" title="Codex"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/logos/codex-dark.svg"><img alt="Codex" src="https://www.getmcpads.com/home/assets/codex.svg" width="32"></picture></a>&nbsp;
+  <a href="https://www.getmcpads.com/assistants/cursor" title="Cursor"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/logos/cursor-dark.svg"><img alt="Cursor" src="https://www.getmcpads.com/home/assets/cursor.svg" width="32"></picture></a>&nbsp;
   <a href="https://www.getmcpads.com/assistants/gemini" title="Gemini"><img alt="Gemini" src="https://www.getmcpads.com/home/assets/gemini.svg" width="32"></a>&nbsp;
   <a href="https://www.getmcpads.com/assistants/muse" title="Muse"><img alt="Muse" src="https://www.getmcpads.com/home/assets/muse.svg" width="32"></a>&nbsp;
-  <a href="https://www.getmcpads.com/assistants/hermes" title="Hermes Agent"><img alt="Hermes Agent" src="https://www.getmcpads.com/home/assets/hermes.svg" width="32"></a>&nbsp;
+  <a href="https://www.getmcpads.com/assistants/hermes" title="Hermes Agent"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/logos/hermes-dark.svg"><img alt="Hermes Agent" src="https://www.getmcpads.com/home/assets/hermes.svg" width="32"></picture></a>&nbsp;
   <a href="https://www.getmcpads.com/assistants/openclaw" title="OpenClaw"><img alt="OpenClaw" src="https://www.getmcpads.com/home/assets/openclaw.svg" width="32"></a>
 </p>
 
