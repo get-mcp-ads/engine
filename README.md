@@ -177,7 +177,7 @@ Requirements: Node.js 22 or newer, pnpm 10, a Postgres database, a Cloudflare ac
 
    The first account you create becomes the owner. Further sign-ups need an invite link, or `ALLOW_REGISTRATION=true`.
 
-6. Connect your ad accounts in the dashboard, then add the MCP URL (`MCP_PUBLIC_URL`) to your assistant as a custom connector. Or skip the custom connector: create a key under **Cloud** in your dashboard, pick the official Get MCP Ads connector in ChatGPT or Claude, choose **Use self-hosted** on its consent screen and paste your instance URL and key. Tool calls then run on your instance. The setup guides for [Claude](https://www.getmcpads.com/guides/setup/claude), [ChatGPT](https://www.getmcpads.com/guides/setup/chatgpt), [Claude Code](https://www.getmcpads.com/guides/setup/claude-code), [Codex](https://www.getmcpads.com/guides/setup/codex) and [Cursor](https://www.getmcpads.com/guides/setup/cursor) apply, with your own URL.
+6. Connect your ad accounts in the dashboard, then add the MCP URL (`MCP_PUBLIC_URL`) to your assistant as a custom connector. Or skip the custom connector: create a key under **Cloud relay** in your dashboard, pick the official Get MCP Ads connector in ChatGPT or Claude, choose **Use self-hosted** on its consent screen and paste your instance URL and key. Tool calls then run on your instance. The setup guides for [Claude](https://www.getmcpads.com/guides/setup/claude), [ChatGPT](https://www.getmcpads.com/guides/setup/chatgpt), [Claude Code](https://www.getmcpads.com/guides/setup/claude-code), [Codex](https://www.getmcpads.com/guides/setup/codex) and [Cursor](https://www.getmcpads.com/guides/setup/cursor) apply, with your own URL.
 
 ## Platform credentials
 
