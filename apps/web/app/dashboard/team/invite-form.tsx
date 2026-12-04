@@ -68,7 +68,7 @@ export function InviteForm({
               onChange={(e) => setEmails(e.target.value)}
               required
               disabled={pending}
-              placeholder={"alex@enterprise.com\nsam@enterprise.com"}
+              placeholder={"alex@example.com\nsam@example.com"}
               rows={3}
               className="text-body"
             />

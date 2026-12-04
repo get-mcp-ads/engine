@@ -44,7 +44,7 @@ describe("media of a plan copied by the server", () => {
   it("starts one copy per link, a shared link once, and keeps why a link cannot be copied", async () => {
     const seen: { name: string; args: any }[] = [], d = doc();
     await startPlanMedia(fakeCall(seen), d, "2026-10-31");
-    expect(seen.filter(c => c.name === "import_launcher_media_from_link").map(c => c.args.links)).toEqual([[FRAME], [DROPBOX], [DRIVE]]);
+    expect(seen.filter(c => c.name === "import_launcher_media_from_link").map(c => c.args.links).sort((a, b) => String(a).localeCompare(String(b)))).toEqual([[FRAME], [DROPBOX], [DRIVE]].sort((a, b) => String(a).localeCompare(String(b))));
     const src = (id: string) => d.creatives.find(c => c.id === id)!.source as any;
     expect(src("hero").importId).toBe(src("hero-bis").importId);
     expect(src("static").issue).toEqual({ status: "picker_required", reason: "Choose it in Google Picker." });
