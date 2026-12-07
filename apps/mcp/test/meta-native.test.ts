@@ -187,6 +187,53 @@ describe('Meta native analysis, catalog and signals',()=>{
   expect(calls.some(c=>c.path==='901/stats')).toBe(false);
  });
 
+ it('connects an app to a catalog, checked from the preview',async()=>{
+  routes['act_1']={id:'act_1',currency:'EUR',business:{id:'77'}};
+  routes['20']={id:'20',business:{id:'77'}};
+  routes['500']=(p:URLSearchParams)=>p.get('fields')!.includes('owner_business')?{error:{message:'(#100) Tried accessing nonexisting field (owner_business)',code:100}}:{id:'500',metadata:{type:'application'}};
+  routes['77/owned_apps']={data:[{id:'500'}]};
+  routes['20/external_event_sources']={data:[{id:'500',name:'App iOS'}]};
+  const preview=await run('meta_connect_catalog_event_sources',{adAccountId:'1',catalogId:'20',eventSourceIds:['500']});
+  expect(preview.applied).toBe(false);expect(preview.validation.ownershipChecked).toBe(true);expect(writes()).toHaveLength(0);
+  expect(calls.some(c=>c.path==='500'&&c.params.get('fields')!.includes('owner_business'))).toBe(false);
+  const done=await run('meta_connect_catalog_event_sources',{adAccountId:'1',catalogId:'20',eventSourceIds:['500'],confirm:true});
+  expect(done.applied).toBe(true);
+  expect(writes()[0].path).toBe('20/external_event_sources');
+ });
+
+ it('finds an app the account can advertise even when its node type is not readable',async()=>{
+  routes['act_1']={id:'act_1',currency:'EUR',business:{id:'77'}};
+  routes['20']={id:'20',business:{id:'77'}};
+  routes['501']=(p:URLSearchParams)=>p.get('fields')!.includes('owner_business')?{error:{message:'(#100) Tried accessing nonexisting field (owner_business)',code:100}}:{id:'501'};
+  routes['act_1/advertisable_applications']={data:[{id:'501'}]};
+  const r=await run('meta_connect_catalog_event_sources',{adAccountId:'1',catalogId:'20',eventSourceIds:['501'],confirm:true});
+  expect(r.applied).toBe(true);
+ });
+
+ it('refuses an unreachable app or pixel in the preview, with a clear message',async()=>{
+  routes['act_1']={id:'act_1',currency:'EUR',business:{id:'77'}};
+  routes['20']={id:'20',business:{id:'77'}};
+  routes['502']={id:'502',metadata:{type:'application'}};
+  routes['903']={id:'903',owner_business:{id:'88'}};
+  const app=await run('meta_connect_catalog_event_sources',{adAccountId:'1',catalogId:'20',eventSourceIds:['502']});
+  expect(app.error).toContain('App 502 is neither advertisable');
+  const pixel=await run('meta_connect_catalog_event_sources',{adAccountId:'1',catalogId:'20',eventSourceIds:['903']});
+  expect(pixel.error).toContain('Pixel 903 is not connected');
+  routes['504']=(p:URLSearchParams)=>p.get('fields')!.includes('owner_business')?{error:{message:'(#100) Tried accessing nonexisting field (owner_business)',code:100}}:{id:'504'};
+  const unknown=await run('meta_connect_catalog_event_sources',{adAccountId:'1',catalogId:'20',eventSourceIds:['504']});
+  expect(unknown.error).toContain('neither a pixel nor an app');
+  expect(unknown.error).not.toContain('#100');
+  expect(writes()).toHaveLength(0);
+ });
+
+ it('still connects a pixel owned by the Business',async()=>{
+  routes['act_1']={id:'act_1',currency:'EUR',business:{id:'77'}};
+  routes['20']={id:'20',business:{id:'77'}};
+  routes['904']=(p:URLSearchParams)=>p.get('metadata')?{id:'904',metadata:{type:'adspixel'}}:{id:'904',owner_business:{id:'77'}};
+  const r=await run('meta_connect_catalog_event_sources',{adAccountId:'1',catalogId:'20',eventSourceIds:['904'],confirm:true});
+  expect(r.applied).toBe(true);
+ });
+
  it('creates a custom conversion on a connected pixel',async()=>{
   routes['act_1']={id:'act_1',currency:'EUR'};
   routes['act_1/adspixels']={data:[{id:'900'}]};
