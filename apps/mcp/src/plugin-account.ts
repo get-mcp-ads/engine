@@ -53,9 +53,14 @@ async function planScope(sql: Sql, account: BoundAccount) {
   return { plan, limits: effectiveLimits(plan, { accounts: rows[0]?.extra_accounts ?? 0, seats: rows[0]?.extra_seats ?? 0 }) };
 }
 
+function createdTime(value: unknown): number {
+  const time = value instanceof Date ? value.getTime() : Date.parse(String(value ?? ""));
+  return Number.isNaN(time) ? 0 : time;
+}
+
 function connectionList(connections: Row[]) {
   return [...connections]
-    .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || String(a.id).localeCompare(String(b.id)))
+    .sort((a, b) => createdTime(a.created_at) - createdTime(b.created_at) || String(a.id).localeCompare(String(b.id)))
     .map((c, index) => {
       const names = [...new Set((((c.metadata as Row | null)?.available ?? []) as Available[]).slice(0, 2).map((a) => String(a?.label ?? a?.name ?? a?.id ?? "")).filter(Boolean))];
       return {
