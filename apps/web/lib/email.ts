@@ -4,7 +4,7 @@ import type SMTPTransport from "nodemailer/lib/smtp-transport";
 type EmailEnv = Record<string, string | undefined>;
 
 export type EmailMessage = {
-  to: string;
+  to: string | string[];
   subject: string;
   text: string;
   html: string;

@@ -104,8 +104,9 @@ export function alertEmailContent(input: AlertEmailInput) {
   const url = `${(process.env.APP_BASE_URL || appUrl()).replace(/\/+$/, "")}/dashboard`;
   const context = `${subjectEntity} in ${input.workspaceName}`;
   const details = `Alert "${config.name}" on ${alertSourceName(config.source)} account ${config.account_id}. Alert ID: ${input.ruleId}.`;
-  const footer =
-    "You receive this email because you activated this alert. To pause or change it, ask your assistant to manage the alert with the ID above. Your campaigns have not been modified.";
+  const footer = config.recipients?.length
+    ? `You receive this email because you activated this alert in ${input.workspaceName}, or the person who activated it added you. To pause or change it, ask your assistant to manage the alert with the ID above. Your campaigns have not been modified.`
+    : "You receive this email because you activated this alert. To pause or change it, ask your assistant to manage the alert with the ID above. Your campaigns have not been modified.";
   const text = [
     title,
     context,

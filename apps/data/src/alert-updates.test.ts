@@ -438,4 +438,26 @@ describe.skipIf(!local)("Alert edits against PostgreSQL", () => {
     expect(await run({})).toHaveLength(5); // Entity left the active scope.
     await sql`DELETE FROM alert_rules WHERE id=${id}`;
   });
+  it("emails teammates of the workspace only, and changing them reads no source again", async () => {
+    const mate = crypto.randomUUID();
+    await sql`INSERT INTO users(id,clerk_user_id,email) VALUES(${mate},${"mate_" + mate},'Mate@Example.test')`;
+    await sql`INSERT INTO memberships(org_id,user_id,role) VALUES(${org},${mate},'admin')`;
+    try {
+      const options = (await alertOperation(sql, env, await principal(), "get_alert_options", { source: "meta_ads" })) as { members: string[] };
+      expect(options.members).toContain("mate@example.test");
+      expect(options.members).not.toContain("edit@example.test");
+      await expect(alertOperation(sql, env, await principal(), "prepare_alert", { request_id: crypto.randomUUID(), config: alertConfigSchema.parse({ ...config, recipients: ["someone@outside.test"] }) }))
+        .rejects.toMatchObject({ code: "RECIPIENT_NOT_MEMBER" });
+      const id = await fixture("draft");
+      const reads = alertRead.mock.calls.length;
+      const changed = await edit({ ...input(id, 100), config: alertConfigSchema.parse({ ...config, recipients: ["MATE@example.test"] }) });
+      expect(changed).toMatchObject({ applied_revision: 2 });
+      expect((await rule(id)).config.recipients).toEqual(["mate@example.test"]);
+      expect(alertRead.mock.calls.length).toBe(reads);
+      await sql`DELETE FROM alert_rules WHERE id=${id}`;
+    } finally {
+      await sql`DELETE FROM memberships WHERE user_id=${mate}`;
+      await sql`DELETE FROM users WHERE id=${mate}`;
+    }
+  });
 });

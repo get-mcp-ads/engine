@@ -62,6 +62,17 @@ export async function workspaceAccess(
     );
   return access;
 }
+export async function workspaceRecipients(sql: WorkspaceSql, orgId: string, workspaceId = orgId): Promise<{ user_id: string; email: string }[]> {
+  return sql<{ user_id: string; email: string }>`
+    SELECT m.user_id,lower(u.email) AS email
+    FROM workspaces w
+    JOIN memberships m ON m.org_id=w.org_id
+    JOIN users u ON u.id=m.user_id
+    LEFT JOIN workspace_memberships wm ON wm.workspace_id=w.id AND wm.user_id=m.user_id
+    WHERE w.org_id=${orgId}::uuid AND w.id=${workspaceId}::uuid AND w.archived_at IS NULL AND u.email IS NOT NULL AND u.email<>''
+      AND (m.role IN ('owner','admin') OR wm.permission IS NOT NULL)
+    ORDER BY lower(u.email)`;
+}
 export async function workspaceAccounts(
   sql: WorkspaceSql,
   orgId: string,

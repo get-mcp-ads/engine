@@ -17,6 +17,7 @@ import {
 export * from "./alert-platforms";
 import { z } from "zod";
 import { DataError, type Sql } from "./contracts";
+export { workspaceRecipients } from "@get-mcp-ads/db/workspaces";
 import { validateReportFields } from "./catalog";
 import { NATIVE_ALERT_FIELDS } from "./report-fields.generated";
 export const ALERT_METRICS = [
@@ -394,6 +395,12 @@ export const alertConfigSchema = z
     purchase_event: z
       .enum(["omni_purchase", "offsite_conversion.fb_pixel_purchase"])
       .optional(),
+    recipients: z
+      .array(z.string().trim().toLowerCase().email())
+      .max(10)
+      .refine((list) => new Set(list).size === list.length, "List each recipient once.")
+      .optional()
+      .describe("Teammates who also get the alert email, at most 10: members of this workspace only (get_alert_options members). The creator always gets it."),
   })
   .strict()
   .superRefine((c, ctx) => {
