@@ -138,20 +138,102 @@ describe("pinterest_get_ad_preview", () => {
 
 describe("google_ads_get_ad_preview", () => {
   const config = { developerToken: "d", clientId: "c", clientSecret: "s", refreshToken: "r" };
-
-  it("asks Google for a shareable preview of a Performance Max asset group", async () => {
-    const calls = stub(() => ({ result: { previews: [{ uiPreviewResult: { shareablePreviewUrl: "https://ads.google.com/aw_cm/ExternalPreview?pt=abc" }, expirationDateTime: "2026-12-20 11:39:27" }] } }));
-    const payload = await run("google_ads", "google_ads_get_ad_preview", config, { customerId: "123-456-7890", assetGroupId: "6400000001" });
-    expect(payload.previews).toEqual([expect.objectContaining({ format: "GOOGLE_PMAX", frameable: false, expiresAt: "2026-12-20T11:39:27.000Z" })]);
-    const call = calls.find((c) => c.url.hostname === "googleads.googleapis.com")!;
-    expect(call.url.pathname).toMatch(/\/customers\/1234567890:generateShareablePreviews$/);
-    expect(call.body).toEqual({ operation: { shareablePreviews: [{ assetGroup: "customers/1234567890/assetGroups/6400000001", previewType: "UI_PREVIEW" }] } });
+  const share = { result: { previews: [{ uiPreviewResult: { shareablePreviewUrl: "https://ads.google.com/aw_cm/ExternalPreview?pt=abc" }, expirationDateTime: "2026-12-20 11:39:27" }] } };
+  const img = (id: string, w: number, h: number) => ({ resourceName: `customers/1234567890/assets/${id}`, type: "IMAGE", imageAsset: { fullSize: { url: `https://tpc.googlesyndication.com/simgad/${id}`, widthPixels: String(w), heightPixels: String(h) } } });
+  const txt = (t: string) => ({ type: "TEXT", textAsset: { text: t } });
+  const groupAssets = [
+    { asset: txt("Northwind Store"), assetGroupAsset: { fieldType: "BUSINESS_NAME" } },
+    { asset: { type: "CALL_TO_ACTION", callToActionAsset: { callToAction: "SHOP_NOW" } }, assetGroupAsset: { fieldType: "CALL_TO_ACTION_SELECTION" } },
+    { asset: img("56600000001", 500, 500), assetGroupAsset: { fieldType: "LOGO" } },
+    { asset: txt("Black Friday: up to 50% off"), assetGroupAsset: { fieldType: "HEADLINE" } },
+    { asset: txt("Express delivery in 48h"), assetGroupAsset: { fieldType: "HEADLINE" } },
+    { asset: txt("Up to 50% off during Black Friday"), assetGroupAsset: { fieldType: "LONG_HEADLINE" } },
+    { asset: txt("Black Friday is back, enjoy up to 50% off a selection"), assetGroupAsset: { fieldType: "DESCRIPTION" } },
+    { asset: img("1000000000000000002", 1200, 628), assetGroupAsset: { fieldType: "MARKETING_IMAGE" } },
+    { asset: img("1000000000000000003", 1200, 1200), assetGroupAsset: { fieldType: "SQUARE_MARKETING_IMAGE" } },
+    { asset: img("1000000000000000004", 960, 1200), assetGroupAsset: { fieldType: "PORTRAIT_MARKETING_IMAGE" } },
+    { asset: { type: "YOUTUBE_VIDEO", youtubeVideoAsset: { youtubeVideoId: "vidAAAAAAA1" } }, assetGroupAsset: { fieldType: "YOUTUBE_VIDEO" } },
+    { asset: { type: "IMAGE", imageAsset: { fullSize: { url: "https://evil.example/x.png" } } }, assetGroupAsset: { fieldType: "MARKETING_IMAGE" } },
+  ];
+  const google = (answer: (query: string, call: Call) => unknown) => stub((call) => {
+    if (call.url.pathname.endsWith(":generateShareablePreviews")) return answer("share", call);
+    return [{ results: answer(String(call.body?.query ?? ""), call) }];
   });
 
-  it("sends nothing for an account outside the selection", async () => {
+  it("draws a Performance Max asset group from its own assets and keeps Google's shareable page", async () => {
+    const calls = google((q) => q === "share" ? share : /FROM asset_group_asset/.test(q) ? groupAssets : [{ assetGroup: { id: "6700000001", name: "Black Friday_November_2026_Top", finalUrls: ["https://www.example.com/t/black-friday"] } }]);
+    const payload = await run("google_ads", "google_ads_get_ad_preview", config, { customerId: "123-456-7890", assetGroupId: "6700000001" });
+    expect(payload.render).toMatchObject({
+      kind: "performance_max", businessName: "Northwind Store", callToAction: "Shop now", name: "Black Friday_November_2026_Top",
+      displayUrl: "example.com", headlines: ["Black Friday: up to 50% off", "Express delivery in 48h"],
+      longHeadlines: ["Up to 50% off during Black Friday"],
+      logo: { url: "https://tpc.googlesyndication.com/simgad/56600000001", width: 500, height: 500 },
+      videos: [{ youtubeId: "vidAAAAAAA1", thumbnail: "https://i.ytimg.com/vi/vidAAAAAAA1/hqdefault.jpg" }],
+    });
+    expect(payload.render.images.landscape).toHaveLength(1);
+    expect(payload.render.images.square).toHaveLength(1);
+    expect(payload.render.images.portrait).toHaveLength(1);
+    expect(JSON.stringify(payload.render)).not.toContain("evil.example");
+    expect(payload.previews).toEqual([expect.objectContaining({ format: "GOOGLE_PMAX", frameable: false, expiresAt: "2026-12-20T11:39:27.000Z" })]);
+    const shareCall = calls.find((c) => c.url.pathname.endsWith(":generateShareablePreviews"))!;
+    expect(shareCall.body).toEqual({ operation: { shareablePreviews: [{ assetGroup: "customers/1234567890/assetGroups/6700000001", previewType: "UI_PREVIEW" }] } });
+  });
+
+  it("still draws the asset group when Google refuses its shareable page", async () => {
+    stub((call) => call.url.pathname.endsWith(":generateShareablePreviews")
+      ? new Response(JSON.stringify({ error: { code: 400, message: "Bad request", status: "INVALID_ARGUMENT" } }), { status: 400, headers: { "content-type": "application/json" } })
+      : [{ results: /FROM asset_group_asset/.test(String(call.body?.query)) ? groupAssets : [{ assetGroup: { id: "1", finalUrls: ["https://www.example.com/"] } }] }]);
+    const payload = await run("google_ads", "google_ads_get_ad_preview", config, { customerId: "1234567890", assetGroupId: "1" });
+    expect(payload.render.headlines.length).toBe(2);
+    expect(payload.previews).toEqual([]);
+    expect(payload.warnings[0].area).toBe("ad_preview_shareable");
+  });
+
+  it("draws a responsive search ad with customizer defaults and the display path", async () => {
+    google(() => [{ adGroupAd: { ad: { id: "666000000001", type: "RESPONSIVE_SEARCH_AD", finalUrls: ["https://www.example.com/"], responsiveSearchAd: {
+      headlines: [{ text: "Northwind Store online" }, { text: "{CUSTOMIZER.title_4:Refresh your style}" }, { text: "Express delivery 48h" }],
+      descriptions: [{ text: "{CUSTOMIZER.descr_1:Shop online with free delivery}" }],
+      path1: "Northwind", path2: "Store" } } } }]);
+    const payload = await run("google_ads", "google_ads_get_ad_preview", config, { customerId: "1234567890", adId: "666000000001" });
+    expect(payload.render).toMatchObject({ kind: "search", adType: "RESPONSIVE_SEARCH_AD", displayUrl: "example.com/Northwind/Store",
+      headlines: ["Northwind Store online", "Refresh your style", "Express delivery 48h"],
+      descriptions: ["Shop online with free delivery"] });
+  });
+
+  it("draws a Demand Gen video ad by resolving its videos, logo and call to action", async () => {
+    const calls = google((q) => /FROM ad_group_ad/.test(q)
+      ? [{ adGroupAd: { ad: { id: "719000000001", type: "DEMAND_GEN_VIDEO_RESPONSIVE_AD", name: "Video_NewCollection", finalUrls: ["https://www.example.com/"], demandGenVideoResponsiveAd: {
+        headlines: [{ text: "Your favourites for a style of your own" }], longHeadlines: [{ text: "Discover the new fashion trends" }], descriptions: [{ text: "Fashion, beauty, lifestyle" }],
+        videos: [
+          { asset: "customers/1234567890/assets/181379075906", adVideoAssetInfo: { adVideoAssetInventoryPreferences: { inFeedPreference: false, inStreamPreference: true, shortsPreference: false } } },
+          { asset: "customers/1234567890/assets/181403223879", adVideoAssetInfo: { adVideoAssetInventoryPreferences: { inFeedPreference: false, inStreamPreference: false, shortsPreference: true } } },
+        ],
+        logoImages: [{ asset: "customers/1234567890/assets/56600000001" }], businessName: { text: "Northwind Store" }, callToActions: [{ asset: "customers/1234567890/assets/184877218721" }] } } } }]
+      : [
+        { asset: { resourceName: "customers/1234567890/assets/181379075906", type: "YOUTUBE_VIDEO", youtubeVideoAsset: { youtubeVideoId: "aaaaaaaaaaa" } } },
+        { asset: { resourceName: "customers/1234567890/assets/181403223879", type: "YOUTUBE_VIDEO", youtubeVideoAsset: { youtubeVideoId: "bbbbbbbbbbb" } } },
+        { asset: img("56600000001", 500, 500) },
+        { asset: { resourceName: "customers/1234567890/assets/184877218721", type: "CALL_TO_ACTION", callToActionAsset: { callToAction: "LEARN_MORE" } } },
+      ]);
+    const payload = await run("google_ads", "google_ads_get_ad_preview", config, { customerId: "1234567890", adId: "719000000001" });
+    expect(payload.render).toMatchObject({ kind: "demand_gen", businessName: "Northwind Store", callToAction: "Learn more",
+      videos: [{ youtubeId: "aaaaaaaaaaa", placement: "in_stream" }, { youtubeId: "bbbbbbbbbbb", placement: "shorts" }],
+      logo: { url: "https://tpc.googlesyndication.com/simgad/56600000001" } });
+    const assetQuery = calls.map((c) => String(c.body?.query ?? "")).find((q) => /FROM asset WHERE/.test(q))!;
+    expect(assetQuery).toContain("'customers/1234567890/assets/181379075906'");
+  });
+
+  it("says why a Shopping ad has no creative to draw", async () => {
+    google(() => [{ adGroupAd: { ad: { id: "832000000001", type: "SHOPPING_PRODUCT_AD" } } }]);
+    const payload = await run("google_ads", "google_ads_get_ad_preview", config, { customerId: "1234567890", adId: "832000000001" });
+    expect(payload.render).toBeUndefined();
+    expect(payload.warnings[0].message).toContain("product feed");
+  });
+
+  it("requires exactly one of assetGroupId and adId, and sends nothing for an unselected account", async () => {
     const calls = stub(() => ({}));
-    const payload = await run("google_ads", "google_ads_get_ad_preview", { ...config, allowedAccountIds: ["1"] }, { customerId: "1234567890", assetGroupId: "1" });
-    expect(payload.warnings[0].message).toContain("not selected");
+    expect((await run("google_ads", "google_ads_get_ad_preview", config, { customerId: "1234567890" })).warnings[0].message).toContain("exactly one");
+    expect((await run("google_ads", "google_ads_get_ad_preview", { ...config, allowedAccountIds: ["1"] }, { customerId: "1234567890", assetGroupId: "1" })).warnings[0].message).toContain("not selected");
     expect(calls.filter((c) => c.url.hostname === "googleads.googleapis.com")).toHaveLength(0);
   });
 });
