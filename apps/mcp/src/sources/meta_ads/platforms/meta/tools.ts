@@ -2929,7 +2929,7 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
     },
     async ({ adAccountId, adIds, limit }) => {
       try {
-        const fields = "id,name,status,creative{id,name,body,title,image_url,image_hash,video_id,thumbnail_url,link_url,object_story_spec,asset_feed_spec,call_to_action_type}";
+        const fields = "id,name,status,creative{id,name,body,title,image_url,image_hash,video_id,thumbnail_url,link_url,url_tags,object_story_spec,asset_feed_spec,call_to_action_type}";
         if (adIds && adIds.length > 0) {
           const ids = [...new Set(adIds)];
           if (ids.length > 500 || ids.some(id => !/^\d+$/.test(id))) {

@@ -25,6 +25,17 @@ export async function conventionsOf(sql:Sql,owner:BoundAccount):Promise<(target:
     return chosen[0]?{clientKey:chosen[0].clientKey,naming:chosen[0].naming}:null;
   };
 }
+export async function utmOf(sql:Sql,owner:BoundAccount):Promise<(platform:string,accountId:string)=>{clientKey:string;utm:Record<string,string>}|null>{
+  const rows=await sql`SELECT client_key,settings FROM launcher_client_settings WHERE org_id=${owner.orgId} AND workspace_id=${owner.workspaceId??owner.orgId} AND settings ? 'utm'`;
+  const profiles=rows.flatMap(r=>{const parsed=clientSettings.safeParse(r.settings);return parsed.success&&parsed.data.utm&&Object.keys(parsed.data.utm).length?[{clientKey:String(r.client_key),utm:parsed.data.utm,accounts:parsed.data.accounts}]:[];});
+  return (platform,accountId)=>{
+    const matching=profiles.filter(p=>!p.accounts||p.accounts.some(a=>a.platform===platform&&accountKey(a.accountId)===accountKey(accountId)));
+    const named=matching.filter(p=>p.accounts);
+    const chosen=named.length?named:matching;
+    if(chosen.length>1)throw new Error(`Several client UTM templates apply to ${platform} account ${accountId} (${chosen.map(p=>p.clientKey).join(', ')}): list the account in only one of them with save_launcher_client_settings, or pass utm in the call.`);
+    return chosen[0]?{clientKey:chosen[0].clientKey,utm:chosen[0].utm}:null;
+  };
+}
 export async function readSettings(sql:Sql,owner:BoundAccount,clientKey:string){
   const [row]=await sql`SELECT client_key,revision,settings,updated_at FROM launcher_client_settings WHERE org_id=${owner.orgId} AND workspace_id=${owner.workspaceId??owner.orgId} AND client_key=${clientKey}`;
   return {profile:row??null,note:'Apply only when requested for this client. Recheck account access and show inherited values in the current proposal. This profile never approves ads or activation.'};

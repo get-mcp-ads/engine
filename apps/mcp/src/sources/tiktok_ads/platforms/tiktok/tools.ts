@@ -671,16 +671,17 @@ export function registerTikTokTools(server: McpServer, config: TikTokConfig): vo
     {
       advertiserId: advertiserIdSchema,
       adgroupId: z.string().optional().describe("Filter by ad group ID"),
+      adIds: z.array(z.string().regex(/^\d+$/)).min(1).max(100).optional().describe("Only these ad IDs, at most 100"),
       limit: limitSchema,
     },
-    async ({ advertiserId, adgroupId, limit = 100 }) => {
+    async ({ advertiserId, adgroupId, adIds, limit = 100 }) => {
       try {
         const params: Record<string, string> = {
           advertiser_id: advertiserId,
           page_size: String(limit),
           fields: JSON.stringify(["ad_id", "ad_name", "adgroup_id", "campaign_id", "operation_status", "creative_type", "ad_text", "image_ids", "video_id", "landing_page_url", "call_to_action"]),
         };
-        if (adgroupId) params.filtering = JSON.stringify({ adgroup_ids: [adgroupId] });
+        if (adgroupId || adIds?.length) params.filtering = JSON.stringify({ ...(adgroupId ? { adgroup_ids: [adgroupId] } : {}), ...(adIds?.length ? { ad_ids: [...new Set(adIds)] } : {}) });
         const result = await client.fetchUrl(`/ad/get/?${new URLSearchParams(params).toString()}`);
         return ok(result);
       } catch (e) { return formatMcpToolError(e); }

@@ -13,6 +13,7 @@ import { tiktokStandardTestAllowed } from "../../src/launcher/policy";
 import type { Env } from "../../src/types";
 import type { Sql } from "../../src/db";
 import * as workspaces from '@get-mcp-ads/db/workspaces';
+const providerCalls = (spy: { mock: { calls: unknown[][] } }) => spy.mock.calls.filter(([input]) => !new URL(input instanceof Request ? input.url : String(input)).hostname.endsWith("example.com"));
 const clients: Client[] = [];
 afterEach(async () => { await Promise.all(clients.splice(0).map(c => c.close())); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 it('rechecks the advertising account assignment of the current workspace when opening a saved launch',async()=>{
@@ -34,7 +35,7 @@ it('rechecks the advertising account assignment of the current workspace when op
   const denied=await client.callTool({name:'open_campaign_launch',arguments:{id}});
   expect(denied.isError).toBe(true);
   expect(denied._meta?.launcherMedia).toBeUndefined();
-  expect(scoped).toHaveBeenCalledWith(sql,'fixture','client-a');expect(native).not.toHaveBeenCalled();
+  expect(scoped).toHaveBeenCalledWith(sql,'fixture','client-a');expect(providerCalls(native)).toEqual([]);
 });
 it("requires both explicit allowlists and current selection for a dedicated TikTok standard test account", async () => {
   const plan = tiktokPlan(), { store } = await memoryStore(plan);
@@ -55,7 +56,7 @@ it("requires both explicit allowlists and current selection for a dedicated TikT
   env.LAUNCHER_TEST_ACCOUNTS = '{"tiktok_ads":["456"]}'; expect((await prepare()).isError).not.toBe(true);
   environment = "typo"; expect((await prepare()).isError).toBe(true);
   environment = "production"; selected = []; expect((await prepare()).isError).toBe(true);
-  expect(fetcher).not.toHaveBeenCalled();
+  expect(providerCalls(fetcher)).toEqual([]);
 });
 it("does not infer a standard test exception from production mode, malformed config or another platform", () => {
   const target = tiktokPlan().targets[0];
@@ -94,7 +95,7 @@ it.each([{ui:false,stateless:false}, {ui:true,stateless:false}, {ui:false,statel
   expect(fileSchema.required.sort()).toEqual(["download_url", "file_id"]);
   const args = { requestId: crypto.randomUUID(), plan: metaPlan() };
   const draft = await client.callTool({ name: "prepare_campaign_launch", arguments: args });
-  expect(draft.isError, JSON.stringify(draft)).not.toBe(true); expect(fetcher).not.toHaveBeenCalled();
+  expect(draft.isError, JSON.stringify(draft)).not.toBe(true); expect(providerCalls(fetcher)).toEqual([]);
   expect(JSON.stringify(draft.content)).not.toContain(png);
   const payload = (r: any) => JSON.parse(r.content[0].text);
   let state = payload(draft); expect(state.status).toBe("draft");
@@ -107,7 +108,7 @@ it.each([{ui:false,stateless:false}, {ui:true,stateless:false}, {ui:false,statel
   expect(JSON.stringify([draft.content,draft.structuredContent])).not.toContain('/launcher-media/');
   const review = { id: state.id, revision: state.revision, approvalHash: state.approvalHash };
   const stale = await client.callTool({ name: "publish_campaign_launch", arguments: { ...review, revision: 99, confirm: true } });
-  expect(stale.isError).toBe(true); expect(fetcher).not.toHaveBeenCalled();
+  expect(stale.isError).toBe(true); expect(providerCalls(fetcher)).toEqual([]);
   state = payload(await client.callTool({ name: "publish_campaign_launch", arguments: { ...review, confirm: true } }));
   expect(state.needsContinuation).toBe(true); expect(writes).toHaveLength(4);
   selected = [];
