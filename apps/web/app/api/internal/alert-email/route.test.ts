@@ -140,7 +140,7 @@ describe("Alert email delivery over SMTP", () => {
     const [message] = mocks.sendMail.mock.calls[0];
     expect(message).toMatchObject({
       from: "Alerts <alerts@example.com>",
-      to: "owner@example.test",
+      to: ["owner@example.test"],
       messageId: `<alert-${id}@example.com>`,
     });
     expect(message.subject).toBe("Alert: Spend above threshold (Pilot <b>)");
@@ -154,6 +154,17 @@ describe("Alert email delivery over SMTP", () => {
     expect(values).toEqual(
       expect.arrayContaining([lease, identity.orgId, identity.userId, identity.workspaceId]),
     );
+  });
+
+  it("also sends to the named recipients who are still members of the workspace", async () => {
+    const named = { ...config, recipients: ["mate@example.test", "left@example.test"] };
+    mocks.sql
+      .mockResolvedValueOnce([{ rule_id: id, kind: "triggered", evidence: { config: named, result }, email: "Owner@Example.test", workspace_name: "Demo" }])
+      .mockResolvedValueOnce([{ user_id: "u1", email: "owner@example.test" }, { user_id: "u2", email: "mate@example.test" }]);
+    expect((await POST(await request())).status).toBe(200);
+    const [message] = mocks.sendMail.mock.calls[0];
+    expect(message.to).toEqual(["owner@example.test", "mate@example.test"]);
+    expect(message.text).toContain("or the person who activated it added you");
   });
 
   it("supports SMTP_HOST settings", async () => {

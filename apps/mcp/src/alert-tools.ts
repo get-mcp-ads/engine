@@ -13,7 +13,7 @@ const descriptions: Record<keyof typeof alertToolSchemas, string> = {
   open_alert:
     "Read an alert, its exact revision, latest checks, incidents and email status. No source extraction and no advertising changes.",
   start_alert:
-    "Activate the exact reviewed alert revision with confirm=true when the user requests activation. The backend checks hourly and emails the alert creator on incident opening/resolution. Repeated calls do not duplicate a schedule. Monitoring never pauses or changes advertising entities.",
+    "Activate the exact reviewed alert revision with confirm=true when the user requests activation. The backend checks hourly and emails the alert creator and its recipients on incident opening/resolution. Repeated calls do not duplicate a schedule. Monitoring never pauses or changes advertising entities.",
   list_alerts:
     "List your Meta, Google Ads, TikTok, Pinterest, Microsoft Advertising, X Ads, Apple Search Ads, RTB House, Reddit and Snapchat Ads alerts in the current workspace, including state, next check and latest observation. No source extraction.",
   manage_alert:

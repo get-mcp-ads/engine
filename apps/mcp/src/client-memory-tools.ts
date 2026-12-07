@@ -120,12 +120,13 @@ export const CLIENT_MEMORY_TOOLS = (Object.keys(memorySchemas) as MemoryToolName
 export const CLIENT_MEMORY_TOOL_NAMES = new Set<string>(CLIENT_MEMORY_TOOLS.map((tool) => tool.name));
 
 const UNANNOUNCED_FIELDS: Record<string, readonly string[]> = { remember: ["target"], list_campaign_launches: ["status", "platform"], connect_source: ["finish"], select_ad_accounts: ["workspace_id"], meta_get_adsets: ["compact"] };
-const UNANNOUNCED_CONFIGURATION: Record<string, readonly string[]> = { tiktok_create_smart_plus_adgroup: ["search_result_enabled"], tiktok_update_smart_plus_adgroup: ["search_result_enabled"] };
+const UNANNOUNCED_CONFIGURATION: Record<string, readonly string[]> = { tiktok_create_smart_plus_adgroup: ["search_result_enabled"], tiktok_update_smart_plus_adgroup: ["search_result_enabled"], prepare_alert: ["recipients"], update_alert: ["recipients"] };
 function withoutConfiguration(schema: unknown, hidden: readonly string[]): unknown {
   const root = schema as { properties?: Record<string, unknown> } | undefined;
-  const configuration = root?.properties?.configuration as { properties?: Record<string, unknown> } | undefined;
+  const key = root?.properties?.configuration ? "configuration" : "config";
+  const configuration = root?.properties?.[key] as { properties?: Record<string, unknown> } | undefined;
   if (!configuration?.properties) return schema;
-  return { ...root, properties: { ...root!.properties, configuration: { ...configuration, properties: Object.fromEntries(Object.entries(configuration.properties).filter(([key]) => !hidden.includes(key))) } } };
+  return { ...root, properties: { ...root!.properties, [key]: { ...configuration, properties: Object.fromEntries(Object.entries(configuration.properties).filter(([field]) => !hidden.includes(field))) } } };
 }
 const UNANNOUNCED_VALUES: Record<string, readonly string[]> = { prepare_campaign_launch: ["audio/mpeg"], revise_campaign_launch: ["audio/mpeg"], prepare_launcher_upload: ["audio/mpeg"] };
 function withoutValues(schema: unknown, hidden: readonly string[]): unknown {

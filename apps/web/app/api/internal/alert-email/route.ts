@@ -11,6 +11,7 @@ import {
   requireUserWrite,
 } from "@get-mcp-ads/data/keys";
 import { requireAccounts } from "@get-mcp-ads/data";
+import { workspaceRecipients, type WorkspaceSql } from "@get-mcp-ads/db/workspaces";
 import { dataSql } from "@/lib/data-api";
 import { alertEmailContent } from "@/lib/alert-email";
 import { emailConfigured, emailDomain, sendEmail } from "@/lib/email";
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
   if (Number(request.headers.get("content-length")) > 1024)
     return reply({ error: "Invalid request" }, 413);
   let content: ReturnType<typeof alertEmailContent>;
-  let recipient: string;
+  let recipients: string[];
   let id: string;
   try {
     const text = await request.text();
@@ -82,7 +83,11 @@ export async function POST(request: Request) {
       },
     ]);
     if (!incident.email) return reply({ error: "No recipient address" }, 503);
-    recipient = incident.email;
+    const named = incident.evidence.config.recipients ?? [];
+    const members = named.length
+      ? new Set((await workspaceRecipients(dataSql as unknown as WorkspaceSql, p.orgId, p.workspaceId)).map((m) => m.email))
+      : new Set<string>();
+    recipients = [...new Set([incident.email.toLowerCase(), ...named.filter((email) => members.has(email))])];
     content = alertEmailContent({
       kind: incident.kind,
       config: incident.evidence.config,
@@ -95,7 +100,7 @@ export async function POST(request: Request) {
   }
   try {
     const receipt = await sendEmail({
-      to: recipient,
+      to: recipients,
       ...content,
       messageId: `<alert-${id}@${emailDomain()}>`,
     });

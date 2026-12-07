@@ -23,6 +23,7 @@ import {
   alertSummary,
   alertChanges,
   requireAlertAccess,
+  workspaceRecipients,
   type AlertRule,
   type AlertResult,
   type AlertConfig,
@@ -175,6 +176,7 @@ async function executeAlertOperation(
       max_active: access.max_active,
       cadence: "hourly",
       recipient: user?.email,
+      members: (await workspaceRecipients(sql as unknown as Parameters<typeof workspaceRecipients>[0], p.orgId, p.workspaceId)).map((m) => m.email).filter((email) => email !== user?.email?.toLowerCase()).slice(0, 100),
       metrics: alertMetrics(source),
       levels: capabilities(source).levels,
       scopes: ["entity", "all_active"],
@@ -265,7 +267,7 @@ async function executeAlertOperation(
       units:
         "Spend, cpc/cpm/cpa aliases and calculated currency metrics use account currency. Google native metrics retain native units (micros or fractional rates); e.g. costMicros is micros, ctr is a fraction, costDollars/averageCpcDollars are account currency despite their legacy names. TikTok retains native metric units. Calculated percentage metrics use 0–100. Pinterest currency values in micros are converted to account currency when the catalogue declares currency; explicit Micro metrics retain micros. Pinterest native rate columns retain native numeric units. Microsoft native percentages retain percentage points; bounded or missing values are unavailable. X billed_charge_local_micro retains micros; calculated costs use account currency, calculated rates use percentage points. Apple spend/costs use account currency, ttr/tapInstallRate/totalInstallRate retain fractions; explicitly named percentage metrics and ctr use percentage points. Apple account ratios are recomputed from sums, never summed. RTB currency metrics use account currency; native rates retain fractions. Reddit native units are preserved (SPEND in micros); named currency aliases convert once. Snapchat money is converted from micros into account currency; calculated rates use percentage points.",
       instructions:
-        "Select source first, then account/campaign/ad or adset (Meta) / ad_group (non-Meta sources). ad_group_id filters non-Meta sources groups. Use one entity ID, or scope=all_active to evaluate every active entity with spend separately in one rule and one quota slot. Parent campaign_id/adset_id can narrow all_active. Recheck membership each run; new ads are included automatically. min_spend is a per-entity guard, never the sum of all ads. Optional breakdowns evaluate each entity/segment separately. Read source catalogs for metric/dimension compatibility; structured action arrays are not scalar alert thresholds. Use the selected source entity tools to resolve IDs. A field in one source does not imply availability in another. Google campaign reporting includes Performance Max; its asset groups are not ad groups and require a separate reporting resource. Ask only for missing thresholds or ambiguous purchase definitions. Spend/cost are synonymous; Meta CPA is spend/purchases; Google cpa is spend/native conversions (not necessarily purchases). For TikTok select an explicit app, website or Shop metric. Percentage changes compare the selected complete-day window with the preceding window of the same duration. Today supports delivery metrics only. One digest email reports newly breached entities; repeated breaches do not resend. Unknown data never resolves an existing incident. No advertising mutations. For creation, prepare, show the exact summary and preview, then start the reviewed revision when requested. To modify an existing alert, use update_alert with its current ID/revision and full config, preserving unchanged fields. Never create a replacement unless explicitly asked to duplicate. A precise edit request authorizes preview_only=false; ask only about ambiguity.",
+        "Select source first, then account/campaign/ad or adset (Meta) / ad_group (non-Meta sources). ad_group_id filters non-Meta sources groups. Use one entity ID, or scope=all_active to evaluate every active entity with spend separately in one rule and one quota slot. Parent campaign_id/adset_id can narrow all_active. Recheck membership each run; new ads are included automatically. min_spend is a per-entity guard, never the sum of all ads. Optional breakdowns evaluate each entity/segment separately. Read source catalogs for metric/dimension compatibility; structured action arrays are not scalar alert thresholds. Use the selected source entity tools to resolve IDs. A field in one source does not imply availability in another. Google campaign reporting includes Performance Max; its asset groups are not ad groups and require a separate reporting resource. Ask only for missing thresholds or ambiguous purchase definitions. Spend/cost are synonymous; Meta CPA is spend/purchases; Google cpa is spend/native conversions (not necessarily purchases). For TikTok select an explicit app, website or Shop metric. Percentage changes compare the selected complete-day window with the preceding window of the same duration. Today supports delivery metrics only. One digest email reports newly breached entities; repeated breaches do not resend. Unknown data never resolves an existing incident. No advertising mutations. The creator always gets the alert email; when members lists other people of this workspace, name them and ask once which of them should also get it, then pass their emails as recipients; never add anyone the person did not choose. For creation, prepare, show the exact summary and preview, then start the reviewed revision when requested. To modify an existing alert, use update_alert with its current ID/revision and full config, preserving unchanged fields. Never create a replacement unless explicitly asked to duplicate. A precise edit request authorizes preview_only=false; ask only about ambiguity.",
       dashboard_url: env.APP_BASE_URL ? `${env.APP_BASE_URL.replace(/\/+$/, "")}/dashboard` : null,
       email_configured: alertEmailEnabled(env),
       ...(alertEmailEnabled(env) ? {} : { email_setup: ALERT_EMAIL_SETUP }),
@@ -285,6 +287,7 @@ async function executeAlertOperation(
     requireAccounts(p, [
       { source: args.config.source, account_id: args.config.account_id },
     ]);
+    await requireRecipients(sql, p, args.config);
     const [existing] =
       await sql<AlertRule>`SELECT * FROM alert_rules WHERE id=${args.request_id}`;
     if (existing) {
@@ -352,6 +355,7 @@ async function executeAlertOperation(
     requireAccounts(p, [
       { source: args.config.source, account_id: args.config.account_id },
     ]);
+    await requireRecipients(sql, p, args.config);
     const [receipt] =
       await sql<UpdateReceipt>`SELECT * FROM alert_rule_updates WHERE request_id=${args.request_id}`;
     if (receipt) {
@@ -380,7 +384,7 @@ async function executeAlertOperation(
         409,
       );
     const changes = alertChanges(rule.config, args.config);
-    const semanticChange = changes.some((change) => change.field !== "name");
+    const semanticChange = changes.some((change) => change.field !== "name" && change.field !== "recipients");
     const observation = semanticChange
       ? (await preview(sql, env, p, args.config)).result
       : rule.last_result;
@@ -690,4 +694,16 @@ export async function processAlertEmail(
       error instanceof DataError && [401, 403, 404, 409].includes(error.status);
     await sql`UPDATE alert_incidents SET email_state=${cancel ? "cancelled" : incident.email_attempts >= 5 ? "failed" : "pending"},email_retry_at=now()+interval '10 minutes',email_error=${cancel ? "Delivery no longer authorized." : "Email not confirmed by the provider."},email_lease_token=NULL,email_lease_until=NULL WHERE id=${id} AND email_lease_token=${token}`;
   }
+}
+
+export async function requireRecipients(sql: Sql, p: Pick<Principal, "orgId" | "workspaceId">, config: AlertConfig) {
+  if (!config.recipients?.length) return;
+  const members = new Set((await workspaceRecipients(sql as unknown as Parameters<typeof workspaceRecipients>[0], p.orgId, p.workspaceId)).map((m) => m.email));
+  const outside = config.recipients.filter((email) => !members.has(email));
+  if (outside.length)
+    throw new DataError(
+      "RECIPIENT_NOT_MEMBER",
+      `Only members of this workspace receive its alerts: ${outside.join(", ")} ${outside.length > 1 ? "are" : "is"} not one. Invite them to the workspace first, or leave them out.`,
+      422,
+    );
 }
