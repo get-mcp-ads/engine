@@ -73,6 +73,66 @@ export const TARGET_LABELS: Record<TargetMetric, string> = {
   cpc: "CPC", cpm: "CPM", conversions: "Conversions", revenue: "Revenue", cvr: "Conversion rate",
 };
 
+const planDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use dates as YYYY-MM-DD.");
+const planPeriod = z
+  .object({
+    from: planDay,
+    to: planDay,
+    share: z.number().finite().gt(0).max(1).optional(),
+    amount: z.number().finite().gt(0).max(1e12).optional(),
+  })
+  .strict();
+export type PlanPeriod = z.infer<typeof planPeriod>;
+
+const DAY_MS = 86_400_000;
+const dayNumber = (d: string) => Date.parse(`${d}T00:00:00Z`) / DAY_MS;
+const validDay = (d: string) => !Number.isNaN(dayNumber(d)) && new Date(dayNumber(d) * DAY_MS).toISOString().slice(0, 10) === d;
+export const monthBounds = (month: string) => {
+  const start = `${month}-01`;
+  const next = new Date(Date.parse(`${start}T00:00:00Z`));
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  const end = new Date(next.getTime() - DAY_MS).toISOString().slice(0, 10);
+  return { start, end, days: dayNumber(end) - dayNumber(start) + 1 };
+};
+
+export function phasingIssues(month: string, periods: PlanPeriod[], value: number): string[] {
+  const issues: string[] = [];
+  const { start, end } = monthBounds(month);
+  const kinds = new Set(periods.map((p) => (p.share !== undefined && p.amount === undefined ? "share" : p.amount !== undefined && p.share === undefined ? "amount" : "both")));
+  if (kinds.has("both")) issues.push("Give each period a share or an amount, not both and not neither.");
+  else if (kinds.size > 1) issues.push("Give every period a share, or every period an amount: not a mix of the two.");
+  for (const [i, p] of periods.entries()) {
+    if (!validDay(p.from) || !validDay(p.to)) { issues.push(`Period ${i + 1} has a date that does not exist.`); continue; }
+    if (p.from > p.to) issues.push(`Period ${i + 1} ends (${p.to}) before it starts (${p.from}).`);
+    if (p.from < start || p.to > end) issues.push(`Period ${i + 1} (${p.from} to ${p.to}) falls outside ${month}.`);
+  }
+  if (issues.length) return issues;
+  const sorted = [...periods].sort((a, b) => a.from.localeCompare(b.from));
+  if (sorted[0].from !== start) issues.push(`The plan starts on ${sorted[0].from}: the first period must start on ${start}.`);
+  if (sorted[sorted.length - 1].to !== end) issues.push(`The plan ends on ${sorted[sorted.length - 1].to}: the last period must end on ${end}.`);
+  for (let i = 1; i < sorted.length; i++) {
+    const gap = dayNumber(sorted[i].from) - dayNumber(sorted[i - 1].to);
+    if (gap < 1) issues.push(`The periods starting ${sorted[i - 1].from} and ${sorted[i].from} overlap.`);
+    else if (gap > 1) issues.push(`Nothing is planned between ${sorted[i - 1].to} and ${sorted[i].from}: periods must follow each other day after day.`);
+  }
+  if (kinds.has("share")) {
+    const total = periods.reduce((sum, p) => sum + (p.share ?? 0), 0);
+    if (Math.abs(total - 1) > 0.005) issues.push(`The shares add up to ${Math.round(total * 1000) / 10}%: they must add up to 100%.`);
+  } else {
+    const total = periods.reduce((sum, p) => sum + (p.amount ?? 0), 0);
+    if (Math.abs(total - value) > Math.max(0.005 * value, 0.01)) issues.push(`The period amounts add up to ${formatNumber(total)}, not the monthly budget of ${formatNumber(value)}.`);
+  }
+  return issues;
+}
+
+export function phasingShares(target: { value: number; phasing?: PlanPeriod[] | null }): { from: string; to: string; share: number }[] | null {
+  if (!target.phasing?.length) return null;
+  const total = target.phasing.reduce((sum, p) => sum + (p.amount ?? 0), 0);
+  return [...target.phasing]
+    .sort((a, b) => a.from.localeCompare(b.from))
+    .map((p) => ({ from: p.from, to: p.to, share: p.share ?? (total > 0 ? (p.amount ?? 0) / total : 0) }));
+}
+
 export const memoryTarget = z
   .object({
     metric: z.enum(TARGET_METRICS),
@@ -82,11 +142,19 @@ export const memoryTarget = z
     platform: platformKey.optional(),
     label: line(80).optional(),
     group: z.object({ field: z.string().trim().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/, "Use the naming field's name, such as phase or market."), value: line(80) }).strict().optional(),
+    month: z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/, "Use the month as YYYY-MM.").optional(),
+    phasing: z.array(planPeriod).min(1).max(31).optional(),
   })
   .strict()
   .superRefine((target, ctx) => {
     if (target.group && target.metric !== "budget_month")
       ctx.addIssue({ code: "custom", path: ["group"], message: "Only a monthly budget can be set for a group of campaigns." });
+    if ((target.month || target.phasing) && target.metric !== "budget_month")
+      ctx.addIssue({ code: "custom", path: ["month"], message: "Only a monthly budget can be dated to a month or planned by period." });
+    if (target.phasing && !target.month)
+      ctx.addIssue({ code: "custom", path: ["phasing"], message: "A plan by period belongs to one month: pass month (YYYY-MM) with phasing." });
+    if (target.phasing && target.month && /^20\d{2}-(0[1-9]|1[0-2])$/.test(target.month) && target.metric === "budget_month")
+      for (const issue of phasingIssues(target.month, target.phasing, target.value)) ctx.addIssue({ code: "custom", path: ["phasing"], message: issue });
     if (target.currency && !MONEY_METRICS.has(target.metric))
       ctx.addIssue({ code: "custom", path: ["currency"], message: `${target.metric} is not a money metric: omit currency.` });
     if (PERCENT_METRICS.has(target.metric) && target.value > 100)
@@ -107,6 +175,8 @@ export type ResolvedTarget = {
   account_id: string | null;
   scope: "client" | "platform" | "account";
   group?: { field: string; value: string };
+  month?: string;
+  phasing?: PlanPeriod[];
   text: string;
   updated_on: string;
   stale: boolean;
@@ -125,10 +195,11 @@ function formatNumber(value: number): string {
 export function targetText(target: MemoryTarget): string {
   const name = target.metric === "budget_month" || target.metric === "spend" ? TARGET_LABELS[target.metric] : `Target ${TARGET_LABELS[target.metric]}`;
   const where = target.platform ? ` on ${PLATFORM_NAMES[target.platform] ?? target.platform}` : "";
-  const what = `${target.label ? ` (${target.label})` : ""}${target.group ? ` for ${target.group.field} ${target.group.value}` : ""}`;
+  const what = `${target.label ? ` (${target.label})` : ""}${target.group ? ` for ${target.group.field} ${target.group.value}` : ""}${target.month ? ` in ${target.month}` : ""}`;
   const how = target.direction === "max" ? "at most " : target.direction === "min" ? "at least " : "";
   const unit = PERCENT_METRICS.has(target.metric) ? "%" : target.metric === "roas" ? "x" : target.currency ? ` ${target.currency}` : "";
-  return `${name}${where}${what}: ${how}${formatNumber(target.value)}${unit}`;
+  const plan = target.phasing?.length ? `, planned over ${target.phasing.length} period${target.phasing.length > 1 ? "s" : ""}` : "";
+  return `${name}${where}${what}: ${how}${formatNumber(target.value)}${unit}${plan}`;
 }
 
 export function targetLineText(target: MemoryTarget, note?: string): string {
@@ -140,7 +211,7 @@ export function targetLineText(target: MemoryTarget, note?: string): string {
 
 export function applicableTargets(
   entries: Pick<MemoryEntry, "id" | "platform" | "account_id" | "section" | "text" | "target" | "updated_at">[],
-  scope: { platform?: string; accountId?: string } = {},
+  scope: { platform?: string; accountId?: string; month?: string } = {},
   now = new Date(),
 ): ResolvedTarget[] {
   const platform = scope.platform ?? null;
@@ -150,6 +221,7 @@ export function applicableTargets(
   for (const entry of entries) {
     const target = entry.target;
     if (!target || entry.section !== "objective") continue;
+    if (scope.month && target.month && target.month !== scope.month) continue;
     let level: ResolvedTarget["scope"];
     if (entry.platform) {
       if (!account || entry.platform !== platform || entry.account_id !== account) continue;
@@ -170,17 +242,22 @@ export function applicableTargets(
       account_id: entry.account_id ?? null,
       scope: level,
       ...(target.group ? { group: target.group } : {}),
+      ...(target.month ? { month: target.month } : {}),
+      ...(target.phasing ? { phasing: target.phasing } : {}),
       text: entry.text,
       updated_on: entry.updated_at.slice(0, 10),
       stale: age > MEMORY_LIMITS.staleDays,
     });
   }
-  const key = (t: ResolvedTarget) => `${t.metric}|${t.group ? `${t.group.field}=${t.group.value.toLowerCase()}` : ""}`;
+  const key = (t: ResolvedTarget) => `${t.metric}|${t.group ? `${t.group.field}=${t.group.value.toLowerCase()}` : ""}${scope.month ? "" : `|${t.month ?? ""}`}`;
   const best = new Map<string, number>();
   for (const t of found) best.set(key(t), Math.max(best.get(key(t)) ?? 0, rank[t.scope]));
   const order = (m: TargetMetric) => TARGET_METRICS.indexOf(m);
   const dir = (d: TargetDirection) => TARGET_DIRECTIONS.indexOf(d);
-  return found.filter((t) => rank[t.scope] === best.get(key(t))).sort((a, b) => order(a.metric) - order(b.metric) || dir(a.direction) - dir(b.direction));
+  const winners = found.filter((t) => rank[t.scope] === best.get(key(t)));
+  const dated = new Set(winners.filter((t) => t.month).map((t) => `${key(t)}|${t.scope}|${t.direction}`));
+  const kept = scope.month ? winners.filter((t) => t.month || !dated.has(`${key(t)}|${t.scope}|${t.direction}`)) : winners;
+  return kept.sort((a, b) => order(a.metric) - order(b.metric) || dir(a.direction) - dir(b.direction) || (a.month ?? "").localeCompare(b.month ?? ""));
 }
 
 export function ficheTargets(entries: Pick<MemoryEntry, "id" | "platform" | "account_id" | "section" | "text" | "target" | "updated_at">[], now = new Date()): ResolvedTarget[] {
@@ -195,6 +272,8 @@ export function ficheTargets(entries: Pick<MemoryEntry, "id" | "platform" | "acc
         platform: e.platform ?? target.platform ?? null, account_id: e.account_id ?? null,
         scope: e.platform ? "account" : target.platform ? "platform" : "client",
         ...(target.group ? { group: target.group } : {}),
+        ...(target.month ? { month: target.month } : {}),
+        ...(target.phasing ? { phasing: target.phasing } : {}),
         text: e.text, updated_on: e.updated_at.slice(0, 10), stale: age > MEMORY_LIMITS.staleDays,
       } satisfies ResolvedTarget;
     });
@@ -398,9 +477,10 @@ export const CLIENT_MEMORY_TARGET_STATEMENTS: readonly string[] = [
 ];
 
 export const CLIENT_MEMORY_TARGET_INDEX_STATEMENTS: readonly string[] = [
-  `DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'client_memory_entries_target_idx' AND indexdef NOT LIKE '%group%') THEN DROP INDEX client_memory_entries_target_idx; END IF; END $$`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS client_memory_entries_target_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction'), coalesce(target->'group'->>'field',''), lower(coalesce(target->'group'->>'value',''))) WHERE deleted_at IS NULL AND target IS NOT NULL`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS client_memory_entries_target_group_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction'), coalesce(target->'group'->>'field',''), lower(coalesce(target->'group'->>'value',''))) WHERE deleted_at IS NULL AND target IS NOT NULL`,
+  `DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'client_memory_entries_target_idx' AND indexdef NOT LIKE '%month%') THEN DROP INDEX client_memory_entries_target_idx; CREATE UNIQUE INDEX client_memory_entries_target_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction'), coalesce(target->'group'->>'field',''), lower(coalesce(target->'group'->>'value','')), coalesce(target->>'month','')) WHERE deleted_at IS NULL AND target IS NOT NULL; END IF; END $$`,
+  `DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'client_memory_entries_target_group_idx' AND indexdef NOT LIKE '%month%') THEN DROP INDEX client_memory_entries_target_group_idx; CREATE UNIQUE INDEX client_memory_entries_target_group_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction'), coalesce(target->'group'->>'field',''), lower(coalesce(target->'group'->>'value','')), coalesce(target->>'month','')) WHERE deleted_at IS NULL AND target IS NOT NULL; END IF; END $$`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS client_memory_entries_target_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction'), coalesce(target->'group'->>'field',''), lower(coalesce(target->'group'->>'value','')), coalesce(target->>'month','')) WHERE deleted_at IS NULL AND target IS NOT NULL`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS client_memory_entries_target_group_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction'), coalesce(target->'group'->>'field',''), lower(coalesce(target->'group'->>'value','')), coalesce(target->>'month','')) WHERE deleted_at IS NULL AND target IS NOT NULL`,
 ];
 
 function raw(sql: WorkspaceSql, statement: string) {
@@ -421,7 +501,7 @@ export function ensureClientMemorySchema(sql: WorkspaceSql): Promise<boolean> {
         SELECT (SELECT count(*)::int FROM pg_class WHERE relname IN ('client_memory_entries','client_journal','client_journal_sync') AND relkind='r') AS tables,
           EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='audit_events' AND column_name='reason') AS reason,
           EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='client_memory_entries' AND column_name='target') AS target,
-          (SELECT count(*)::int FROM pg_indexes WHERE indexname IN ('client_memory_entries_target_idx','client_memory_entries_target_group_idx') AND indexdef LIKE '%group%') = 2 AS target_index`;
+          (SELECT count(*)::int FROM pg_indexes WHERE indexname IN ('client_memory_entries_target_idx','client_memory_entries_target_group_idx') AND indexdef LIKE '%month%') = 2 AS target_index`;
       const base = Boolean(state && Number(state.tables) === 3 && state.reason);
       const targets = Boolean(state?.target && state.target_index);
       if (base && targets) return (schemaKnown = true);
@@ -527,6 +607,7 @@ async function conflictingTarget(sql: WorkspaceSql, scope: MemoryScope, platform
       AND platform IS NOT DISTINCT FROM ${platform}::text AND account_id IS NOT DISTINCT FROM ${account}::text
       AND coalesce(target->>'platform','') = ${target.platform ?? ""} AND target->>'metric' = ${target.metric} AND target->>'direction' = ${target.direction}
       AND coalesce(target->'group'->>'field','') = ${target.group?.field ?? ""} AND lower(coalesce(target->'group'->>'value','')) = ${(target.group?.value ?? "").toLowerCase()}
+      AND coalesce(target->>'month','') = ${target.month ?? ""}
       AND (${except}::uuid IS NULL OR id <> ${except}::uuid)
     LIMIT 1`;
   return row ?? null;

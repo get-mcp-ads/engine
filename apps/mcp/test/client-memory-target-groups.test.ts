@@ -43,8 +43,8 @@ describe("a monthly budget for a group of campaigns", () => {
     expect(t).toMatchObject({ scope: "client", group: { field: "market", value: "UK" } });
   });
 
-  it("keeps 0093 identical to the statements applied on first use", () => {
-    const sql = readFileSync(join(__dirname, "..", "..", "..", "packages", "db", "drizzle", "0093_client_memory_target_index_lock.sql"), "utf8").replace(/\s+/g, " ");
+  it("keeps 0094 identical to the statements applied on first use", () => {
+    const sql = readFileSync(join(__dirname, "..", "..", "..", "packages", "db", "drizzle", "0094_client_memory_target_month.sql"), "utf8").replace(/\s+/g, " ");
     for (const statement of CLIENT_MEMORY_TARGET_INDEX_STATEMENTS) expect(sql).toContain(statement.replace(/\s+/g, " ") + ";");
   });
 
