@@ -547,7 +547,7 @@ const ALERT_KIND_OPTIONS = {
     sources: NAMING_ALERT_SOURCES,
     cadence: ALERT_KIND_CADENCE.naming,
     fields: { cadence: "daily or weekly (default)", levels: "campaign, adset, ad (default all)", include_rewrite: "also old writings, default false" },
-    behaviour: "Active objects (Meta, Google Ads, TikTok: those that delivered in the last 7 complete days) checked against the saved naming convention. Only new findings reopen an incident.",
+    behaviour: "Active objects (Meta, Google Ads, TikTok: those that delivered in the last 7 complete days) checked against the saved naming convention. Only new findings reopen an incident. Tool answers list the 20 findings with the most spend with exact totals per verdict; the email lists them all.",
     example: { kind: "naming", name: "Naming audit", source: "google_ads", account_id: "1234567890", cadence: "weekly" },
   },
   kinds: ALERT_KINDS,

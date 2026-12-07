@@ -27,6 +27,7 @@ import {
   type KindAlertResult,
 } from "./alert-kinds";
 export * from "./alert-kinds";
+export * from "./alert-output";
 import { validateReportFields } from "./catalog";
 import { NATIVE_ALERT_FIELDS } from "./report-fields.generated";
 export const ALERT_METRICS = [

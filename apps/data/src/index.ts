@@ -11,6 +11,7 @@ import { DataError } from "@get-mcp-ads/data";
 import { z } from "zod";
 import { sheetOperation } from "./sheet-exports";
 import { namingSheetCall, type NamingSheetInput } from "./naming-sheet";
+import { compactAlertResponse } from '@get-mcp-ads/data/alerts';
 import { alertOperation, dispatchAlerts, processAlertRun, processAlertEmail, processAlertChat, type AlertQueueMessage } from './alerts';
 import { handleDataRequest } from "./http";
 import { dispatch, processJob } from "./pipeline";
@@ -30,7 +31,7 @@ export class DataControlGateway extends WorkerEntrypoint<Env> {
       const [user]=await sql<{id:string}>`SELECT id FROM users WHERE clerk_user_id=${identity.clerkUserId}`;
       if(!user)throw new DataError('UNAUTHORIZED','Sign in to manage alerts.',401);
       const p=await dashboardPrincipal(sql,identity.orgId,user.id,identity.workspaceId);
-      return {data:await alertOperation(sql,this.env,p,identity.name,identity.args,identity.only)};
+      return {data:compactAlertResponse(await alertOperation(sql,this.env,p,identity.name,identity.args,identity.only))};
     }catch(error){return {error:{code:error instanceof DataError?error.code:'ALERT_REQUEST_FAILED',message:error instanceof DataError?error.message:error instanceof z.ZodError?error.issues.map(i=>i.message).join(' '):'The alert request could not complete. Retry the same request.'}};}
   }
   async sheets(input: {
