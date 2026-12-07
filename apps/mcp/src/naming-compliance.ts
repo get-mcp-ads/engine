@@ -35,7 +35,7 @@ export const NAMES_DEFINITION = {
   name: NAMES_TOOL,
   title: "Check campaign names",
   description:
-    "Reads the names of one ad account's campaigns, ad sets and ads and checks each against the client's naming convention: the one saved with save_launcher_client_settings for this account, or a convention passed in the call to check before saving it. Meta, Google Ads and TikTok: the objects that delivered over a period (since and until), with their spend. Pinterest, Snapchat, LinkedIn, Reddit, X, Apple, Amazon, Microsoft Advertising and ChatGPT Ads: every object active or paused, without spend or period. Each name comes back with its level, ID, status, spend, parents, its verdict (follows, old writing to rewrite, or to fix), what breaks the convention, and the name the convention gives it (ready, or with its missing parts written as a placeholder); a summary counts the names and the spend to fix per level. Names to fix come first, by spend; 400 rows at most, the rest counted. Read-only: renaming is a separate, confirmed step. Use for a naming audit, a compliance report or a naming sheet.",
+    "Reads the names of one ad account's campaigns, ad sets and ads and checks each against the client's naming convention: the one saved with save_launcher_client_settings for this account, or a convention passed in the call to check before saving it. Meta, Google Ads and TikTok: the objects that delivered over a period (since and until), with their spend. Pinterest, Snapchat, LinkedIn, Reddit, X, Apple, Amazon, Microsoft Advertising and ChatGPT Ads: every object active or paused, without spend or period. Each name comes back with its level, ID, status, spend, parents, its verdict (follows, old writing to rewrite, or to fix), what breaks the convention, and the name the convention gives it (ready; incomplete, its missing parts written as a placeholder; or needing a person, with the words of the old name it could not place); a summary counts the names and the spend to fix per level. Names to fix come first, by spend; 400 rows at most, the rest counted. Read-only: renaming is a separate, confirmed step. Use for a naming audit, a compliance report or a naming sheet.",
   inputSchema: {
     type: "object",
     properties: {
@@ -103,8 +103,10 @@ export async function checkNames(call: ToolCall, args: NamesArgs, saved: Convent
       warnings.push(...((result as { warnings?: string[] }).warnings ?? []));
       entities = result.rows.map((e) => ({ id: e.id, name: e.name, status: e.status ?? e.statusRaw ?? null, spend: e.current.spend ?? null, campaign: e.campaignName, adset: e.adsetName }));
     }
-    for (const entity of entities) {
-      const reading = readName(naming, args.platform, LEVEL_OF[level], entity.name);
+    const readings = entities.map((entity) => readName(naming, args.platform, LEVEL_OF[level], entity.name));
+    const known = knownValues(readings, source);
+    entities.forEach((entity, at) => {
+      const reading = readings[at];
       const verdict: Verdict = !reading.ok ? "fix" : reading.name !== entity.name ? "rewrite" : "follows";
       rows.push({
         level, id: entity.id, name: entity.name, verdict,
@@ -114,9 +116,9 @@ export async function checkNames(call: ToolCall, args: NamesArgs, saved: Convent
         ...(reading.name !== entity.name ? { rewritten: reading.name } : {}),
         ...(entity.details ? { details: entity.details } : {}),
         ...(verdict === "rewrite" ? { suggestion: { name: reading.name, state: "ready" as const, missing: [] } }
-          : verdict === "fix" ? { suggestion: suggestName(naming, args.platform, LEVEL_OF[level], entity.name) } : {}),
+          : verdict === "fix" ? { suggestion: suggestName(naming, args.platform, LEVEL_OF[level], entity.name, { known }) } : {}),
       });
-    }
+    });
   }
   const summary = Object.fromEntries(levels.filter((l) => read[l]).map((level) => {
     const of = rows.filter((r) => r.level === level);
@@ -144,6 +146,18 @@ export async function checkNames(call: ToolCall, args: NamesArgs, saved: Convent
   while (kept.length && size(kept) > NAMES_MAX_CHARS) kept = kept.slice(0, Math.floor(kept.length * 0.85));
   const left = rows.length - kept.length;
   return { ...base, rows: kept, coverage: { names: rows.length, shown: kept.length, leftOut: left }, warnings: [...new Set(warnings)] };
+}
+
+const IDENTITY = ["platform", "client", "brand", "brandCode", "advertiser"];
+
+function knownValues(readings: { ok: boolean; values?: Record<string, string> }[], source: Source) {
+  const known: Record<string, string> = {};
+  for (const key of IDENTITY) {
+    const seen = new Set(readings.filter((r) => r.ok && r.values?.[key]).map((r) => r.values![key]));
+    if (seen.size === 1) known[key] = [...seen][0];
+  }
+  if (source.kind === "saved" && /^[A-Za-z0-9][A-Za-z0-9-]{0,11}$/.test(source.clientKey)) for (const key of ["client", "brand"]) known[key] ??= source.clientKey;
+  return known;
 }
 
 function templatesOf(naming: PlanNaming, platform: NamesPlatform) {

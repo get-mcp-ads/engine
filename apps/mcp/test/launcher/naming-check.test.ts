@@ -101,6 +101,30 @@ describe("names held to a client's convention outside media plans", () => {
   });
 });
 
+describe("a convention whose fields are not declared", () => {
+  const DEMO = namingSchema.parse({ campaign: "{platform} | {client} | {phase} | {buying} | {goal} | {market} | {month}", adSet: "{market} | {free}", ad: "{free}", separator: " | ", listSeparator: "+", case: "keep", enforcement: "block", fields: { free: { optional: true, keepSeparator: true } } });
+  const plan = (campaign: string, adset: string) => ({ provenance: {}, targets: [{ id: "m", platform: "meta_ads", accountId: "act_1", steps: [
+    { id: "c", tool: "meta_create_campaign", arguments: { name: campaign } },
+    { id: "s", tool: "meta_create_adset", arguments: { name: adset } },
+  ] }] }) as unknown as LaunchPlan;
+  const demo = (naming = DEMO) => () => ({ clientKey: "Example", naming });
+
+  it("lets the Launcher write a name that follows it, under block too", () => {
+    for (const [campaign, adset] of [["META | ACME | BF | AUC | CONV | UK-DE-AE | 202612", "UK-DE-AE | Broad | Advantage+"], ["META | ACME | XMAS | AUC | CONV | UK+DE | 202612", "UK+DE"]]) {
+      expect(applyConvention(plan(campaign, adset), demo())).toMatchObject({ refused: [], notes: [] });
+    }
+  });
+
+  it("refuses under block, and reports under warn, a name with none of its separators", () => {
+    const bad = plan("RET_ASC_WEB&APP_Winter-Sale", "UK | Broad");
+    expect(applyConvention(bad, demo()).refused).toEqual([expect.stringMatching(/^meta_ads campaign: .*holds no separator " \| "/)]);
+    const warned = applyConvention(bad, demo({ ...DEMO, enforcement: "warn" }));
+    expect(warned.refused).toEqual([]);
+    expect(warned.notes).toEqual([expect.stringMatching(/^meta_ads campaign: .*holds no separator/)]);
+    expect(readName({ ...DEMO, enforcement: "warn" }, "meta_ads", "campaign", "ASC-WEB&APP-DPA-All-Products")).toMatchObject({ ok: false });
+  });
+});
+
 describe("a copy renamed after a native copy", () => {
   it("holds the new name of a Meta campaign copy to the convention, as the live test of 04/11/2026 showed it was not", () => {
     const plan = { provenance: {}, targets: [{ id: "meta", platform: "meta_ads", accountId: "act_9900000000000002", steps: [

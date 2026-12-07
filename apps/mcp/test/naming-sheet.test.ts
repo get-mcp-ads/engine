@@ -46,7 +46,7 @@ describe("the naming audit in a Google Sheet", () => {
     expect(tab.key).toEqual([["Template", CONVENTION.campaign], ["Ready", "1 name · 300.00 spent"], ["To complete", "1 name · 120.00 spent"]]);
     expect(tab.columns.map((c: any) => c.header)).toEqual(["Check", "Name", "New name", "Apply", "Note", "Spend", "Status", "Proposed", "ID", "Level", "Platform", "Account ID", "Details"]);
     expect(tab.rows.map((r: any[]) => r.slice(0, 6))).toEqual([
-      ["Fix", "Promo Xmas FR", "FR_META_TBD_Promo_Xmas", false, "Missing objective code.", 120],
+      ["Fix", "Promo Xmas FR", "FR_META_TBD_Promo_Xmas", false, "Missing objective code. Does not follow the template: it holds no separator \"_\", where the template has 6 parts and 3 required.", 120],
       ["Rewrite", "FR_META_Perf_Clothing_ReadyToWear", "FR_META_Perf_Clothing_Ready-To-Wear", false, null, 300],
       ["Follows", "FR_META_Perf_Home_Linen", null, null, null, 900],
     ]);
@@ -109,6 +109,17 @@ describe("the naming audit in a Google Sheet", () => {
     expect(all).toMatchObject({ edited: 2, takenAsReady: 1, stillTBD: ["Campaigns row 7"], editedNotTicked: ["Campaigns row 8"] });
     const outcomes = outcomeCells(read as any, [{ id: "1", ok: true, new_name: "FR_META_Perf_A" }, { id: "4", ok: false, error: "Name already used." }]);
     expect(outcomes.outcomes.map((o) => o.cells.Apply)).toEqual([null, false]);
+  });
+
+  it("never renames a ticked proposal that still holds TBD between spaced separators", () => {
+    const base = { Level: "campaign", Platform: "meta_ads", "Account ID": "act_1", Details: "{}", Check: "Fix", Apply: "true" };
+    const read = { spreadsheet_id: "sheet_abcdefghijklmn", title: "Audit", tabs: [{ title: "Campaigns", headers: ["Check", "Name", "New name", "Apply", "Proposed", "ID"], rows: [
+      { row: 6, cells: { ...base, Name: "RET_ASC_WEB&APP_Winter-Sale", "New name": "META | ACME | TBD | TBD | TBD | TBD | TBD", Proposed: "META | ACME | TBD | TBD | TBD | TBD | TBD", ID: "1" } },
+      { row: 7, cells: { ...base, Name: "x", "New name": "META | ACME | TBDX | AUC | CONV | UK | 202612", Proposed: "", ID: "2" } },
+    ] }] };
+    const out = readChanges(read as any);
+    expect(out).toMatchObject({ edited: 1, stillTBD: ["Campaigns row 6"] });
+    expect(out.changes.map((c: any) => c.ids)).toEqual([["2"]]);
   });
 
   it("writes each outcome on the row of its ID: renamed with the old name kept, refused with the platform's words", () => {
