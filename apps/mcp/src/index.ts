@@ -31,6 +31,7 @@ import { handleLaunchMedia } from "./launcher/media-http";
 import { handleCreativeThumbnail } from "./creative-thumbnails-http";
 import { cacheable, completeResult, decideEra, MODERN_VERSIONS, type Implementation, type ModernRequest } from "./modern";
 import { EventError, listEvents, subscribeEvent, sweepEvents, unsubscribeEvent } from "./events";
+import { sweepPlanSheets } from "./plan-sheets/sweep";
 import { SETTINGS_CAPABILITY } from "./plugin-settings";
 
 const FORM_TOOLS = new Set(["choose_ad_account", "choose_creatives"]);
@@ -461,7 +462,9 @@ export default {
         await purgePluginData(sql as unknown as WorkspaceSql).catch((error) => console.warn("[plugin-data] purge deferred", error instanceof Error ? error.message : String(error)));
         await sweepWeeklyRotations(sql, env).then((r) => { if (r.prepared || r.failed) console.log(JSON.stringify({ rotation: "weekly", ...r })); }).catch((error) => console.warn("[rotation] weekly deferred", error instanceof Error ? error.message : String(error))); }
       await sweepEvents(sql, env).then((r) => { if (r.produced || r.delivered || r.failed) console.log(JSON.stringify({ events: "sweep", ...r })); })
-        .catch((error) => console.warn("[events] sweep deferred", error instanceof Error ? error.message : String(error))); }
+        .catch((error) => console.warn("[events] sweep deferred", error instanceof Error ? error.message : String(error)));
+      if (_event.cron !== "17 * * * *") await sweepPlanSheets(sql, env).then((r) => { if (r.checked) console.log(JSON.stringify({ planSheets: "sweep", ...r })); })
+        .catch((error) => console.warn("[plan-sheets] sweep deferred", error instanceof Error ? error.message : String(error))); }
   },
   async fetch(request: Request, env: Env): Promise<Response> {
     const insecure = httpsRedirect(request, env);

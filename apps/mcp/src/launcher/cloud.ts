@@ -487,3 +487,60 @@ export async function sourceThumbnail(sql:Sql,env:Env,owner:BoundAccount,source:
   let binary='';for(let i=0;i<size;i+=8192)binary+=String.fromCharCode(...buffer.subarray(i,Math.min(i+8192,size)));
   return {name:name!,source,mimeType:mime!,data:btoa(binary),evidence:'Provider thumbnail of this source version, not the original video or all video frames.'};
 }
+
+export type PlanSheetSource={provider:'google_drive'|'sharepoint';connectionId:string;fileId:string;namespace?:string;resourceKey?:string};
+export type PlanSheetMeta=PlanSheetSource&{name:string;mimeType:string;version:string;kind:'google_sheet'|'xlsx'|'csv';byteLength:number};
+export const PLAN_SHEET_BYTES=10_000_000;
+const GOOGLE_SHEET='application/vnd.google-apps.spreadsheet';
+const XLSX='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function sheetKind(mimeType:string,name:string):PlanSheetMeta['kind']|null {
+  if(mimeType===GOOGLE_SHEET)return 'google_sheet';
+  if(mimeType===XLSX||/\.xlsx$/i.test(name))return 'xlsx';
+  if(mimeType==='text/csv'||/\.csv$/i.test(name))return 'csv';
+  return null;
+}
+export async function resolvePlanSheet(sql:Sql,env:Env,owner:Pick<BoundAccount,'orgId'|'workspaceId'>,connectionId:string,provider:'google_drive'|'sharepoint',link:string):Promise<PlanSheetMeta> {
+  if(provider==='sharepoint'){
+    const credential=await cloudToken(sql,env,owner,connectionId,'sharepoint');
+    const data=await graphItem(sql,env,owner,credential as GraphCredential,link);
+    if(data.deleted||data.folder||(data.remoteItem??data).folder)throw new MediaError('SOURCE_LINK','Use the link of the plan file itself, not of a folder.');
+    const file=graphEntry(connectionId,data);
+    return planSheetMeta(sql,env,owner,{provider,connectionId,fileId:file.source.fileId,namespace:file.source.namespace});
+  }
+  const url=new URL(link);
+  if(url.pathname.includes('/folders/'))throw new MediaError('SOURCE_LINK','Use the link of the plan file itself, not of a folder.');
+  const fileId=url.pathname.match(/\/(?:file|spreadsheets)\/d\/([\w-]+)/)?.[1]??url.searchParams.get('id');
+  if(!fileId||!/^[\w-]{10,}$/.test(fileId))throw new MediaError('SOURCE_LINK','Use the link of a Google Sheet, or of an Excel or CSV file in Google Drive.');
+  return planSheetMeta(sql,env,owner,{provider,connectionId,fileId,resourceKey:url.searchParams.get('resourcekey')??undefined});
+}
+export async function planSheetMeta(sql:Sql,env:Env,owner:Pick<BoundAccount,'orgId'|'workspaceId'>,source:PlanSheetSource):Promise<PlanSheetMeta> {
+  const credential=await cloudToken(sql,env,owner,source.connectionId,source.provider);
+  if(source.provider==='sharepoint'){
+    const data=await graphItem(sql,env,owner,credential as GraphCredential,graphId(source.namespace)+'/'+graphId(source.fileId));
+    if(data.deleted||data.folder)throw new MediaError('SOURCE_ACCESS','This SharePoint or OneDrive file cannot be read.');
+    const file=graphEntry(source.connectionId,data);
+    const kind=sheetKind(file.mimeType,file.name);
+    if(!kind||kind==='google_sheet')throw new MediaError('NOT_A_SHEET','This file is not an Excel (.xlsx) or CSV file.');
+    return {...source,name:file.name,mimeType:file.mimeType,version:file.version,kind,byteLength:file.byteLength};
+  }
+  const url='https://www.googleapis.com/drive/v3/files/'+safeId(source.fileId)+'?supportsAllDrives=true&fields=id,name,mimeType,size,version,modifiedTime,trashed,capabilities(canDownload)'+DRIVE_CONTENT_FIELDS;
+  const data=await (await checked(await driveFetch(sql,env,owner,credential as DriveCredential,url,{source:{fileId:source.fileId,resourceKey:source.resourceKey},timeoutMs:20000}))).json() as any;
+  if(data.trashed)throw new MediaError('SOURCE_ACCESS','This file is in the Drive trash.');
+  const name=String(data.name??source.fileId),mimeType=String(data.mimeType??'');
+  const kind=sheetKind(mimeType,name);
+  if(!kind)throw new MediaError('NOT_A_SHEET','This file is not a Google Sheet, an Excel (.xlsx) or a CSV file.');
+  if(kind!=='google_sheet'&&data.capabilities?.canDownload===false)throw new MediaError('SOURCE_ACCESS','Downloads are disabled on this Drive file.');
+  const version=kind==='google_sheet'?`v${data.version??''}:${data.modifiedTime??''}`:String(data.headRevisionId??data.md5Checksum??data.version??'');
+  return {...source,name,mimeType,version,kind,byteLength:Number(data.size??0)};
+}
+export async function planSheetBytes(sql:Sql,env:Env,owner:Pick<BoundAccount,'orgId'|'workspaceId'>,meta:PlanSheetMeta):Promise<{bytes:Uint8Array;kind:'xlsx'|'csv'}> {
+  const credential=await cloudToken(sql,env,owner,meta.connectionId,meta.provider);
+  if(meta.byteLength>PLAN_SHEET_BYTES)throw new MediaError('TOO_LARGE','The plan file is larger than 10 MB.');
+  let response:Response;
+  if(meta.provider==='sharepoint')response=await checked(await graphFetch(sql,env,owner,credential as GraphCredential,GRAPH+'/drives/'+graphId(meta.namespace)+'/items/'+graphId(meta.fileId)+'/content',{timeoutMs:60000,bytes:PLAN_SHEET_BYTES}));
+  else if(meta.kind==='google_sheet')response=await checked(await driveFetch(sql,env,owner,credential as DriveCredential,'https://www.googleapis.com/drive/v3/files/'+safeId(meta.fileId)+'/export?mimeType='+encodeURIComponent(XLSX),{source:{fileId:meta.fileId,resourceKey:meta.resourceKey},timeoutMs:60000,bytes:PLAN_SHEET_BYTES}));
+  else response=await checked(await driveFetch(sql,env,owner,credential as DriveCredential,'https://www.googleapis.com/drive/v3/files/'+safeId(meta.fileId)+'?alt=media&supportsAllDrives=true',{source:{fileId:meta.fileId,resourceKey:meta.resourceKey},timeoutMs:60000,bytes:PLAN_SHEET_BYTES}));
+  const buffer=new Uint8Array(await response.arrayBuffer());
+  if(buffer.byteLength>PLAN_SHEET_BYTES)throw new MediaError('TOO_LARGE','The plan file is larger than 10 MB.');
+  return {bytes:buffer,kind:meta.kind==='csv'?'csv':'xlsx'};
+}
