@@ -83,6 +83,25 @@ SCENARIOS.mixed=(()=>{
         {adGroupResult:{resourceName:'customers/1112223334/adGroups/200298518775'}},
         {adGroupAdResult:{resourceName:'customers/1112223334/adGroupAds/200298518775~'+MIX.dgAd}}]}}}]};
   v.targets=[meta,tt,pi,go];return v;})();
+const PIN={image:'687320851543',video:'687320851601',carousel:'687320851619',collection:'687320851627'};
+const BF_PIN_1200={url:'https://i.pinimg.com/1200x/b7/40/be/b740be2e52ec8b20c402e7a9d6e73886.jpg',width:1080,height:1920},BF_PIN_564={url:'https://i.pinimg.com/564x/b7/40/be/b740be2e52ec8b20c402e7a9d6e73886.jpg',width:564,height:1002};
+const BF_PIN={title:'New in at Northwind Store',description:'The autumn collections have arrived at Northwind Store',link:'https://www.example.com/t/new-collections',domain:'example.com',owner:'northwind',dominantColor:'#927559'};
+const PINTEREST_FIXTURES={
+  [PIN.image]:{type:'REGULAR',render:{kind:'pin',mediaType:'image',...BF_PIN,image:BF_PIN_1200,images:[]}},
+  [PIN.video]:{type:'VIDEO',noPage:true,render:{kind:'pin',mediaType:'video',...BF_PIN,callToAction:'Shop now',image:BF_PIN_564,images:[],video:{cover:BF_PIN_564,durationMs:15000}}},
+  [PIN.carousel]:{type:'CAROUSEL',render:{kind:'pin',mediaType:'carousel',...BF_PIN,callToAction:'Shop now',image:BF_PIN_1200,images:[BF_PIN_1200,{url:'https://fixtures.example/pin-card-2.svg',width:1080,height:1920},BF_PIN_564]}},
+};
+SCENARIOS.pinterest=(()=>{
+  const v=structuredClone(SCENARIOS.created);v.id='7826dbd5-cc98-4c96-8720-591fe840f152';v.title='New season, Northwind Store, Pinterest';v.contract={budgets:[]};
+  const pin=(id,tool,name,rid)=>({id,label:'Create '+name,tool,phase:'build',status:'succeeded',result:{result:{items:[{data:{id:rid}}]}},arguments:{ad_account_id:'549700000002',name,ad_group_id:{$ref:'pgroup#/result/items/0/data/id',sample:'1'},status:'PAUSED'}});
+  v.targets=[{id:'pinterest',platform:'pinterest_ads',accountId:'549700000002',currency:'EUR',formats:['image','video'],steps:[
+    {id:'pcampaign',label:'Create campaign',tool:'pinterest_create_campaign',phase:'build',status:'succeeded',result:{result:{items:[{data:{id:'626741519001'}}]}},arguments:{name:'FR_NewSeason_PIN',objective_type:'CONSIDERATION'}},
+    {id:'pgroup',label:'Create ad group',tool:'pinterest_create_adgroup',phase:'build',status:'succeeded',result:{result:{items:[{data:{id:'2680071239001'}}]}},arguments:{name:'FR_NewSeason_PIN_Women',campaign_id:{$ref:'pcampaign#/result/items/0/data/id',sample:'1'}}},
+    pin('pimage','pinterest_create_ad','New season, image Pin',PIN.image),
+    pin('pvideo','pinterest_create_ad','New season, video Pin',PIN.video),
+    pin('pcarousel','pinterest_create_ad','New season, carousel',PIN.carousel),
+    pin('pcollection','pinterest_create_collection_ad','New season, collection',PIN.collection)]}];
+  return v;})();
 const SIMG=(id,width,height)=>({url:'https://tpc.googlesyndication.com/simgad/'+id,width,height});
 const YT=(id,placement)=>({youtubeId:id,thumbnail:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',...(placement?{placement}:{})});
 const BF_LOGO=SIMG('1000000000000000001',500,500),BF_LAND=SIMG('1000000000000000002',1200,628),BF_SQUARE=SIMG('1000000000000000003',1200,1200),BF_PORTRAIT=SIMG('1000000000000000004',960,1200);
@@ -159,7 +178,9 @@ function otherPreviewHost(m,reply){
   const name=m.params.name,args=m.params.arguments;window.previewSeq=(window.previewSeq||0)+1;const n=window.previewSeq,days=d=>new Date(Date.now()+d*86400000).toISOString();
   if(name==='tiktok_get_ad_preview'){const body={ad:{id:args.adId,kind:'regular'},adAccountId:args.advertiserId,previews:[{format:'TIKTOK_FEED',label:'TikTok feed',url:'https://ads.tiktok.com/ad_preview_tool?ad_preview_id='+args.adId+'x'+n,frameable:true,expiresAt:days(30)}],count:1,tips:['The resolution should be 1280*720 at least.'],warnings:[],limitations:[]};
     reply({content:[{type:'text',text:JSON.stringify(body)}]});return;}
-  if(name==='pinterest_get_ad_preview'){const col=args.adId===window.collectionAd;
+  if(name==='pinterest_get_ad_preview'){const col=args.adId===window.collectionAd||args.adId===window.pinCollection,pr=window.pinterestFixtures[args.adId];
+    if(pr&&!col){const previews=pr.noPage?[]:[{format:'PINTEREST_FEED',label:'Pinterest feed',url:'https://ads.pinterest.com/ad-preview/'+args.adId+'x'+n+'/',frameable:true,expiresAt:days(7)}];
+      reply({structuredContent:{ad:{id:args.adId,creativeType:pr.type,status:'PAUSED'},adAccountId:args.adAccountId,render:pr.render,previews,count:previews.length,warnings:[],limitations:["render holds the Pin's own image, title, description and link, ready to draw; Pinterest's preview page can lack the image or the advertiser name for some Pins."]}});return;}
     const body=col?{ad:{id:args.adId,creativeType:'COLLECTION',status:'PAUSED'},adAccountId:args.adAccountId,previews:[],count:0,warnings:[{area:'ad_preview',message:'Pinterest does not preview collection ads.',suggestion:'Check this ad in Pinterest Ads Manager.'}],limitations:[]}
       :{ad:{id:args.adId,creativeType:'REGULAR',status:'PAUSED'},adAccountId:args.adAccountId,previews:[{format:'PINTEREST_FEED',label:'Pinterest feed',url:'https://ads.pinterest.com/ad-preview/'+args.adId+'x'+n+'/',frameable:true,expiresAt:days(7)}],count:1,warnings:[],limitations:[]};
     reply({structuredContent:body});return;}
@@ -190,7 +211,7 @@ if(name==='set_campaign_launch_activation'){saved.activate=args.activate;saved.r
 if(name==='set_campaign_launch_destination'){if(window.refuseDestination){reply({isError:true,content:[{type:'text',text:'Ad set step target0/adset: no advertisable app was found for this account. Choose the app and set its promoted_object.'}]});return;}saved.targets.find(t=>t.id===args.targetId).destination=args.destination;saved.revision++;saved.approvalHash='d'.repeat(64);}
 if(name==='publish_campaign_launch'){saved.approvedAt=new Date().toISOString();saved.status=saved.activate?'activation_submitted':'created_paused';saved.targets.forEach(t=>t.steps.forEach(s=>{if(saved.activate||s.phase!=='activate')s.status='succeeded';}));}
 reply({structuredContent:saved,content:[{type:'text',text:JSON.stringify(saved)}]});};if(window.hold)window.release=respond;else respond();}
-});${previewHost.toString()}${otherPreviewHost.toString()}window.collectionAd=${JSON.stringify(MIX.collection)};window.googleFixtures=${scriptJSON(GOOGLE_FIXTURES)};</script><iframe title="Campaign Launcher" sandbox="allow-scripts allow-same-origin"></iframe><script>document.querySelector('iframe').srcdoc=${scriptJSON(doc)};</script>`);});
+});${previewHost.toString()}${otherPreviewHost.toString()}window.collectionAd=${JSON.stringify(MIX.collection)};window.googleFixtures=${scriptJSON(GOOGLE_FIXTURES)};window.pinterestFixtures=${scriptJSON(PINTEREST_FIXTURES)};window.pinCollection=${JSON.stringify(PIN.collection)};</script><iframe title="Campaign Launcher" sandbox="allow-scripts allow-same-origin"></iframe><script>document.querySelector('iframe').srcdoc=${scriptJSON(doc)};</script>`);});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const HERO='<svg xmlns="http://www.w3.org/2000/svg" width="540" height="720"><rect width="540" height="720" fill="#d4d9c7"/><circle cx="385" cy="275" r="150" fill="#9ba888"/><path d="M130 260H370L400 580H100Z" fill="#455d47"/><text x="42" y="75" font-family="Georgia" font-size="48" fill="#263c28">Autumn edit</text><text x="42" y="680" font-family="Arial" font-size="19" fill="#263c28">DEMONSTRATION CREATIVE</text></svg>';
 const output=resolve(process.env.LAUNCHER_QA_OUTPUT||'/tmp/getmcpads-launcher-qa');mkdirSync(output,{recursive:true});
@@ -668,6 +689,74 @@ try {
         if(view==='shopping')await f.locator('.pv-note').waitFor();else{if(fmts.length>1)await choose(f,p,fmt,width);await drawnReady(f);assert.deepEqual(await drawnBroken(f),[],`${view} ${fmt} images at ${tag}`);}
         assert.equal(await f.locator('body').evaluate(e=>e.scrollWidth<=e.clientWidth),true,`No sideways scroll on ${view} ${fmt} at ${tag}`);
         await p.waitForTimeout(250);await p.screenshot({path:resolve(output,`google-${view}-${fmt.replace('GOOGLE_','').toLowerCase()}-${tag}.png`),fullPage:true});
+      }
+    }
+    await p.close();}
+  {const hits=pinHits.length,{p,f}=await openCreated('ctx=1',{s:'pinterest',width:760});
+    let slow=null;await p.route(/i\.pinimg\.com/,async r=>{if(slow)await slow;await r.continue();});
+    let open;slow=new Promise(r=>open=r);
+    assert.equal(await f.locator('button[data-preview]').count(),4,'Every created Pin, collection included');
+    await f.locator('#preview-ads').click();await f.locator('.pn').waitFor();
+    assert.equal(await f.locator('.pn-media').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(146, 117, 89)','Pinterest\'s dominant colour while the image loads');
+    assert.equal(await f.locator('.pn-media').evaluate(e=>Math.round(e.getBoundingClientRect().height/e.getBoundingClientRect().width*100)),178,'The Pin at its own 1080 by 1920 ratio');
+    await p.waitForTimeout(300);await p.screenshot({path:resolve(output,'pinterest-image-loading-light-760.png'),fullPage:true});
+    open();await f.locator('.pn-media[data-loaded]').waitFor();
+    assert.match(await f.locator('.pn-media img').getAttribute('src'),/^https:\/\/i\.pinimg\.com\/1200x\//);
+    assert.ok(await f.locator('.pn-media img').evaluate(i=>i.naturalWidth>0),'The real Pin image loads');
+    assert.deepEqual(await f.locator('#pv-tabs [role="tab"]').allInnerTexts(),['Pinterest feed','Pin close-up']);
+    assert.equal(await f.locator('.pn-t').innerText(),'New in at Northwind Store');
+    assert.equal(await f.locator('.pn-by .pn-pb').innerText(),'Promoted by');assert.equal(await f.locator('.pn-by b').innerText(),'northwind');
+    assert.doesNotMatch(await f.locator('.pn').innerText(),/Advertiser Name/);
+    assert.equal(await f.locator('.pn-pill').count(),0,'No call to action is invented in the feed');
+    assert.equal(await f.locator('#pv-mix-text').innerText(),"Drawn from this Pin's own image, title and link, as Pinterest shows a promoted Pin.");
+    assert.equal(await f.locator('#pv-mix-next').isHidden(),true);
+    assert.equal(await f.locator('.pv-frame').count(),0,'Pinterest\'s page is not framed once the Pin can be drawn');
+    assert.equal(await f.locator('#pv-out').getAttribute('aria-label'),"Open Pinterest's preview in browser");
+    assert.equal(await f.locator('#pv-out .pv-out-l').innerText(),"Open Pinterest's preview");
+    await f.locator('#pv-out').click();await p.waitForFunction(()=>received.some(x=>x.method==='ui/open-link'));
+    assert.match((await links(p)).at(-1),new RegExp('^https://ads\\.pinterest\\.com/ad-preview/'+PIN.image));
+    assert.equal((await toolCalls(p,'pinterest_get_ad_preview')).length,2,'A fresh link for every Open');
+    assert.equal(pinHits.length,hits,'Pinterest\'s page never loads inside the card');
+    await f.locator('#pv-tab-PINTEREST_CLOSEUP').click();await f.locator('.pn-close .pn-media[data-loaded]').waitFor();
+    assert.equal(await f.locator('.pn-h').innerText(),'New in at Northwind Store');
+    assert.equal(await f.locator('.pn-desc').innerText(),'The autumn collections have arrived at Northwind Store');
+    assert.deepEqual(await f.locator('.pn-acts').locator('span').allInnerTexts(),['example.com','Visit site','Save']);
+    await f.locator('#pv-revise').click();
+    await p.waitForFunction(()=>received.some(x=>x.method==='ui/update-model-context'&&x.params.structuredContent&&x.params.structuredContent.selection.length));
+    const pctx=await p.evaluate(()=>received.filter(x=>x.method==='ui/update-model-context').at(-1).params.structuredContent);
+    assert.deepEqual(pctx.selection.map(x=>[x.createdId,x.preview]),[[PIN.image,{placement:'Pin close-up',format:'PINTEREST_CLOSEUP'}]]);
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'New season, video Pin'}).waitFor();await f.locator('.pn-media[data-loaded]').waitFor();
+    assert.equal(await f.locator('#pv-tab-PINTEREST_CLOSEUP').getAttribute('aria-selected'),'true','The placement is kept from Pin to Pin');
+    assert.equal(await f.locator('.pn-badge').innerText(),'0:15');
+    assert.deepEqual(await f.locator('.pn-acts').locator('span').allInnerTexts(),['example.com','Shop now','Save'],'The ad\'s own call to action');
+    assert.equal(await f.locator('#pv-out').isHidden(),true,'No Pinterest page this time: nothing to open');
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'New season, carousel'}).waitFor();await f.locator('.pn-media[data-loaded]').waitFor();
+    assert.equal(await f.locator('.pn-dots span').count(),3);assert.equal(await f.locator('.pn-dots').getAttribute('aria-label'),'Card 1 of 3');
+    assert.equal(await f.locator('#pv-mix-next').innerText(),'Next card');
+    await f.locator('#pv-mix-next').click();assert.equal(await f.locator('.pn-dots').getAttribute('aria-label'),'Card 2 of 3');
+    assert.match(await f.locator('.pn-media img').getAttribute('src'),/pin-card-2/);
+    assert.equal(await f.locator('#pv-mix-next').evaluate(e=>document.activeElement===e),true);
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'New season, collection'}).waitFor();
+    await f.locator('.pv-note .pv-nt').filter({hasText:'Pinterest does not preview collection ads.'}).waitFor();
+    assert.equal(await f.locator('#pv-place').innerText(),'Pinterest feed');assert.equal(await f.locator('#pv-mix').isHidden(),true);
+    await p.close();}
+  {const {p,f}=await openCreated('',{s:'pinterest',width:390,theme:'dark'});
+    await p.route(/i\.pinimg\.com\/1200x/,r=>r.fulfill({status:403,contentType:'application/xml',body:'<Error><Code>AccessDenied</Code></Error>'}));
+    await f.locator('#preview-ads').click();await f.locator('.pn-miss').waitFor();
+    assert.equal(await f.locator('.pn-miss').innerText(),'Image not available');
+    assert.equal(await f.locator('.pn-t').innerText(),'New in at Northwind Store','The Pin still reads when its image is refused');
+    await p.waitForTimeout(300);await p.screenshot({path:resolve(output,'pinterest-image-refused-dark-390.png'),fullPage:true});
+    await p.close();}
+  for(const theme of ['light','dark'])for(const width of [820,760,390]){
+    const {p,f}=await openCreated('',{s:'pinterest',width,theme}),tag=`${theme}-${width}`;
+    await f.locator('#preview-ads').click();
+    for(const [title,view] of [['New season, image Pin','image'],['New season, video Pin','video'],['New season, carousel','carousel']]){
+      await goTo(f,title);
+      for(const fmt of ['PINTEREST_FEED','PINTEREST_CLOSEUP']){
+        await choose(f,p,fmt,width);await f.locator('.pn-media[data-loaded]').waitFor();
+        assert.ok(await f.locator('.pn-media img').evaluate(i=>i.naturalWidth>0),`${view} ${fmt} image at ${tag}`);
+        assert.equal(await f.locator('body').evaluate(e=>e.scrollWidth<=e.clientWidth),true,`No sideways scroll on ${view} ${fmt} at ${tag}`);
+        await p.waitForTimeout(300);await p.screenshot({path:resolve(output,`pinterest-${view}-${fmt==='PINTEREST_FEED'?'feed':'closeup'}-${tag}.png`),fullPage:true});
       }
     }
     await p.close();}

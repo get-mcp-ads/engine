@@ -101,15 +101,32 @@ describe("tiktok_get_ad_preview", () => {
 });
 
 describe("pinterest_get_ad_preview", () => {
-  it("previews the Pin an ad promotes", async () => {
+  const pin = { id: "229000000000000001", title: "New in at Northwind Store", description: "The autumn collections have arrived", link: "https://www.example.com/t/new-collections", dominant_color: "#927559", board_owner: { username: "northwind" },
+    media: { media_type: "image", images: { "150x150": { width: 150, height: 150, url: "https://i.pinimg.com/150x150/b7/40/be/x.jpg" }, "600x": { width: 564, height: 1002, url: "https://i.pinimg.com/564x/b7/40/be/x.jpg" }, "1200x": { width: 1080, height: 1920, url: "https://i.pinimg.com/1200x/b7/40/be/x.jpg" } } } };
+
+  it("previews the Pin an ad promotes, as Pinterest's page and as a drawable Pin", async () => {
     const calls = stub((call) => call.method === "POST"
       ? { url: "https://ads.pinterest.com/ad-preview/key/" }
-      : { id: "687", ad_account_id: "549", pin_id: "1234", creative_type: "REGULAR", name: "Winter FR", status: "PAUSED" });
+      : call.url.pathname.startsWith("/v5/pins/") ? pin
+        : { id: "687", ad_account_id: "549", pin_id: "1234", creative_type: "REGULAR", name: "Winter FR", status: "PAUSED", customizable_cta_type: "SHOP_NOW" });
     const payload = await run("pinterest_ads", "pinterest_get_ad_preview", { accessToken: "x" }, { adAccountId: "549", adId: "687" });
     expect(payload.previews).toEqual([expect.objectContaining({ format: "PINTEREST_FEED", url: "https://ads.pinterest.com/ad-preview/key/", frameable: true })]);
     expect(payload.ad).toMatchObject({ id: "687", pinId: "1234", name: "Winter FR" });
-    expect(calls.map((c) => `${c.method} ${c.url.pathname}`)).toEqual(["GET /v5/ad_accounts/549/ads/687", "POST /v5/ad_accounts/549/ad_previews"]);
-    expect(calls[1].body).toEqual({ pin_id: "1234" });
+    expect(payload.render).toMatchObject({ kind: "pin", mediaType: "image", title: "New in at Northwind Store", owner: "northwind", domain: "example.com", dominantColor: "#927559", callToAction: "Shop now",
+      image: { url: "https://i.pinimg.com/1200x/b7/40/be/x.jpg", width: 1080, height: 1920 } });
+    expect(calls.map((c) => `${c.method} ${c.url.pathname}`).sort()).toEqual(["GET /v5/ad_accounts/549/ads/687", "GET /v5/pins/1234", "POST /v5/ad_accounts/549/ad_previews"]);
+    expect(calls.find((c) => c.method === "POST")!.body).toEqual({ pin_id: "1234" });
+  });
+
+  it("still draws the Pin when Pinterest refuses its preview page, and never keeps an originals image", async () => {
+    stub((call) => call.method === "POST"
+      ? new Response(JSON.stringify({ code: 1, message: "Bad request" }), { status: 400, headers: { "content-type": "application/json" } })
+      : call.url.pathname.startsWith("/v5/pins/") ? { ...pin, media: { media_type: "image", images: { "1200x": { url: "https://i.pinimg.com/originals/b7/x.jpg" }, "600x": { width: 564, height: 1002, url: "https://i.pinimg.com/564x/b7/x.jpg" } } } }
+        : { id: "687", ad_account_id: "549", pin_id: "1234", creative_type: "REGULAR" });
+    const payload = await run("pinterest_ads", "pinterest_get_ad_preview", { accessToken: "x" }, { adAccountId: "549", adId: "687" });
+    expect(payload.previews).toEqual([]);
+    expect(payload.render.image.url).toBe("https://i.pinimg.com/564x/b7/x.jpg");
+    expect(payload.warnings.map((w: { area: string }) => w.area)).toEqual(["ad_preview_page"]);
   });
 
   it("does not ask Pinterest to preview a collection ad", async () => {
