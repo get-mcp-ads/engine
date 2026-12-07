@@ -5,7 +5,7 @@ import { getBusinessAssets } from "./business-assets.js";
 import { instagramInsightMetrics } from "./organic-insights.js";
 import { metaCreativeMedia, metaImageFileUrl } from "./creative-media.js";
 import { AD_PREVIEW_FORMATS, AD_PREVIEW_LABELS, DEFAULT_AD_PREVIEW_FORMATS, adPreviewFrame } from "./ad-preview.js";
-import { META_RENDER_CREATIVE_FIELDS, metaImagesFrom, metaRender, metaRenderNeeds, metaVideoCover, type MetaRender, type MetaRenderImage } from "./ad-render.js";
+import { META_PRODUCT_FIELDS, META_RENDER_CREATIVE_FIELDS, metaImagesFrom, metaProductsFrom, metaRender, metaRenderNeeds, metaVideoCover, type MetaRender, type MetaRenderImage } from "./ad-render.js";
 import { accountIsSelected } from "../../../../account-scope.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { MetaApiException, MetaClient } from "./client.js";
@@ -223,20 +223,22 @@ async function fetchGraph(
   }
 }
 
-async function drawableMetaAd(client: MetaClient, account: string, creativeId: string): Promise<MetaRender | null> {
+async function drawableMetaAd(client: MetaClient, account: string, creativeId: string, adSetProductSet?: string): Promise<MetaRender | null> {
   const quiet: MetaWarning[] = [];
   const get = (path: string, params: Record<string, string | number>) => fetchGraph(client, "ad_render", graphUrl(client, path, params), quiet, "");
   const creative = await get(`/${creativeId}`, { fields: META_RENDER_CREATIVE_FIELDS, thumbnail_width: 1080, thumbnail_height: 1080 });
   if (!creative) return null;
   const needs = metaRenderNeeds(creative);
-  const [images, videos, page, instagram] = await Promise.all([
+  const productSet = needs.productSetId ?? adSetProductSet;
+  const [images, videos, page, instagram, products] = await Promise.all([
     needs.hashes.length ? get(`/${account}/adimages`, { hashes: JSON.stringify(needs.hashes), fields: "hash,url,permalink_url,width,height" }).then(metaImagesFrom) : Promise.resolve(new Map<string, MetaRenderImage>()),
     Promise.all(needs.videoIds.map(async (id) => [id, metaVideoCover(await get(`/${id}`, { fields: "picture,thumbnails{uri,width,height,is_preferred}" }))] as const))
       .then((list) => new Map(list.filter((e): e is readonly [string, MetaRenderImage] => !!e[1]))),
     needs.pageId ? get(`/${needs.pageId}`, { fields: "name,picture.width(120).height(120){url}" }) : Promise.resolve(null),
     needs.instagramId ? get(`/${needs.instagramId}`, { fields: "username,profile_pic" }) : Promise.resolve(null),
+    productSet ? get(`/${productSet}/products`, { fields: META_PRODUCT_FIELDS, limit: 10 }).then(metaProductsFrom) : Promise.resolve([]),
   ]);
-  return metaRender(creative, { images, videos, page, instagram });
+  return metaRender(creative, { images, videos, page, instagram, products });
 }
 
 async function withObjectiveResults(client: MetaClient, objectives: Record<string, unknown>[], warnings: MetaWarning[]) {
@@ -3412,7 +3414,7 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
       }
       const objectId = (adId ?? creativeId)!;
       const kind = adId ? "ad" : "creative";
-      const owner = await fetchGraph(client, `${kind}_owner`, graphUrl(client, `/${objectId}`, { fields: adId ? "id,name,account_id,effective_status,creative{id},campaign{name}" : "id,name,account_id" }), warnings, `Verify the ${kind} ID and that the token has ads_read on its ad account.`);
+      const owner = await fetchGraph(client, `${kind}_owner`, graphUrl(client, `/${objectId}`, { fields: adId ? "id,name,account_id,effective_status,creative{id},campaign{name},adset{promoted_object}" : "id,name,account_id" }), warnings, `Verify the ${kind} ID and that the token has ads_read on its ad account.`);
       if (!owner) return ok({ previews: [], count: 0, warnings });
       if (typeof owner.account_id !== "string" || formatAdAccountId(owner.account_id) !== account) {
         return ok({ previews: [], count: 0, warnings: [{ area: "ad_preview", message: `This ${kind} does not belong to ${account}.`, suggestion: "Pass the ad account that owns it." }] });
@@ -3420,7 +3422,9 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
       const requested = [...new Set(formats?.length ? formats : DEFAULT_AD_PREVIEW_FORMATS)];
       const previews: Array<Record<string, unknown>> = [];
       const renderCreative = adId ? (isRecord(owner.creative) && typeof owner.creative.id === "string" ? owner.creative.id : undefined) : objectId;
-      const renderTask = renderCreative ? drawableMetaAd(client, account, renderCreative) : Promise.resolve(null);
+      const promoted = isRecord(owner.adset) && isRecord(owner.adset.promoted_object) ? owner.adset.promoted_object : undefined;
+      const adSetProductSet = promoted && typeof promoted.product_set_id === "string" && /^\d+$/.test(promoted.product_set_id) ? promoted.product_set_id : undefined;
+      const renderTask = renderCreative ? drawableMetaAd(client, account, renderCreative, adSetProductSet) : Promise.resolve(null);
       for (const format of requested) {
         const result = await fetchGraph(client, `ad_preview_${format}`, graphUrl(client, `/${objectId}/previews`, { ad_format: format }), warnings, "Meta could not render this placement for this ad. Its creative may not support it.");
         const frame = adPreviewFrame(dataArray(result)[0]?.body);

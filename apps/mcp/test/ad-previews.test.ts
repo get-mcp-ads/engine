@@ -4,7 +4,7 @@ import { tiktokPreviewUrl } from "../src/sources/tiktok_ads/platforms/tiktok/ad-
 import { pinterestPreviewUrl } from "../src/sources/pinterest_ads/platforms/pinterest/ad-preview";
 import { googlePreviewResult } from "../src/sources/google_ads/platforms/google-ads/ad-preview";
 import { tiktokCreative, tiktokRender } from "../src/sources/tiktok_ads/platforms/tiktok/ad-render";
-import { metaRender, metaRenderNeeds, metaImagesFrom, metaVideoCover } from "../src/sources/meta_ads/platforms/meta/ad-render";
+import { metaRender, metaRenderNeeds, metaImagesFrom, metaProductsFrom, metaVideoCover } from "../src/sources/meta_ads/platforms/meta/ad-render";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -289,6 +289,36 @@ describe("TikTok drawn preview by Smart+ ad ID", () => {
   });
 });
 
+describe("TikTok carousel images the advertiser cannot all read", () => {
+  it("reads the images one by one when TikTok refuses the batch, and keeps those it shares", async () => {
+    const ids = ["ad-site-i18n-sg/a", "ad-site-i18n-sg/b", "ad-site-i18n-sg/c"];
+    const image = (id: string) => ({ image_id: id, image_url: `https://p19-ad-site-sign-sg.ibyteimg.com/${id}~tplv.jpeg`, width: 720, height: 1280 });
+    const asked: string[][] = [];
+    stub((call) => {
+      const path = call.url.pathname;
+      if (path.endsWith("/creative/ads_preview/create/")) return { code: 0, request_id: "r", data: { preview_link: tiktokLink } };
+      if (path.endsWith("/ad/get/")) return { code: 0, request_id: "r", data: { list: [{ ad_id: "1880670643000770", ad_format: "CAROUSEL_ADS", ad_text: "The sale days are back!", image_ids: ids }] } };
+      if (path.endsWith("/file/image/ad/info/")) {
+        const wanted = JSON.parse(call.url.searchParams.get("image_ids") ?? "[]") as string[];
+        asked.push(wanted);
+        if (wanted.length > 1 || wanted[0] === ids[1]) return { code: 40001, message: `Insufficient permissions for some images: [${wanted.join(" ")}].`, request_id: "r" };
+        return { code: 0, request_id: "r", data: { list: [image(wanted[0])] } };
+      }
+      return { code: 40001, message: "No", request_id: "r" };
+    });
+    const payload = await run("tiktok_ads", "tiktok_get_ad_preview", { accessToken: "x" }, { advertiserId: "7990000000000000002", adId: "1880670643000770" });
+    expect(asked).toEqual([ids, [ids[0]], [ids[1]], [ids[2]]]);
+    expect(payload.render).toMatchObject({ kind: "tiktok", mediaType: "carousel", text: "The sale days are back!" });
+    expect(payload.render.images.map((i: { url: string }) => i.url.split("/").pop())).toEqual(["a~tplv.jpeg", "c~tplv.jpeg"]);
+  });
+
+  it("keeps the carousel in the ad's own order, not the order TikTok lists the images in", () => {
+    const creative = tiktokCreative({ ad_id: "1", ad_text: "Hi", image_ids: ["x/2", "x/1"] }, undefined, "1")!;
+    const look = { images: [{ image_id: "x/1", image_url: "https://p19-ad-site-sign-sg.ibyteimg.com/x/1.jpeg" }, { image_id: "x/2", image_url: "https://p19-ad-site-sign-sg.ibyteimg.com/x/2.jpeg" }] };
+    expect(tiktokRender(creative, look)!.images.map((i) => i.url.slice(-6))).toEqual(["2.jpeg", "1.jpeg"]);
+  });
+});
+
 describe("TikTok drawn preview", () => {
   it("draws the Smart+ material the ad ID names, from its own video, texts and account", () => {
     const creative = tiktokCreative({ ad_id: "1880000000000003", smart_plus_ad_id: "1880000000000001", ad_text: "" }, sampleSmartPlus, "1880000000000003")!;
@@ -380,6 +410,81 @@ describe("Meta drawn preview", () => {
     expect(cover?.url).toBe("https://scontent.xx.fbcdn.net/v/p.jpg");
     const video = metaRender({ object_story_spec: { video_data: { video_id: "9", message: "Watch", title: "T", call_to_action: { type: "SHOP_NOW", value: { link: "https://shop.example/v" } } } } }, { images: new Map(), videos: new Map([["9", cover!]]) })!;
     expect(video).toMatchObject({ mediaType: "video", feed: { kind: "video", videoId: "9" }, link: "https://shop.example/v", callToAction: "Shop now" });
+  });
+
+  it("draws an asset feed carousel card by card from its labels, images and videos alike", () => {
+    const lbl = (id: string) => ({ adlabels: [{ id }] });
+    const creative = { object_story_spec: { page_id: "100000000000002" }, asset_feed_spec: {
+      images: [{ ...lbl("sq1"), hash: "h1" }, { ...lbl("r1"), hash: "h2" }, { ...lbl("r2"), hash: "h3" }],
+      videos: [{ ...lbl("v1"), video_id: "77" }],
+      bodies: [{ text: "The sale days are back!" }], titles: [{ ...lbl("t1"), text: "30% off and more" }], descriptions: [{ ...lbl("d1"), text: "It is sale days!" }],
+      link_urls: [{ ...lbl("u1"), website_url: "https://www.example.com/t/sale-days" }], call_to_action_types: ["SHOP_NOW"], ad_formats: ["CAROUSEL"],
+      carousels: [{ child_attachments: [
+        { image_label: { id: "r1" }, title_label: { id: "t1" }, description_label: { id: "d1" }, link_url_label: { id: "u1" } },
+        { video_label: { id: "v1" }, title_label: { id: "t1" }, link_url_label: { id: "u1" } },
+        { image_label: { id: "r2" }, title_label: { id: "t1" } },
+      ] }],
+    } };
+    expect(metaRenderNeeds(creative).videoIds).toEqual(["77"]);
+    const pic = (n: string) => ({ url: `https://scontent.xx.fbcdn.net/v/${n}.jpg` });
+    const render = metaRender(creative, { images: new Map([["h1", pic("1")], ["h2", pic("2")], ["h3", pic("3")]]), videos: new Map([["77", pic("v")]]) })!;
+    expect(render.mediaType).toBe("carousel");
+    expect(render.cards.map((c) => [c.media.kind, c.media.image?.url.slice(-5), c.headline, c.description ?? null])).toEqual([
+      ["image", "2.jpg", "30% off and more", "It is sale days!"], ["video", "v.jpg", "30% off and more", null], ["image", "3.jpg", "30% off and more", null],
+    ]);
+    expect(render).toMatchObject({ feed: { image: pic("2") }, primaryText: "The sale days are back!", link: "https://www.example.com/t/sale-days", callToAction: "Shop now" });
+    expect(render.vertical).toBeUndefined();
+  });
+
+  it("draws the feed carousel in the feed and keeps the vertical one for Stories and Reels", () => {
+    const lbl = (id: string) => ({ adlabels: [{ id }] });
+    const creative = { asset_feed_spec: {
+      images: [{ ...lbl("sq1"), hash: "s1" }, { ...lbl("sq2"), hash: "s2" }, { ...lbl("st1"), hash: "v1" }, { ...lbl("st2"), hash: "v2" }],
+      bodies: [{ text: "Sale days" }], ad_formats: ["CAROUSEL"],
+      carousels: [
+        { ...lbl("carStory"), child_attachments: [{ image_label: { id: "st1" } }, { image_label: { id: "st2" } }] },
+        { ...lbl("carSquare"), child_attachments: [{ image_label: { id: "sq1" } }, { image_label: { id: "sq2" } }] },
+      ],
+      asset_customization_rules: [
+        { customization_spec: { facebook_positions: ["story"], instagram_positions: ["story"] }, carousel_label: { id: "carStory" }, priority: 1 },
+        { customization_spec: { facebook_positions: ["feed"], instagram_positions: ["stream"] }, carousel_label: { id: "carSquare" }, priority: 3 },
+      ],
+    } };
+    const pic = (n: string) => ({ url: `https://scontent.xx.fbcdn.net/v/${n}.jpg` });
+    const render = metaRender(creative, { images: new Map(["s1", "s2", "v1", "v2"].map((h) => [h, pic(h)])), videos: new Map() })!;
+    expect(render.cards.map((c) => c.media.image?.url.slice(-6))).toEqual(["s1.jpg", "s2.jpg"]);
+    expect(render.verticalCards?.map((c) => c.media.image?.url.slice(-6))).toEqual(["v1.jpg", "v2.jpg"]);
+  });
+
+  it("keeps up to ten video covers for a video carousel", () => {
+    const children = Array.from({ length: 10 }, (_, i) => ({ video_id: String(100 + i), name: `C${i}` }));
+    expect(metaRenderNeeds({ object_story_spec: { link_data: { child_attachments: children } } }).videoIds).toHaveLength(10);
+  });
+
+  const products = metaProductsFrom({ data: [
+    { name: "Leather bag", price: "€590.00", url: "https://www.example.com/p/sac", image_cdn_urls: { a: "https://scontent.xx.fbcdn.net/v/sac.jpg" } },
+    { name: "Perfume", sale_price: "€89.00", price: "€110.00", image_cdn_urls: { a: "https://evil.example/p.jpg", b: "https://scontent.xx.fbcdn.net/v/scent.jpg" } },
+    { name: "No image", image_cdn_urls: { a: "https://cdn.retailer.example/x.jpg" } },
+  ] });
+
+  it("draws a catalog ad from the first products of its set, with the template's texts", () => {
+    expect(products.map((p) => [p.name, p.price, p.image.url.slice(-8)])).toEqual([["Leather bag", "€590.00", "/sac.jpg"], ["Perfume", "€89.00", "cent.jpg"]]);
+    const dpa = { object_story_spec: { page_id: "1", template_data: { link: "http://www.example.com/", message: "Browse our holiday selection", name: "{{product.name}}", call_to_action: { type: "SHOP_NOW" } } } };
+    expect(metaRenderNeeds({ ...dpa, product_set_id: "42" }).productSetId).toBe("42");
+    expect(metaRender(dpa, { images: new Map(), videos: new Map() })).toBeNull();
+    const render = metaRender(dpa, { images: new Map(), videos: new Map(), products })!;
+    expect(render).toMatchObject({ mediaType: "carousel", catalog: true, primaryText: "Browse our holiday selection", headline: "Leather bag", callToAction: "Shop now", domain: "example.com" });
+    expect(render.cards.map((c) => c.headline)).toEqual(["Leather bag", "Perfume"]);
+  });
+
+  it("draws a collection as its cover with the products under it, never its canvas link", () => {
+    const collection = { product_set_id: "42", object_story_spec: { link_data: { link: "https://fb.com/canvas_doc/1709012820891380", message: "Get ready for the holidays", name: "Your beauty essentials at 25% off", picture: "https://scontent.xx.fbcdn.net/v/hero.jpg", retailer_item_ids: ["0", "0", "0", "0"], call_to_action: { type: "SHOP_NOW", value: { link: "https://fb.com/canvas_doc/1709012820891380" } } } } };
+    const render = metaRender(collection, { images: new Map(), videos: new Map(), products })!;
+    expect(render).toMatchObject({ mediaType: "collection", feed: { kind: "image", image: { url: "https://scontent.xx.fbcdn.net/v/hero.jpg" } }, headline: "Your beauty essentials at 25% off", callToAction: "Shop now" });
+    expect(render.products?.map((p) => p.name)).toEqual(["Leather bag", "Perfume"]);
+    expect(render.link).toBeUndefined();
+    expect(render.domain).toBeUndefined();
+    expect(metaRender(collection, { images: new Map(), videos: new Map() })).toMatchObject({ mediaType: "collection" });
   });
 
   it("never draws a catalog ad as a single product", () => {
