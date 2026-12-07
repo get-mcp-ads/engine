@@ -30,15 +30,52 @@ const SCENARIOS={base:result,
     v.targets[0].steps.forEach(s=>{if(s.phase!=='activate'){s.status='succeeded';s.result={id:'1202'+s.id.length+'0000417'};}});
     v.targets[1].steps.forEach((s,i)=>{if(s.phase==='activate')return;if(i===0){s.status='succeeded';s.result={campaign_id:'1859330017'};}else Object.assign(s,{status:'waiting',retryAt:soon,error:'The provider refused this request for its rate limit (HTTP 429) before applying anything. Saved progress will resume after '+soon+'.'});});
     v.targets[2].steps[0].status='running';return v;})()};
+const AD={dress:'120214587700233',shirts:'120214587700241',trousers:'120214587700249',white:'120214587700313',shorts:'120214587700321'};
+SCENARIOS.created=(()=>{
+  const adset=(id,name,rid)=>({id,label:'Create ad set '+name,tool:'meta_create_adset',phase:'build',status:'succeeded',result:{id:rid},arguments:{name,campaign_id:{$ref:'campaign#/result/id',sample:'1'},status:'PAUSED',targeting:{geo_locations:{countries:['FR']},age_min:25,age_max:44}}});
+  const ad=(key,name,set,head,text,path)=>({id:key,label:'Create ad '+name,tool:'meta_create_ad',phase:'build',status:'succeeded',result:{id:AD[key]},arguments:{name,adset_id:{$ref:set+'#/result/id',sample:'1'},status:'PAUSED',creative:{object_story_spec:{page_id:'104',link_data:{name:head,message:text,link:'https://maisonlune.com/'+path,image_hash:{$asset:'hero'},call_to_action:{type:'SHOP_NOW'}}}}}});
+  return {...structuredClone(result),id:'c826dbd5-cc98-4c96-8720-591fe840f152',revision:3,title:'Spring linen, France',approvedAt:new Date(Date.now()-600000).toISOString(),status:'created_paused',needsContinuation:false,activate:false,
+    assets:[{id:'hero',name:'Spring linen.png',mimeType:'image/png'}],contract:{budgets:[{targetId:'meta',stepId:'campaign',amount:120,currency:'EUR',period:'day'}]},
+    targets:[{id:'meta',platform:'meta_ads',accountId:'act_104822917734',currency:'EUR',formats:['image'],steps:[
+      {id:'campaign',label:'Create campaign',tool:'meta_create_campaign',phase:'build',status:'succeeded',result:{id:'120214587700010'},arguments:{name:'Spring linen 2027',objective:'OUTCOME_SALES',status:'PAUSED'}},
+      adset('women','Women 25-44','120214587700118'),
+      ad('dress','Linen dress, sand','women','Spring linen, 20% off','Linen that breathes. The spring collection is here, made in Portugal. Free returns for 30 days.','spring'),
+      ad('shirts','Linen shirts, carousel','women','Shirts cut for warm days','Three colours, one weight of linen. Free returns for 30 days.','shirts'),
+      ad('trousers','Linen trousers, stone','women','Trousers that stay cool','Wide, light, made to be worn all summer.','trousers'),
+      adset('men','Men 25-44','120214587700305'),
+      ad('white','Linen shirt, white','men','The white linen shirt','Washed linen, cut a little long. Free returns for 30 days.','white'),
+      ad('shorts','Linen shorts, sage','men','Shorts for the first warm days','Sage, sand and navy. Made in Portugal.','shorts')]}]};})();
+const STUB=(f,d,cookies)=>{const story=f==='INSTAGRAM_STORY',ig=f==='INSTAGRAM_STANDARD';
+  const head='<div style="display:flex;align-items:center;gap:8px;padding:12px 12px 8px"><span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#2b2a27;color:#f1ebe2;font-weight:700;font-size:12px">ML</span><span style="flex:1"><b style="display:block;font-size:14px">'+(ig||story?'maisonlune':'Maison Lune')+'</b><span style="color:#65676b;font-size:12px">Sponsored</span></span></div>';
+  const media='<div style="height:'+(story?'567px':ig?'320px':'175px')+';background:linear-gradient(150deg,#eee4d6,#d9c6ae 55%,#c2a888)"></div>';
+  const body=story?'<div style="position:relative;height:567px;overflow:hidden">'+media+'<div style="position:absolute;inset:0 0 auto;color:#fff">'+head.replace('#65676b','#fff')+'</div><div style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);padding:9px 18px;border-radius:20px;background:#fff;font-weight:600;font-size:14px">Shop now</div></div>'
+    :head+(ig?'':'<p style="margin:0 12px 10px;font-size:14px;line-height:19px">Linen that breathes. The spring collection is here, made in Portugal.</p>')+media+'<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:'+(ig?'#fff':'#f0f2f5')+'"><span style="flex:1;font-weight:700;font-size:15px">'+(ig?'Shop now':'Spring linen, 20% off')+'</span><span style="padding:9px 12px;border-radius:6px;background:#e2e5e9;font-weight:700;font-size:14px">'+(ig?'&#8250;':'Shop now')+'</span></div>'+(ig?'<p style="margin:0;padding:10px 12px 14px;font-size:14px"><b>maisonlune</b> Linen that breathes.</p>':'<div style="display:flex;justify-content:space-around;padding:10px 12px 12px;border-top:1px solid #e4e6eb;color:#65676b;font-weight:500;font-size:14px"><span>Like</span><span>Comment</span><span>Share</span></div>');
+  const dialog=cookies?'<div id="cookies" style="position:fixed;inset:24px 12px auto;padding:20px 18px;background:#fff;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.25)"><h1 style="margin:0 0 10px;font-size:21px;line-height:1.15">Allow the use of cookies by Facebook on this browser?</h1><p style="margin:0 0 14px;font-size:14px;line-height:1.4">We use cookies and similar technologies to help provide and improve content on Meta Products.</p><button onclick="document.getElementById(\'cookies\').remove()" style="width:100%;padding:9px;border:0;border-radius:6px;background:#e4e6eb;font-weight:600">Decline optional cookies</button></div>':'';
+  return '<!doctype html><html><body data-ad="'+d+'" style="margin:0;background:#fff;font-family:Helvetica Neue,Helvetica,Arial,sans-serif;color:#050505"><div style="background:#fff;overflow:hidden">'+body+'</div>'+dialog+'</body></html>';};
+const LINEN='<svg xmlns="http://www.w3.org/2000/svg" width="540" height="540"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eee4d6"/><stop offset=".55" stop-color="#d9c6ae"/><stop offset="1" stop-color="#c2a888"/></linearGradient></defs><rect width="540" height="540" fill="url(#g)"/></svg>';
+function previewHost(m,reply){
+  const args=m.params.arguments,id=args.adId,labels={MOBILE_FEED_STANDARD:'Facebook Feed',INSTAGRAM_STANDARD:'Instagram Feed',INSTAGRAM_STORY:'Instagram Stories'},size={MOBILE_FEED_STANDARD:[335,450],INSTAGRAM_STANDARD:[320,525],INSTAGRAM_STORY:[320,567]};
+  window.previewSeq=(window.previewSeq||0)+1;const n=window.previewSeq;
+  const respond=()=>{
+    if(window.previewFail&&window.previewFail[id]){window.previewFail[id]--;reply({structuredContent:{ad:{id:id},adAccountId:args.adAccountId,previews:[],count:0,warnings:[{area:'ad_preview',message:'Meta could not build a preview for this ad right now.',suggestion:'Try again in a minute.'}],limitations:[]}});return;}
+    const warn=window.storyWarn===id,previews=args.formats.filter(f=>!(warn&&f==='INSTAGRAM_STORY')).map(f=>({format:f,label:labels[f],url:'https://www.facebook.com/ads/api/preview_iframe.php?d='+id+'&f='+f+'&t='+n,width:size[f][0],height:size[f][1]}));
+    const body={ad:{id:id,effectiveStatus:'CAMPAIGN_PAUSED'},adAccountId:args.adAccountId,previews:previews,count:previews.length,warnings:warn?[{area:'ad_preview_INSTAGRAM_STORY',message:'This creative is not eligible for this placement.'}]:[],limitations:[]};
+    reply(n%2?{structuredContent:body}:{structuredContent:{result:body}});
+  };
+  if(window.holdPreview>0){window.holdPreview--;(window.heldPreviews=window.heldPreviews||[]).push(respond);}else respond();
+}
 const scriptJSON = x => JSON.stringify(x).replaceAll('<','\\u003c');
-const server = createServer((req,res)=>{const q=new URL(req.url,'http://x').searchParams,pick=SCENARIOS[q.get('s')||'base'],theme=q.get('theme')==='dark'?'dark':'light',opener=q.get('tool');res.setHeader('content-type','text/html; charset=utf-8');res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:${theme==='dark'?'#262624':'#f5f5f5'}}iframe{width:100%;border:0;display:block;height:1000px}</style><script>
+const server = createServer((req,res)=>{const q=new URL(req.url,'http://x').searchParams,pick=SCENARIOS[q.get('s')||'base'],theme=q.get('theme')==='dark'?'dark':'light',opener=q.get('tool');
+const hostName=q.get('host')==='copilot'?'Microsoft 365 Copilot':'test-host',max=Number(q.get('max'))||0,display=q.get('display')==='fullscreen'?'fullscreen':'inline';
+const doc=q.get('noframes')==='1'?html.replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="frame-src \'none\'">'):html;res.setHeader('content-type','text/html; charset=utf-8');res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:${theme==='dark'?'#262624':'#f5f5f5'}}iframe{width:100%;border:0;display:block;height:1000px}</style><script>
 window.received=[];window.saved=${scriptJSON(pick)};window.fresh=${scriptJSON(pick)};window.hold=false;window.fail=false;
 window.deliver=()=>document.querySelector('iframe').contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{structuredContent:saved,_meta:{launcherMedia:[{id:'hero',url:'https://fixtures.example/hero.svg'}]}}},'*');
 addEventListener('message',event=>{const m=event.data;if(!m||m.jsonrpc!=='2.0')return;received.push(m);const reply=result=>event.source.postMessage({jsonrpc:'2.0',id:m.id,result},'*');
-if(m.method==='ui/initialize')reply({hostCapabilities:window.noTools?{}:{serverTools:{},message:{text:{}},updateModelContext:{}},hostContext:{theme:'${theme}'${opener?`,toolInfo:{id:'call-1',tool:{name:${JSON.stringify(opener)},inputSchema:{type:'object'}}}`:''}}});
+if(m.method==='ui/initialize')reply({hostInfo:{name:${JSON.stringify(hostName)}},hostCapabilities:window.noTools?{}:{serverTools:{},message:{text:{}},updateModelContext:${q.get('ctx')==='1'?'{structuredContent:{}}':'{}'},openLinks:{}},hostContext:{theme:'${theme}',displayMode:'${display}'${max?`,containerDimensions:{maxHeight:${max}}`:''}${opener?`,toolInfo:{id:'call-1',tool:{name:${JSON.stringify(opener)},inputSchema:{type:'object'}}}`:''}}});
 if(m.method==='ui/notifications/initialized')deliver();
 if(m.method==='ui/notifications/size-changed')document.querySelector('iframe').style.height=m.params.height+'px';
-if(m.method==='ui/message'||m.method==='ui/update-model-context')reply({});
+if(m.method==='ui/message'||m.method==='ui/update-model-context'||m.method==='ui/open-link')reply({});
+if(m.method==='tools/call'&&m.params.name==='meta_get_ad_preview'){previewHost(m,reply);return;}
 if(m.method==='tools/call'){
 const respond=()=>{if(window.fail){reply({isError:true,content:[{type:'text',text:'Account selection was revoked. No provider call was made.'}]});return;}
 const name=m.params.name,args=m.params.arguments;
@@ -46,7 +83,7 @@ if(name==='set_campaign_launch_activation'){saved.activate=args.activate;saved.r
 if(name==='set_campaign_launch_destination'){if(window.refuseDestination){reply({isError:true,content:[{type:'text',text:'Ad set step target0/adset: no advertisable app was found for this account. Choose the app and set its promoted_object.'}]});return;}saved.targets.find(t=>t.id===args.targetId).destination=args.destination;saved.revision++;saved.approvalHash='d'.repeat(64);}
 if(name==='publish_campaign_launch'){saved.approvedAt=new Date().toISOString();saved.status=saved.activate?'activation_submitted':'created_paused';saved.targets.forEach(t=>t.steps.forEach(s=>{if(saved.activate||s.phase!=='activate')s.status='succeeded';}));}
 reply({structuredContent:saved,content:[{type:'text',text:JSON.stringify(saved)}]});};if(window.hold)window.release=respond;else respond();}
-});</script><iframe title="Campaign Launcher" sandbox="allow-scripts allow-same-origin"></iframe><script>document.querySelector('iframe').srcdoc=${scriptJSON(html)};</script>`);});
+});${previewHost.toString()}</script><iframe title="Campaign Launcher" sandbox="allow-scripts allow-same-origin"></iframe><script>document.querySelector('iframe').srcdoc=${scriptJSON(doc)};</script>`);});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const HERO='<svg xmlns="http://www.w3.org/2000/svg" width="540" height="720"><rect width="540" height="720" fill="#d4d9c7"/><circle cx="385" cy="275" r="150" fill="#9ba888"/><path d="M130 260H370L400 580H100Z" fill="#455d47"/><text x="42" y="75" font-family="Georgia" font-size="48" fill="#263c28">Autumn edit</text><text x="42" y="680" font-family="Arial" font-size="19" fill="#263c28">DEMONSTRATION CREATIVE</text></svg>';
 const output=resolve(process.env.LAUNCHER_QA_OUTPUT||'/tmp/getmcpads-launcher-qa');mkdirSync(output,{recursive:true});
@@ -204,5 +241,143 @@ try {
     }
     await p.close();
   }
+  const fbHits=[];
+  const openCreated=async(query,{width=820,height=1050,theme='light',init,cookies=false}={})=>{
+    const p=await browser.newPage({viewport:{width,height}});p.on('pageerror',e=>errors.push('preview: '+e.message));
+    if(init)await p.addInitScript(init);
+    await p.route('https://fixtures.example/**',r=>r.fulfill({contentType:'image/svg+xml',body:LINEN}));
+    await p.route(/facebook\.com/,r=>{const u=new URL(r.request().url());fbHits.push(u.href);return u.pathname==='/ads/api/preview_iframe.php'?r.fulfill({contentType:'text/html',body:STUB(u.searchParams.get('f'),u.searchParams.get('d'),cookies)}):r.abort();});
+    await p.goto(`${url}/?s=created&theme=${theme}&${query||''}`);const f=p.frameLocator('iframe');await f.locator('#title').waitFor();await p.waitForTimeout(300);return {p,f};};
+  const previews=p=>p.evaluate(()=>received.filter(x=>x.method==='tools/call'&&x.params.name==='meta_get_ad_preview').map(x=>x.params.arguments));
+  const shown=f=>f.locator('.pv-frame:not([hidden]):not([data-wait]) iframe');
+  const loaded=f=>f.locator('.pv-frame[data-loaded="true"]:not([hidden])').waitFor();
+  const links=p=>p.evaluate(()=>received.filter(x=>x.method==='ui/open-link').map(x=>x.params.url));
+  {const {p,f}=await openCreated('max=640&ctx=1');
+    assert.equal(await f.locator('#preview-ads').isVisible(),true);
+    assert.equal(await f.locator('#preview-ads').getAttribute('class'),'btn primary','Cobalt: the next thing to do');
+    assert.equal(await f.locator('button[data-preview]').count(),5,'One Preview under each created Meta ad');
+    assert.match(await f.locator('#sum').innerText(),/Check how each ad renders before activating/);
+    assert.deepEqual(await previews(p),[],'Nothing is read before the person asks');
+    const app=f.locator('#app'),third=f.locator('button[data-preview]').nth(2);
+    await third.scrollIntoViewIfNeeded();const top=await app.evaluate(e=>e.scrollTop);assert.ok(top>0,'The list is scrolled');
+    await third.click();
+    await f.locator('#pv-title').filter({hasText:'Linen trousers, stone'}).waitFor();await loaded(f);
+    assert.equal(await f.locator('#pv-count').innerText(),'3 of 5');
+    assert.match(await f.locator('#pv-meta').innerText(),/^Ad · Women 25-44 · ID 120214587700249\s*Paused$/);
+    assert.match(await shown(f).getAttribute('src'),new RegExp('d='+AD.trousers+'&f=MOBILE_FEED_STANDARD'));
+    assert.deepEqual(await previews(p),[{adAccountId:'act_104822917734',adId:AD.trousers,formats:['MOBILE_FEED_STANDARD','INSTAGRAM_STANDARD','INSTAGRAM_STORY']}]);
+    assert.equal(await shown(f).evaluate(e=>e.getBoundingClientRect().width),335,'Meta\'s width, never scaled');
+    assert.equal(await f.locator('#pv-foot').innerText(),'If Facebook asks about cookies, answer in the preview and the ad appears.');
+    await f.locator('#pv-tab-INSTAGRAM_STANDARD').click();await loaded(f);
+    assert.match(await shown(f).getAttribute('src'),/f=INSTAGRAM_STANDARD/);
+    assert.equal(await shown(f).evaluate(e=>e.getBoundingClientRect().width),320,'A 320 frame keeps its width');
+    assert.equal((await previews(p)).length,1);
+    await p.evaluate(id=>window.storyWarn=id,AD.white);
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'Linen shirt, white'}).waitFor();await loaded(f);
+    assert.equal(await f.locator('#pv-count').innerText(),'4 of 5');
+    assert.equal(await f.locator('#pv-tab-INSTAGRAM_STANDARD').getAttribute('aria-selected'),'true');
+    assert.match(await shown(f).getAttribute('src'),new RegExp('d='+AD.white+'&f=INSTAGRAM_STANDARD'));
+    assert.match(await f.locator('#pv-meta').innerText(),/Men 25-44/);
+    assert.equal(await f.locator('#pv-tab-INSTAGRAM_STORY .dot').count(),1);
+    await f.locator('#pv-tab-INSTAGRAM_STORY').click();
+    assert.equal(await f.locator('.pv-note .pv-nt').innerText(),'Meta could not render Instagram Stories for this ad.');
+    assert.equal(await f.locator('.pv-note .pv-nb').innerText(),"Meta's reply: This creative is not eligible for this placement.");
+    assert.equal(await f.locator('#pv-out').isDisabled(),true);
+    await p.keyboard.press('Escape');await f.locator('#preview').waitFor({state:'hidden'});
+    assert.equal(await app.evaluate(e=>e.scrollTop),top,'Back at the same scroll');
+    assert.equal(await third.evaluate(e=>document.activeElement===e),true);
+    await p.evaluate(id=>window.previewFail={[id]:1},AD.shorts);
+    await f.locator('button[data-preview]').nth(4).click();
+    await f.locator('.pv-note .pv-nt').filter({hasText:'Meta could not show a preview of this ad.'}).waitFor();
+    assert.equal(await f.locator('.pv-note .pv-nb').innerText(),'Meta could not build a preview for this ad right now.');
+    await f.locator('.pv-note button').click();await loaded(f);
+    assert.match(await shown(f).getAttribute('src'),new RegExp('d='+AD.shorts+'&f=INSTAGRAM_STORY'));
+    await f.locator('#pv-back').click();await f.locator('#preview').waitFor({state:'hidden'});
+    await p.evaluate(()=>window.holdPreview=1);
+    await f.locator('#preview-ads').click();await f.locator('#pv-title').filter({hasText:'Linen dress, sand'}).waitFor();
+    assert.equal(await f.locator('#pv-foot').innerText(),'Loading the preview from Meta');
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'Linen shirts, carousel'}).waitFor();await loaded(f);
+    await p.evaluate(()=>heldPreviews.shift()());await p.waitForTimeout(300);
+    assert.equal(await f.locator('#pv-title').innerText(),'Linen shirts, carousel');
+    assert.equal(await f.locator(`.pv-frame iframe[src*="d=${AD.dress}"]`).count(),0,'A late reply never lands on another ad');
+    assert.match(await shown(f).getAttribute('src'),new RegExp('d='+AD.shirts));
+    await f.locator('#pv-tab-MOBILE_FEED_STANDARD').click();await loaded(f);
+    const before=(await previews(p)).length,framed=await shown(f).getAttribute('src');
+    await f.locator('#pv-out').click();await p.waitForFunction(()=>received.some(x=>x.method==='ui/open-link'));
+    const [link]=await links(p);
+    assert.equal((await previews(p)).length,before+1,'A fresh link for every Open in browser');
+    assert.match(link,new RegExp('d='+AD.shirts+'&f=MOBILE_FEED_STANDARD'));assert.notEqual(link,framed);
+    assert.equal(await shown(f).getAttribute('src'),framed,'The frame on screen is not reloaded');
+    await f.locator('#pv-revise').click();
+    await p.waitForFunction(()=>received.some(x=>x.method==='ui/update-model-context'&&x.params.structuredContent&&x.params.structuredContent.selection.length));
+    const ctx=await p.evaluate(()=>received.filter(x=>x.method==='ui/update-model-context').at(-1).params.structuredContent);
+    assert.deepEqual(ctx.selection.map(x=>[x.createdId,x.preview]),[[AD.shirts,{placement:'Facebook Feed',format:'MOBILE_FEED_STANDARD'}]]);
+    await f.locator('#pv-say').filter({hasText:'attached to your next message'}).waitFor();
+    assert.equal(await f.locator('#pv-revise').innerText(),'Remove');
+    assert.equal(await p.evaluate(()=>received.filter(x=>x.method==='ui/message').length),0);
+    await p.keyboard.press('Escape');await f.locator('#preview').waitFor({state:'hidden'});
+    assert.equal(await f.locator('.row.is-selected').count(),1,'Escape leaves the preview, never the tick');
+    assert.equal(await f.locator('#selbar').isVisible(),true);
+    await p.close();}
+  {const {p,f}=await openCreated('');await f.locator('#preview-ads').click();await loaded(f);
+    await f.locator('#pv-revise').click();await p.waitForFunction(()=>received.some(x=>x.method==='ui/message'));
+    const text=await p.evaluate(()=>received.find(x=>x.method==='ui/message').params.content[0].text);
+    assert.match(text,new RegExp('created ID '+AD.dress+', seen in its Facebook Feed preview'));
+    await f.locator('#pv-say').filter({hasText:'Sent to the conversation'}).waitFor();
+    await p.close();}
+  for(const theme of ['light','dark'])for(const [width,q] of [[760,''],[1280,'display=fullscreen'],[390,'']]){
+    const {p,f}=await openCreated(q,{width,theme,height:width===1280?1000:1050}),tag=`${theme}-${width}`;
+    if(width!==1280)await p.screenshot({path:resolve(output,`list-${tag}.png`),fullPage:true});
+    await f.locator('#preview-ads').click();await loaded(f);await p.waitForTimeout(300);
+    assert.equal(await f.locator('body').evaluate(e=>e.scrollWidth<=e.clientWidth),true,'No sideways scroll at '+width);
+    assert.equal(await f.locator('#pv-tabs').isVisible(),width>520);assert.equal(await f.locator('#pv-pick').isVisible(),width<=520);
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,`preview-${tag}.png`),fullPage:true});
+    if(width===390){
+      await f.locator('#pv-pick').focus();await p.keyboard.press('Enter');await f.locator('#pv-menu').waitFor();
+      assert.equal(await f.locator('#pv-menu').evaluate(e=>document.activeElement===e),true);
+      await p.waitForTimeout(350);await p.screenshot({path:resolve(output,`preview-menu-${tag}.png`)});
+      await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');
+      await f.locator('#pv-menu').waitFor({state:'detached'});
+      assert.equal(await f.locator('#pv-pick').evaluate(e=>document.activeElement===e),true);
+      await loaded(f);assert.match(await shown(f).getAttribute('src'),/f=INSTAGRAM_STORY/);
+      await p.waitForTimeout(300);await p.waitForTimeout(350);await p.screenshot({path:resolve(output,`preview-story-${tag}.png`),fullPage:true});
+    }
+    await p.close();}
+  for(const [theme,width] of [['light',760],['dark',390]]){const {p,f}=await openCreated('',{width,theme,cookies:true});
+    await f.locator('#preview-ads').click();await loaded(f);
+    assert.match(await f.locator('#pv-foot').innerText(),/^If Facebook asks about cookies/);
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,`state-cookie-question-${theme}-${width}.png`),fullPage:true});
+    await p.close();}
+  {const {p,f}=await openCreated('',{width:760});
+    await p.evaluate(()=>window.holdPreview=1);await f.locator('#preview-ads').click();await f.locator('[data-wait]').waitFor();
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'state-loading-light-760.png'),fullPage:true});
+    await p.evaluate(id=>{heldPreviews.shift()();window.storyWarn=id;},AD.shirts);await loaded(f);
+    await f.locator('#pv-next').click();await loaded(f);await f.locator('#pv-tab-INSTAGRAM_STORY').click();await f.locator('.pv-note').waitFor();
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'state-placement-warning-light-760.png'),fullPage:true});
+    await p.evaluate(id=>window.previewFail={[id]:1},AD.trousers);await f.locator('#pv-next').click();await f.locator('.pv-note .btn').waitFor();
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'state-whole-ad-failed-light-760.png'),fullPage:true});
+    await p.close();}
+  for(const [theme,width] of [['light',760],['dark',390]]){const hits=fbHits.length,{p,f}=await openCreated('noframes=1',{width,theme});
+    await f.locator('#preview-ads').click();
+    await f.locator('.pv-note .pv-nt').filter({hasText:"Meta's preview cannot be shown inside the card here."}).waitFor();
+    assert.equal(await f.locator('#pv-out').isHidden(),true,'One way out, in the stage');
+    assert.equal(fbHits.length,hits,'The blocked frame never reached the network');
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,`state-no-frames-${theme}-${width}.png`),fullPage:true});
+    const n=(await previews(p)).length;
+    await f.locator('.pv-note .btn.primary').click();await p.waitForFunction(()=>received.some(x=>x.method==='ui/open-link'));
+    assert.equal((await previews(p)).length,n+1);assert.match((await links(p))[0],new RegExp('d='+AD.dress+'&f=MOBILE_FEED_STANDARD'));
+    await p.close();}
+  {const hits=fbHits.length,{p,f}=await openCreated('host=copilot',{width:760});
+    await f.locator('#preview-ads').click();await f.locator('.pv-note .btn.primary').filter({hasText:'Open Facebook Feed in browser'}).waitFor();
+    assert.equal(await f.locator('.pv-frame iframe').count(),0,'Microsoft 365 Copilot: no frame is even tried');
+    assert.equal(fbHits.length,hits);await p.close();}
+  {const {p,f}=await openCreated('',{width:760,init:()=>{window.noTools=true;}});
+    await f.locator('#preview-ads').click();await f.locator('.pv-note .pv-nt').filter({hasText:"This host cannot load Meta's preview from the card."}).waitFor();
+    assert.match(await f.locator('.pv-note textarea').inputValue(),new RegExp('meta_get_ad_preview.*'+AD.dress));
+    assert.deepEqual(await previews(p),[]);
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'state-no-server-tools-light-760.png'),fullPage:true});
+    await p.close();}
+  assert.ok(fbHits.length&&fbHits.every(h=>h.startsWith('https://www.facebook.com/ads/api/preview_iframe.php?')),'Only the local stub of Meta\'s preview page was requested');
+  console.log(`Meta preview: ${fbHits.length} stub frames served, none from facebook.com`);
   assert.deepEqual(errors,[]);console.log(`Launcher browser checks passed. Screenshots: ${output}`);
 } finally {await browser?.close();await new Promise(r=>server.close(r));}

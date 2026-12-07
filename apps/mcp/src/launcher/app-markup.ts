@@ -441,6 +441,73 @@ textarea{display:block;width:100%;min-height:92px;margin-top:10px;padding:10px 1
  .go .acts{width:100%}
  .go .acts .btn{flex:1}
 }
+
+.go #preview-ads{min-height:36px;padding:0 16px;font-size:var(--t-sm)}
+.state .pv-open{margin-top:8px}
+.pv-open .ico{width:14px;height:14px}
+.thumbs[data-preview]{cursor:var(--cursor-interaction,pointer)}
+.thumbs[data-preview]:hover .thumb::before{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 28%,transparent)}
+#content[data-view="preview"]>:not(.k-eyebrow):not(#preview){display:none!important}
+.pv-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pv-back{margin-left:-6px;padding:0 10px 0 4px;gap:4px}
+.pv-back .ico{width:16px;height:16px}
+.pv-step{display:flex;align-items:center;gap:6px}
+.pv-count{padding-right:4px;color:var(--muted);font-size:var(--t-xs);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pv-head{margin-top:8px}
+.pv-head h2{font-size:var(--t-title);font-weight:var(--w-semibold);letter-spacing:-.014em;line-height:1.3;overflow-wrap:anywhere}
+.pv-head h2:focus{outline:none}
+.pv-meta{margin-top:3px;color:var(--muted);font-size:var(--t-sm);overflow-wrap:anywhere}
+.pv-meta .mark{margin-left:8px}
+.pv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
+.pv-tabs .dot,.mopt .dot,.pv-pick .dot{width:6px;height:6px}
+.pv-pick{display:none}
+.pv-out{margin-right:-10px}
+.pv-out .ico{width:14px;height:14px}
+.pv-stage{display:flex;flex-direction:column;align-items:center;min-height:calc(var(--pv-h,560px) + 56px);margin-top:12px;padding:28px 16px;border-radius:var(--r-card);background:var(--soft)}
+.pv-stage:focus{outline:none}
+#pv-frames{display:contents}
+.pv-frame{position:relative;flex:none;max-width:100%;border-radius:var(--r-ctl);overflow:hidden}
+.pv-frame iframe{position:relative;display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:light;opacity:0;transition:opacity var(--d-2) var(--e-out)}
+.pv-frame[data-loaded="true"] iframe{opacity:1}
+.pv-frame[data-loaded="true"] .pv-sk{display:none}
+.pv-sk{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:var(--r-ctl);background:var(--raised);box-shadow:var(--edge),var(--lift);overflow:hidden}
+.pv-sk-head{display:flex;align-items:center;gap:10px;padding:12px}
+.pv-sk-head>.sk{flex:none;width:32px;height:32px;border-radius:50%}
+.pv-sk-lines{display:grid;gap:7px;flex:1}
+.pv-sk-lines .sk{height:9px}
+.pv-sk-lines .sk:last-child,.pv-sk-foot .sk:last-child{width:45%}
+.pv-sk .sk.pv-sk-media{flex:1;height:auto;border-radius:0}
+.pv-sk-foot{display:grid;gap:8px;padding:16px 12px}
+.pv-sk-foot .sk{width:70%;height:9px}
+.pv-foot{margin:12px 0 0;color:var(--muted);font-size:var(--t-xs);text-align:center}
+.pv-foot:empty{display:none}
+.pv-note{display:flex;flex-direction:column;align-items:center;max-width:340px;margin:auto;text-align:center}
+.pv-note .pv-nt{color:var(--fg);font-size:var(--t-sm);font-weight:var(--w-semibold);line-height:1.5}
+.pv-note .pv-nb{margin-top:4px;color:var(--muted);font-size:var(--t-sm);line-height:1.55}
+.pv-note .btn{margin-top:16px}
+.pv-note .btn .ico{width:14px;height:14px}
+.pv-note[data-level="warning"]{display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:12px;align-items:start;text-align:left}
+.pv-note[data-level="warning"]>.dot{margin-top:6px}
+.pv-note[data-level="warning"]>:not(.dot){grid-column:2}
+.pv-note[data-level="warning"] .pv-nt{font-weight:var(--w-medium)}
+.pv-note[data-level="warning"] .btn{justify-self:start}
+.pv-note textarea{min-height:76px;margin-top:14px;text-align:left}
+.pv-link{width:100%;max-width:480px;margin-top:8px;padding:8px 10px;border:0;border-radius:var(--r-ctl);background:var(--raised);box-shadow:var(--edge);color:var(--fg);font-size:var(--t-xs)}
+.pv-dock{display:flex;align-items:center;gap:12px 20px}
+.pv-dock::before{opacity:1}
+.pv-say{flex:1 1 auto;min-width:0;color:var(--muted);font-size:var(--t-sm)}
+.pv-dock .btn{flex:none;min-height:36px;padding:0 14px}
+@media (max-width:520px){
+ .state .pv-open{margin-top:4px}
+ .pv-step .btn.icon{width:40px;min-height:40px}
+ .pv-tabs{display:none}
+ .pv-pick{display:inline-flex;flex:1 1 auto;min-height:40px}
+ .btn.pv-out{width:40px;min-height:40px;margin:0;padding:0;background:var(--raised);box-shadow:var(--edge),var(--lift);color:var(--fg)}
+ .btn.pv-out:hover:not(:disabled){background:color-mix(in srgb,var(--fg) 4%,var(--raised))}
+ .pv-out .pv-out-l{display:none}
+ .pv-stage{padding:16px 12px}
+ .pv-dock{flex-direction:column;align-items:stretch;gap:10px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -464,11 +531,13 @@ textarea{display:block;width:100%;min-height:92px;margin-top:10px;padding:10px 1
  <section class="dock" id="approval" aria-label="Approval">
   <p id="notice" class="note" role="status" aria-live="polite" hidden></p>
   <div id="selbar" class="selbar" role="region" aria-label="Selection" hidden></div>
-  <div class="go"><div id="sum" class="sum" aria-live="polite"></div><div class="acts"><button id="pause" class="btn" type="button" hidden>Pause in chat</button><button id="fix" class="btn primary" type="button" hidden>Fix in chat</button><button id="uncount" class="btn ghost" type="button" hidden>Cancel</button><button id="reduce" class="btn primary" type="button" hidden>Reduce in chat</button><button id="publish" class="btn primary" type="button">Approve and create paused</button></div></div>
+  <div class="go"><div id="sum" class="sum" aria-live="polite"></div><div class="acts"><button id="pause" class="btn" type="button" hidden>Pause in chat</button><button id="fix" class="btn primary" type="button" hidden>Fix in chat</button><button id="uncount" class="btn ghost" type="button" hidden>Cancel</button><button id="reduce" class="btn primary" type="button" hidden>Reduce in chat</button><button id="publish" class="btn primary" type="button">Approve and create paused</button><button id="preview-ads" class="btn primary" type="button" hidden>Preview ads</button></div></div>
   <textarea id="fallback" aria-label="Request to copy into the conversation" readonly hidden></textarea>
  </section>
+ <section id="preview" aria-label="Ad preview" hidden></section>
 </section>
 </main>
+<div class="pop-layer" id="pop"></div>
 <script>
 var KIT = (function () {
   var SVG = "http://www.w3.org/2000/svg";
@@ -624,10 +693,10 @@ function data(r) {
   return v;
 }
 function reviewed() { return { id: state.id, revision: state.revision, approvalHash: state.approvalHash }; }
-async function tool(name, args) {
+async function tool(name, args, read) {
   if (resultWorkspaceId) args = Object.assign({}, args, { workspace_id: resultWorkspaceId });
   if (!S.host.tools) { $("fallback").value = "Call " + name + " with " + JSON.stringify(args); $("fallback").hidden = false; throw new Error("This host cannot run it from the card. Copy the request below into the conversation."); }
-  return data(await rpc("tools/call", { name: name, arguments: args }));
+  return (read || data)(await rpc("tools/call", { name: name, arguments: args }));
 }
 async function chat(text, fallbackText) {
   var shared = contextOn() && S.ctx.state === "attached";
@@ -963,6 +1032,7 @@ function build() {
     var levels = unique(rows.map(function (r) { return has(LEVEL, r.role) ? LEVEL[r.role] : 0; })).sort();
     rows.forEach(function (r) {
       r.status = worst(r.steps); r.created = createdId(r);
+      r.previewable = target.platform === "meta_ads" && r.role === "ad" && !!r.created;
       var made = r.role === "ad" || r.role === "creative" ? composition(r) : { pieces: [], words: [] }; r.pieces = made.pieces; r.shape = made.words;
       r.depth = Math.max(0, levels.indexOf(has(LEVEL, r.role) ? LEVEL[r.role] : 0));
       var reviewing = !state.approvedAt;
@@ -1097,6 +1167,9 @@ function buttons() {
   $("publish").setAttribute("aria-busy", String(busy && (phase === "approve" || phase === "create")));
   $("fix").setAttribute("aria-busy", String(busy && phase === "fix"));
   document.querySelectorAll("#selbar button").forEach(function (e) { e.disabled = !ready || busy && e.id === "sel-revise"; });
+  $("preview-ads").hidden = !state.approvedAt || !previewables().length;
+  $("preview-ads").classList.toggle("primary", $("publish").hidden && $("fix").hidden && $("reduce").hidden);
+  if (PV.built) pvButtons();
 }
 async function act(fn, kind) {
   if (busy) return; busy = true; phase = kind || ""; followAgain(); buttons(); notice("");
@@ -1224,6 +1297,7 @@ function stateEl(r, doneWord) {
   label.append(dot, el("span", null, words[r.status] || r.status)); box.appendChild(label);
   if (at) box.appendChild(el("span", "when", "Resumes at " + clockAt(at)));
   else if (r.created) { var id = el("span", "id", "ID " + r.created); id.title = r.created; box.appendChild(id); }
+  if (r.previewable) { var open = el("button", "btn sm pv-open"); open.type = "button"; open.setAttribute("data-preview", r.key); open.setAttribute("aria-label", "Preview " + r.name); open.append(icon(ICONS.eye), el("span", null, "Preview")); box.appendChild(open); }
   return box;
 }
 function issuesEl(host, steps) {
@@ -1278,6 +1352,7 @@ function rowEl(r) {
         thumbs.appendChild(fig);
       });
       if (r.pieces.length > 3) { var more = el("span", "thumb"); more.style.setProperty("--tw", "44px"); more.style.setProperty("--tw-sm", "40px"); more.appendChild(el("span", "more", "+" + (r.pieces.length - 3))); more.title = r.pieces.slice(3).map(function (p) { return (p.n ? p.part + " " + p.n + ": " : "") + assetOf(p.assetId).name; }).join(", "); thumbs.appendChild(more); }
+      if (r.previewable) { thumbs.setAttribute("data-preview", r.key); thumbs.title = "Preview this ad"; }
       ad.appendChild(thumbs);
     }
     var copy = el("div", "copy-box"), showHeadline = r.headline && same(r.headline) !== same(r.name);
@@ -1293,7 +1368,7 @@ function rowEl(r) {
   li.appendChild(main);
   li.appendChild(stateEl(r) || el("span"));
   li.addEventListener("click", function (ev) {
-    if (!canPick() || ev.target.closest("input,button,a,summary,details")) return;
+    if (!canPick() || ev.target.closest("input,button,a,summary,details,[data-preview]")) return;
     box.checked = !box.checked; toggle(r.key, box.checked);
   });
   return li;
@@ -1464,7 +1539,7 @@ function dockInto(sum) {
     said.appendChild(okIcon());
     head = status === "activation_submitted" ? "Created, then activation submitted." : status === "created_paused" ? (draftInactive() ? "Created inactive. Nothing is live." : "Created paused. Nothing is live.") : "Published as approved.";
     var platforms = unique(arr(state.targets).map(function (t) { return platformName(t.platform); }));
-    extra = status === "activation_submitted" ? "Platforms may still review the ads before delivery." : createdList().replace(/^./, function (c) { return c.toUpperCase(); }) + " on " + listWords(platforms) + ". IDs are on each line.";
+    extra = status === "activation_submitted" ? "Platforms may still review the ads before delivery." : createdList().replace(/^./, function (c) { return c.toUpperCase(); }) + " on " + listWords(platforms) + (status === "created_paused" && previewables().length ? ". Check how each ad renders before activating." : ". IDs are on each line.");
   }
   var words = el("span", null, head); if (extra) words.appendChild(el("small", null, extra)); said.appendChild(words);
   sum.appendChild(said);
@@ -1474,6 +1549,7 @@ function render(value) {
   if (!value || !value.id) return;
   var changed = !state || state.id !== value.id, active = document.activeElement, deciding = !!active && DECIDING.indexOf(active.id) >= 0;
   var redraw = changed || state.revision !== value.revision || state.approvalHash !== value.approvalHash;
+  if (changed && PV.open) closePreview(false);
   state = value; model = build();
   if (S.confirm && (changed || S.confirm.revision !== state.revision || !reviewing() || overQuota() || usage() && usage().ads !== S.confirm.count)) S.confirm = null;
   $("empty").hidden = true; $("content").hidden = false;
@@ -1538,16 +1614,17 @@ function render(value) {
   scheduleContext(false);
   var sig = followSig(state);
   if (sig !== follow.sig) { follow.sig = sig; followAgain(); scheduleFollow(); } else if (!follow.timer) scheduleFollow();
+  if (PV.open) pvSync();
 }
 
 
 function pruneSelection() { Array.from(S.sel.keys()).forEach(function (k) { if (!model || !model.byKey.has(k)) S.sel.delete(k); else S.sel.set(k, model.byKey.get(k)); }); }
 function toggle(key, on) {
   if (on) { if (!S.sel.has(key) && S.sel.size >= MAX_SELECTION) { notice("Up to " + MAX_SELECTION + " items can be selected at once."); syncSelection(); return; } if (model.byKey.has(key)) S.sel.set(key, model.byKey.get(key)); }
-  else S.sel.delete(key);
+  else { S.sel.delete(key); PV.place.delete(key); }
   syncSelection(); scheduleContext(true);
 }
-function clearSelection() { S.sel.clear(); syncSelection(); scheduleContext(true); }
+function clearSelection() { S.sel.clear(); PV.place.clear(); syncSelection(); scheduleContext(true); }
 function syncSelection() {
   var pick = canPick();
   $("targets").classList.toggle("can-pick", pick);
@@ -1578,6 +1655,7 @@ function itemLine(it) {
   var bits = [platformName(it.platform) + " " + it.word.toLowerCase() + " " + quote(it.name) + " (target " + it.targetId + ", step " + it.stepIds.join(" and ") + (it.path ? " at " + it.path : "") + ")"];
   if (it.headline) bits.push("headline " + quote(it.headline));
   if (it.created) bits.push("created ID " + it.created);
+  if (PV.place.has(it.key)) bits.push("seen in its " + PV.place.get(it.key).label + " preview");
   return "- " + bits.join(", ");
 }
 function reviseMessage() {
@@ -1589,6 +1667,7 @@ function reviseMessage() {
 function itemJson(it) {
   var out = { key: it.key, kind: it.role, label: it.word, platform: it.platform, accountId: it.accountId, currency: it.currency, targetId: it.targetId, stepIds: it.stepIds.slice(), path: it.path || null, tool: it.tool, name: it.name, headline: it.headline || null, text: it.text || null, url: it.url || null, callToAction: it.cta || null, details: it.facts.concat(it.budget ? [it.budget] : []), media: it.media.map(function (id) { return assetOf(id).name; }), status: state.approvedAt ? it.status : "proposed", createdId: it.created || null };
   if (it.shape && it.shape.length) out.creative = it.shape.join(", ");
+  if (PV.place.has(it.key)) out.preview = { placement: PV.place.get(it.key).label, format: PV.place.get(it.key).format };
   if (it.sound) out.music = { shown: soundWords(it.sound, false).text, tracks: it.sound.tracks.map(function (t) { return { musicId: t.id, reference: t.reference || null, proposed: t.proposed }; }), originalSound: it.sound.original, missing: it.sound.missing, musicRefresh: it.sound.refresh };
   return out;
 }
@@ -1624,6 +1703,7 @@ function describe(it) {
   if (it.sound) { var heard = soundWords(it.sound, true); parts.push("music " + heard.items.concat(heard.notes).join("; ")); }
   if (it.url) parts.push("links to " + shortUrl(it.url));
   if (state.approvedAt) parts.push(it.created ? "created, ID " + it.created : it.status === "danger" ? "needs attention" : "not created yet");
+  if (PV.place.has(it.key)) parts.push("seen in its " + PV.place.get(it.key).label + " preview");
   return parts.join(" · ");
 }
 function thumbFor(it) {
@@ -1651,6 +1731,7 @@ function setSync(s) {
   if (s) S.ctx.state = s;
   $("app").setAttribute("data-context-sync", !S.host.context ? "unavailable" : S.ctx.blocked ? "declined" : S.ctx.state);
   var hint = $("sel-hint"); if (hint) { hint.textContent = hintText(); hint.setAttribute("data-state", $("app").getAttribute("data-context-sync")); }
+  if (PV.open) pvDock();
 }
 function scheduleContext(fromSelection) {
   if (!S.host.context || S.ctx.blocked || S.closed || !state) { setSync(); return; }
@@ -1772,6 +1853,357 @@ $("expand").onclick = function () {
 $("app").addEventListener("scroll", floating, { passive: true });
 
 
+var PV_FORMATS = ["MOBILE_FEED_STANDARD", "INSTAGRAM_STANDARD", "INSTAGRAM_STORY"];
+var PV_LABELS = { MOBILE_FEED_STANDARD: "Facebook Feed", INSTAGRAM_STANDARD: "Instagram Feed", INSTAGRAM_STORY: "Instagram Stories" };
+var PV_SIZE = { MOBILE_FEED_STANDARD: [335, 450], INSTAGRAM_STANDARD: [320, 525], INSTAGRAM_STORY: [320, 567] };
+var PV_FRESH = 3 * 60000, PV_HOSTS = /^(www|business)\.facebook\.com$/;
+var PV_STATUS = { ACTIVE: "Active", PAUSED: "Paused", CAMPAIGN_PAUSED: "Paused", ADSET_PAUSED: "Paused", PENDING_REVIEW: "In review", IN_PROCESS: "Processing", DISAPPROVED: "Disapproved", WITH_ISSUES: "With issues", ARCHIVED: "Archived", DELETED: "Deleted" };
+var ICONS = { back: "M10 3.5L5.5 8l4.5 4.5", next: "M6 3.5L10.5 8 6 12.5", out: "M6 3.5h6.5V10M12.5 3.5l-9 9", down: "M4 6l4 4 4-4", check: "M3.5 8.5l3 3 6-7", eye: "M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8s-2.4 4.5-6.5 4.5S1.5 8 1.5 8zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" };
+var PV = { built: false, open: false, key: "", keys: [], format: PV_FORMATS[0], cache: {}, seq: 0, out: 0, outBusy: false, frames: {}, framesFor: "", sig: "", noFrames: false, back: null, scroll: null, menu: null, place: new Map(), said: "", foot: "", link: "" };
+
+function icon(d, cls) {
+  var s = document.createElementNS(SVG_NS, "svg"), p = document.createElementNS(SVG_NS, "path");
+  s.setAttribute("class", "ico" + (cls ? " " + cls : "")); s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("aria-hidden", "true");
+  p.setAttribute("d", d); s.appendChild(p); return s;
+}
+function warnDot() { var d = el("span", "dot"); d.setAttribute("data-level", "warning"); d.setAttribute("aria-hidden", "true"); return d; }
+function previewables() { var out = []; if (model) model.groups.forEach(function (g) { g.rows.forEach(function (r) { if (r.previewable) out.push(r); }); }); return out; }
+function pvRow() { return model && model.byKey.get(PV.key) || null; }
+function parentOf(r) {
+  var g = model.groups.find(function (x) { return x.target.id === r.targetId; }); if (!g) return null;
+  var i = g.rows.indexOf(r), sets = g.rows.slice(0, i).filter(function (x) { return x.role === "adset"; });
+  return sets.find(function (x) { return r.refs.indexOf(x.stepId) >= 0; }) || sets[sets.length - 1] || null;
+}
+function pvUrl(u) { var s = httpsUrl(u); try { return s && PV_HOSTS.test(new URL(s).hostname) ? s : null; } catch (e) { return null; } }
+function pvNum(n, lo, hi, d) { return typeof n === "number" && isFinite(n) && n >= lo && n <= hi ? Math.round(n) : d; }
+function previewData(r) {
+  var scope = r.structuredContent && r.structuredContent.workspace || r._meta && r._meta["getmcpads/workspace"];
+  if (scope && typeof scope.id === "string") resultWorkspaceId = scope.id;
+  if (r.isError) throw refusal(r);
+  var looks = function (v) { return !!v && (has(v, "previews") || has(v, "ad")); }, v = obj(r.structuredContent);
+  if (v && looks(obj(v.result))) v = v.result;
+  if (!looks(v)) { var t = arr(r.content).find(function (c) { return c && c.type === "text"; }), p = t ? obj(parseJson(t.text)) : null; if (p && looks(obj(p.result))) p = p.result; if (looks(p)) v = p; }
+  if (!looks(v)) throw new Error("Meta returned no preview for this ad.");
+  return v;
+}
+function readPreview(v) {
+  var out = { status: "", formats: {}, warn: {}, whole: "" }, ad = obj(v.ad);
+  if (ad) out.status = str(ad.effectiveStatus || ad.effective_status);
+  arr(v.previews).forEach(function (p) {
+    p = obj(p); var f = p && str(p.format), url = p && pvUrl(p.url); if (!f || !url) return;
+    var d = PV_SIZE[f] || [335, 450];
+    out.formats[f] = { label: str(p.label, 60) || PV_LABELS[f] || human(f), url: url, width: pvNum(p.width, 160, 1200, d[0]), height: pvNum(p.height, 160, 2000, d[1]) };
+  });
+  var any = Object.keys(out.formats).length;
+  arr(v.warnings).forEach(function (w) {
+    w = obj(w); var area = w && str(w.area), said = w && str(w.message, 400), m = area && area.match(/^ad_preview_(.+)$/); if (!said) return;
+    if (m) { if (!out.formats[m[1]]) out.warn[m[1]] = said; }
+    else if (!any && !out.whole && /^(ad_preview|ad_owner)$/.test(area)) out.whole = said;
+  });
+  if (!any && !out.whole && !Object.keys(out.warn).length) out.whole = "Meta returned no preview for this ad.";
+  return out;
+}
+function pvValue() { var c = PV.cache[PV.key]; return c && c.value || null; }
+function pvLabel(f) { var v = pvValue(), x = v && v.formats[f]; return x ? x.label : PV_LABELS[f] || human(f); }
+function pvWarned(f) { var v = pvValue(); return !!v && !v.whole && !v.formats[f]; }
+
+function pvLoad(key, force) {
+  var r = model && model.byKey.get(key), c = PV.cache[key];
+  if (!r || !S.host.tools) return Promise.resolve();
+  if (!force && c && (c.status === "loading" || c.status === "ok" && Date.now() - c.at < PV_FRESH)) return c.wait || Promise.resolve();
+  var entry = PV.cache[key] = { status: "loading", value: c && c.value || null, at: c && c.at || 0 };
+  entry.wait = tool("meta_get_ad_preview", { adAccountId: r.accountId, adId: r.created, formats: PV_FORMATS.slice() }, previewData).then(function (v) {
+    if (PV.cache[key] === entry) PV.cache[key] = { status: "ok", value: readPreview(v), at: Date.now() };
+  }, function (e) {
+    if (PV.cache[key] === entry) PV.cache[key] = { status: "error", value: entry.value, at: entry.at, error: e && e.message || "Meta did not answer. Nothing was changed." };
+  }).then(function () { if (PV.open && PV.key === key) pvDraw(); });
+  return entry.wait;
+}
+
+function pvBuild() {
+  if (PV.built) return;
+  PV.built = true;
+  var box = $("preview"), nav = el("div", "pv-nav"), back = el("button", "btn ghost pv-back"), step = el("div", "pv-step"), prev = el("button", "btn icon sm"), next = el("button", "btn icon sm");
+  back.type = "button"; back.id = "pv-back"; back.append(icon(ICONS.back), el("span", null, "All ads")); back.addEventListener("click", function () { closePreview(); });
+  step.id = "pv-step";
+  var count = el("span", "pv-count"); count.id = "pv-count"; count.setAttribute("aria-live", "polite");
+  prev.type = next.type = "button"; prev.id = "pv-prev"; next.id = "pv-next";
+  prev.setAttribute("aria-label", "Previous ad"); next.setAttribute("aria-label", "Next ad"); prev.title = "Previous ad"; next.title = "Next ad";
+  prev.appendChild(icon(ICONS.back)); next.appendChild(icon(ICONS.next));
+  prev.addEventListener("click", function () { pvStep(-1); }); next.addEventListener("click", function () { pvStep(1); });
+  step.append(count, prev, next); nav.append(back, step);
+  var head = el("header", "pv-head"), title = el("h2"), meta = el("p", "pv-meta");
+  title.id = "pv-title"; title.tabIndex = -1; meta.id = "pv-meta"; head.append(title, meta);
+  var bar = el("div", "pv-bar"), tabs = el("div", "seg pv-tabs"), pick = el("button", "mbtn pv-pick"), out = el("button", "btn ghost sm pv-out");
+  tabs.id = "pv-tabs"; tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Placement");
+  PV_FORMATS.forEach(function (f) {
+    var t = el("button"); t.type = "button"; t.id = "pv-tab-" + f; t.setAttribute("role", "tab"); t.setAttribute("aria-controls", "pv-stage"); t.setAttribute("data-format", f);
+    t.addEventListener("click", function () { pvChoose(f); });
+    tabs.appendChild(t);
+  });
+  tabs.addEventListener("keydown", function (ev) {
+    var i = PV_FORMATS.indexOf(PV.format), to = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? PV_FORMATS.length - 1 : -2;
+    if (to === -2) return; ev.preventDefault();
+    to = (to + PV_FORMATS.length) % PV_FORMATS.length; pvChoose(PV_FORMATS[to]); $("pv-tab-" + PV_FORMATS[to]).focus();
+  });
+  pick.type = "button"; pick.id = "pv-pick"; pick.setAttribute("aria-haspopup", "listbox"); pick.setAttribute("aria-expanded", "false");
+  pick.addEventListener("click", function () { if (PV.menu) pvMenuClose(true); else pvMenuOpen(); });
+  pick.addEventListener("keydown", function (ev) { if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !PV.menu) { ev.preventDefault(); pvMenuOpen(); } });
+  out.type = "button"; out.id = "pv-out"; out.append(el("span", "pv-out-l", "Open in browser"), icon(ICONS.out));
+  out.addEventListener("click", pvOpenOutside);
+  bar.append(tabs, pick, out);
+  var stage = el("div", "pv-stage"), frames = el("div"), body = el("div"), foot = el("p", "pv-foot");
+  stage.id = "pv-stage"; stage.setAttribute("role", "tabpanel"); stage.tabIndex = -1; frames.id = "pv-frames"; body.id = "pv-body"; body.style.display = "contents"; foot.id = "pv-foot"; foot.setAttribute("aria-live", "polite");
+  stage.append(frames, body, foot);
+  var dock = el("div", "dock pv-dock"), say = el("p", "pv-say"), revise = el("button", "btn");
+  dock.id = "pv-dock"; say.id = "pv-say"; revise.type = "button"; revise.id = "pv-revise"; revise.addEventListener("click", pvRevise);
+  dock.append(say, revise);
+  box.append(nav, head, bar, stage, dock);
+}
+function openPreview(key, from) {
+  if (!state || !model || opened.aside) return;
+  var list = previewables(); if (!list.length) return;
+  if (!list.some(function (r) { return r.key === key; })) key = list[0].key;
+  if (!PV.open) { PV.scroll = { app: $("app").scrollTop, win: window.scrollY || 0 }; PV.back = from || null; }
+  pvBuild();
+  PV.open = true; PV.key = key; PV.keys = list.map(function (r) { return r.key; }); PV.sig = ""; PV.foot = ""; PV.link = "";
+  $("content").setAttribute("data-view", "preview"); $("preview").hidden = false;
+  $("app").scrollTop = 0; if (window.scrollY) window.scrollTo(0, 0);
+  pvLoad(key); pvDraw();
+  $("pv-title").focus({ preventScroll: true });
+}
+function closePreview(restore) {
+  if (!PV.open) return;
+  var key = PV.back && PV.back.key, back = PV.back;
+  PV.open = false; PV.cache = {}; PV.out++; PV.outBusy = false; PV.back = null; PV.said = "";
+  pvMenuClose(false); pvDropFrames();
+  $("content").removeAttribute("data-view"); $("preview").hidden = true;
+  if (restore !== false) {
+    if (PV.scroll) { $("app").scrollTop = PV.scroll.app; window.scrollTo(0, PV.scroll.win); }
+    var to = back && key ? Array.prototype.find.call(document.querySelectorAll("button[data-preview]"), function (b) { return b.getAttribute("data-preview") === key; }) : null;
+    if (!to || to.disabled) to = $("preview-ads");
+    if (to && !to.hidden) to.focus({ preventScroll: true });
+  }
+  floating(); height();
+}
+function pvStep(d) {
+  var i = PV.keys.indexOf(PV.key) + d; if (i < 0 || i >= PV.keys.length) return;
+  PV.key = PV.keys[i]; PV.sig = ""; PV.foot = ""; PV.link = ""; PV.out++; PV.outBusy = false; PV.said = "";
+  pvLoad(PV.key); pvDraw();
+  var a = document.activeElement; if (a && a.disabled) (d > 0 ? $("pv-prev") : $("pv-next")).focus();
+}
+function pvChoose(f) {
+  if (PV.format === f) return;
+  PV.format = f; PV.foot = ""; PV.link = ""; PV.out++; PV.outBusy = false;
+  pvDraw();
+}
+function pvSync() {
+  var keys = previewables().map(function (r) { return r.key; });
+  if (!model.byKey.has(PV.key)) { closePreview(); return; }
+  PV.keys = keys.indexOf(PV.key) >= 0 ? keys : PV.keys;
+  pvDraw();
+}
+function pvDraw() {
+  if (!PV.open) return;
+  var r = pvRow(); if (!r) { closePreview(); return; }
+  var v = pvValue(), i = PV.keys.indexOf(PV.key), parent = parentOf(r);
+  $("pv-count").textContent = (i + 1) + " of " + PV.keys.length; $("pv-step").hidden = PV.keys.length < 2;
+  $("pv-title").textContent = r.name;
+  var meta = el("p");
+  ["Ad", parent && parent.name, "ID " + r.created].filter(Boolean).forEach(function (b, k) { if (k) meta.append(" · "); meta.appendChild(el("span", "nw", b)); });
+  if (v && v.status) { var m = el("span", "mark", PV_STATUS[v.status] || human(v.status)); m.title = "Status on Meta: " + human(v.status); meta.appendChild(m); }
+  patchChildren($("pv-meta"), meta);
+  PV_FORMATS.forEach(function (f) {
+    var t = $("pv-tab-" + f), on = f === PV.format, inner = el("span");
+    if (pvWarned(f)) inner.appendChild(warnDot());
+    inner.append(pvLabel(f));
+    t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+    t.title = pvWarned(f) ? "Meta could not render this placement" : "";
+    patchChildren(t, inner);
+  });
+  var pick = el("span");
+  if (pvWarned(PV.format)) pick.appendChild(warnDot());
+  pick.append(el("span", "lbl", pvLabel(PV.format)), icon(ICONS.down));
+  patchChildren($("pv-pick"), pick);
+  $("pv-pick").setAttribute("aria-label", "Placement: " + pvLabel(PV.format));
+  $("pv-out").setAttribute("aria-label", "Open " + pvLabel(PV.format) + " in browser"); $("pv-out").title = "Open " + pvLabel(PV.format) + " in your browser";
+  pvStage(); pvDock(); pvButtons(); floating(); height();
+}
+function pvButtons() {
+  if (!PV.open) return;
+  var i = PV.keys.indexOf(PV.key), v = pvValue();
+  $("pv-prev").disabled = i <= 0; $("pv-next").disabled = i < 0 || i >= PV.keys.length - 1;
+  $("pv-out").hidden = !S.host.tools || PV.noFrames;
+  $("pv-out").disabled = PV.outBusy || !(v && v.formats[PV.format]);
+  $("pv-out").setAttribute("aria-busy", String(PV.outBusy));
+  $("pv-revise").disabled = !ready;
+}
+function pvDropFrames() { PV.frames = {}; PV.framesFor = ""; PV.sig = ""; var f = $("pv-frames"); if (f) f.replaceChildren(); }
+function pvSkeleton(f) {
+  var sk = el("div", "pv-sk"), story = f === "INSTAGRAM_STORY"; sk.setAttribute("aria-hidden", "true");
+  if (!story) { var h = el("div", "pv-sk-head"), lines = el("div", "pv-sk-lines"); lines.append(el("span", "sk"), el("span", "sk")); h.append(el("span", "sk"), lines); sk.appendChild(h); }
+  sk.appendChild(el("span", "sk pv-sk-media"));
+  if (!story) { var foot = el("div", "pv-sk-foot"); foot.append(el("span", "sk"), el("span", "sk")); sk.appendChild(foot); }
+  return sk;
+}
+function pvBox(f, size) { var box = el("div", "pv-frame"); box.style.width = size[0] + "px"; box.style.height = size[1] + "px"; box.appendChild(pvSkeleton(f)); return box; }
+function pvMakeFrame(f, info, r) {
+  var box = pvBox(f, [info.width, info.height]), frame = document.createElement("iframe");
+  box.setAttribute("data-format", f);
+  frame.title = info.label + " preview of " + r.name; frame.src = info.url;
+  frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+  frame.addEventListener("load", function () { box.setAttribute("data-loaded", "true"); if (PV.open) pvFootDraw(); });
+  box.appendChild(frame); $("pv-frames").appendChild(box); PV.frames[f] = box;
+  return box;
+}
+function pvNote(level, title, body, action) {
+  var n = el("div", "pv-note");
+  if (level) { n.setAttribute("data-level", level); n.appendChild(warnDot()); }
+  n.appendChild(el("p", "pv-nt", title));
+  if (body) n.appendChild(el("p", "pv-nb", body));
+  if (action) n.appendChild(action);
+  return n;
+}
+function pvButton(text, cls, onClick, trailing) { var b = el("button", "btn" + (cls ? " " + cls : "")); b.type = "button"; b.append(el("span", null, text)); if (trailing) b.appendChild(trailing); b.addEventListener("click", onClick); return b; }
+function pvStage() {
+  var stage = $("pv-stage"), r = pvRow(), key = PV.key, f = PV.format, c = PV.cache[key], v = c && c.value, info = v && v.formats[f], label = pvLabel(f);
+  if (PV.framesFor !== key) { pvDropFrames(); PV.framesFor = key; }
+  var size = info ? [info.width, info.height] : PV_SIZE[f], show = null, sig = "", build = null;
+  stage.style.setProperty("--pv-h", size[1] + "px");
+  stage.setAttribute("aria-labelledby", "pv-tab-" + f);
+  if (!PV.noFrames && PV.frames[f]) show = PV.frames[f];
+  else if (!S.host.tools) { sig = "tools"; build = pvNoTools; }
+  else if (c && c.status === "error") { sig = "error|" + c.error; build = function () { return pvNote("warning", "Meta could not show a preview of this ad.", c.error, pvButton("Try again", "", function () { pvLoad(key, true); pvDraw(); })); }; }
+  else if (v && v.whole) { sig = "whole|" + v.whole; build = function () { return pvNote("warning", "Meta could not show a preview of this ad.", v.whole, pvButton("Try again", "", function () { pvLoad(key, true); pvDraw(); })); }; }
+  else if (v && !info) { sig = "warn|" + f + "|" + (v.warn[f] || ""); build = function () { return v.warn[f] ? pvNote("warning", "Meta could not render " + label + " for this ad.", "Meta's reply: " + v.warn[f]) : pvNote("warning", "Meta returned no " + label + " preview for this ad."); }; }
+  else if (PV.noFrames && v) { sig = "out|" + f + "|" + label; build = function () { return pvNote("", "Meta's preview cannot be shown inside the card here.", "It opens in your browser. The link works for a few minutes; this button always fetches a fresh one.", pvButton("Open " + label + " in browser", "primary", pvOpenOutside, icon(ICONS.out))); }; }
+  else if (info && !PV.noFrames && c.status === "ok" && Date.now() - c.at < PV_FRESH) show = pvMakeFrame(f, info, r);
+  else { if (info && !PV.noFrames && c.status !== "loading") pvLoad(key, true); sig = "wait|" + f + "|" + size.join("x"); build = function () { var b = pvBox(f, size); b.setAttribute("data-wait", ""); return b; }; }
+  Array.prototype.forEach.call($("pv-frames").children, function (b) { b.hidden = b !== show; });
+  if (show) sig = "frame|" + f;
+  if (sig !== PV.sig) {
+    var had = $("pv-body").contains(document.activeElement);
+    PV.sig = sig; $("pv-body").replaceChildren(build ? build() : document.createTextNode(""));
+    if (had) stage.focus({ preventScroll: true });
+  }
+  pvFootDraw();
+}
+function pvFootDraw() {
+  var foot = $("pv-foot"), shown = PV.frames[PV.format], waiting = PV.sig.indexOf("wait|") === 0 || PV.sig.indexOf("frame|") === 0 && shown && shown.getAttribute("data-loaded") !== "true";
+  var next = el("p");
+  if (PV.link) { next.append("Open this link in your browser. It works for a few minutes."); var i = el("input", "pv-link"); i.type = "text"; i.readOnly = true; i.value = PV.link; i.setAttribute("aria-label", "Link to the preview on Meta"); i.addEventListener("focus", function () { i.select(); }); next.appendChild(i); }
+  else if (PV.foot) next.append(PV.foot);
+  else if (waiting) next.append("Loading the preview from Meta");
+  else if (shown && PV.sig.indexOf("frame|") === 0) next.append("If Facebook asks about cookies, answer in the preview and the ad appears.");
+  patchChildren(foot, next);
+}
+function pvNoTools() {
+  var r = pvRow(), ask = "Show me Meta's preview links for the ad " + quote(r.name) + " (ID " + r.created + ", account " + r.accountId + ") in Facebook Feed, Instagram Feed and Instagram Stories.";
+  if (S.host.messages) return pvNote("", "This host cannot load Meta's preview from the card.", "Ask " + assistant() + " for the preview links instead.", pvButton("Ask in chat", "", function () { chat(ask).then(function () { PV.foot = "Sent to the conversation."; pvFootDraw(); }, function (e) { PV.foot = e.message; pvFootDraw(); }); }));
+  var n = pvNote("", "This host cannot load Meta's preview from the card.", "Copy this request into the conversation to get the preview links."), t = el("textarea");
+  t.readOnly = true; t.value = "Call meta_get_ad_preview with " + JSON.stringify(Object.assign({ adAccountId: r.accountId, adId: r.created }, resultWorkspaceId ? { workspace_id: resultWorkspaceId } : {})); t.setAttribute("aria-label", "Request to copy into the conversation");
+  n.appendChild(t); return n;
+}
+function pvOpenOutside() {
+  var key = PV.key, f = PV.format, n = ++PV.out;
+  PV.outBusy = true; PV.foot = ""; PV.link = ""; pvButtons(); pvFootDraw();
+  pvLoad(key, true).then(function () {
+    if (n !== PV.out || !PV.open || PV.key !== key || PV.format !== f) return;
+    PV.outBusy = false; pvButtons();
+    var c = PV.cache[key], info = c && c.status === "ok" && c.value.formats[f];
+    if (!info) { if (c && c.status === "error") { PV.foot = c.error; pvFootDraw(); } return; }
+    var show = function () { if (n === PV.out && PV.open) { PV.link = info.url; pvFootDraw(); } };
+    if (!S.host.links) { show(); return; }
+    rpc("ui/open-link", { url: info.url }, 10000).then(function (r) { if (r && r.isError) show(); }, show);
+  });
+}
+function pvDock() {
+  var r = pvRow(), dock = $("pv-dock"); dock.hidden = !r || !canPick(); if (dock.hidden) return;
+  var on = S.sel.has(PV.key), placed = PV.place.get(PV.key), label = pvLabel(PV.format), b = $("pv-revise"), say;
+  if (on) {
+    var seen = placed ? placed.label : label;
+    say = contextOn() ? (S.ctx.state === "attached" ? "This ad and its " + seen + " preview are attached to your next message. Say what to change." : "Sharing with " + assistant() + "…") : PV.said || "This ad is ticked in the list. Say what to change in the conversation.";
+    b.textContent = "Remove"; b.className = "btn ghost";
+  } else {
+    say = contextOn() ? "Revise in chat attaches this ad and its " + label + " preview to your next message." : "Revise in chat sends this ad and its " + label + " preview to the conversation.";
+    b.textContent = "Revise in chat"; b.className = "btn";
+  }
+  $("pv-say").textContent = say;
+}
+function pvRevise() {
+  var key = PV.key; if (!pvRow()) return;
+  if (S.sel.has(key)) { PV.said = ""; toggle(key, false); pvDock(); return; }
+  PV.place.set(key, { format: PV.format, label: pvLabel(PV.format) });
+  toggle(key, true);
+  if (!S.sel.has(key)) { PV.place.delete(key); return; }
+  if (!contextOn() && S.host.messages) {
+    PV.said = "Sending to the conversation…"; pvDock();
+    chat(reviseMessage()).then(function () { PV.said = "Sent to the conversation. Say what to change there."; pvDock(); }, function (e) { PV.said = e.message; pvDock(); });
+  }
+  pvDock();
+}
+function pvMenuOpen() {
+  pvMenuClose(false);
+  var b = $("pv-pick"), at = b.getBoundingClientRect(), pop = el("div", "pop"), list = el("div", "mlist");
+  list.id = "pv-menu"; list.tabIndex = 0; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", "Placement");
+  PV_FORMATS.forEach(function (f) {
+    var o = el("div", "mopt"); o.id = "pv-opt-" + f; o.setAttribute("role", "option"); o.setAttribute("aria-selected", String(f === PV.format));
+    if (pvWarned(f)) o.appendChild(warnDot());
+    o.append(el("span", "ml", pvLabel(f)), icon(ICONS.check, "ck"));
+    o.addEventListener("click", function () { pvMenuClose(true); pvChoose(f); });
+    o.addEventListener("mousemove", function () { pvMenuActive(f); });
+    list.appendChild(o);
+  });
+  list.addEventListener("keydown", function (ev) {
+    var i = PV_FORMATS.indexOf(PV.menu.active);
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); pvMenuActive(PV_FORMATS[(i + (ev.key === "ArrowDown" ? 1 : -1) + PV_FORMATS.length) % PV_FORMATS.length]); }
+    else if (ev.key === "Home" || ev.key === "End") { ev.preventDefault(); pvMenuActive(PV_FORMATS[ev.key === "Home" ? 0 : PV_FORMATS.length - 1]); }
+    else if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); var f = PV.menu.active; pvMenuClose(true); pvChoose(f); }
+    else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); pvMenuClose(true); }
+    else if (ev.key === "Tab") pvMenuClose(false);
+  });
+  pop.appendChild(list); $("pop").appendChild(pop);
+  pop.style.minWidth = Math.round(at.width) + "px"; pop.style.left = Math.round(Math.max(8, at.left)) + "px"; pop.style.top = Math.round(at.bottom + 6) + "px";
+  PV.menu = { active: PV.format }; pvMenuActive(PV.format);
+  b.setAttribute("aria-expanded", "true"); b.setAttribute("aria-controls", "pv-menu");
+  list.focus({ preventScroll: true });
+}
+function pvMenuActive(f) {
+  if (!PV.menu) return; PV.menu.active = f;
+  document.querySelectorAll("#pv-menu .mopt").forEach(function (o) { o.setAttribute("data-active", String(o.id === "pv-opt-" + f)); });
+  $("pv-menu").setAttribute("aria-activedescendant", "pv-opt-" + f);
+}
+function pvMenuClose(focus) {
+  if (!PV.menu) return;
+  PV.menu = null; $("pop").replaceChildren();
+  var b = $("pv-pick"); b.setAttribute("aria-expanded", "false"); b.removeAttribute("aria-controls");
+  if (focus) b.focus({ preventScroll: true });
+}
+function framesFrom(caps) {
+  var csp = obj(obj(caps.sandbox) && caps.sandbox.csp), domains = csp && csp.frameDomains;
+  if (Array.isArray(domains) && !domains.some(function (d) { return /(^|\.|\/)facebook\.com$/.test(String(d)); })) PV.noFrames = true;
+  if (/microsoft|copilot/i.test(S.host.name)) PV.noFrames = true;
+}
+document.addEventListener("securitypolicyviolation", function (ev) {
+  var rule = String(ev.effectiveDirective || ev.violatedDirective || ""), uri = String(ev.blockedURI || "");
+  if (PV.noFrames || !/^(frame-src|child-src|default-src)/.test(rule) || !/facebook\.com/.test(uri)) return;
+  PV.noFrames = true; pvDropFrames(); PV.framesFor = PV.key;
+  if (PV.open) pvDraw();
+});
+document.addEventListener("mousedown", function (ev) { if (PV.menu && !$("pop").contains(ev.target) && !$("pv-pick").contains(ev.target)) pvMenuClose(false); });
+window.addEventListener("resize", function () { pvMenuClose(false); });
+document.addEventListener("keydown", function (ev) {
+  if (ev.key !== "Escape" || !PV.open || ev.defaultPrevented) return;
+  ev.preventDefault();
+  if (PV.menu) pvMenuClose(true); else closePreview();
+});
+$("targets").addEventListener("click", function (ev) {
+  var t = ev.target.closest("[data-preview]"); if (!t || t.disabled) return;
+  openPreview(t.getAttribute("data-preview"), { key: t.getAttribute("data-preview") });
+});
+$("preview-ads").onclick = function () { openPreview("", null); };
+
+
 function applyDisplay(mode) {
   S.host.display = mode; document.documentElement.setAttribute("data-display", mode);
   var label = mode === "fullscreen" ? "Exit full screen" : "Expand"; $("expand").setAttribute("aria-label", label); $("expand").title = label;
@@ -1824,6 +2256,7 @@ function openedBy(ctx) {
   opened.aside = true; return true;
 }
 function stepAside() {
+  closePreview(false);
   if (state) { opened.value = opened.value || state; state = null; }
   clearTimeout(follow.timer); follow.timer = 0; clearTimeout(S.ctx.timer); S.ctx.timer = 0; clearTimeout(retryTimer); S.sel.clear(); S.restore = null;
   KIT.followed($("app"), opened.value ? str(opened.value.title, 160) : "", showHere);
@@ -1859,6 +2292,8 @@ rpc("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "Get MCP 
   S.host.name = str(obj(r.hostInfo) && r.hostInfo.name);
   S.host.tools = !!caps.serverTools;
   S.host.messages = !!caps.message;
+  S.host.links = !!caps.openLinks;
+  framesFrom(caps);
   S.host.openaiMessage = has(exp, "openai/message") && exp["openai/message"] !== null && exp["openai/message"] !== false;
   S.host.context = umc && (umc.text || umc.structuredContent) ? umc : null;
   S.host.openaiContext = !!S.host.context && has(exp, "openai/modelContext") && exp["openai/modelContext"] !== null && exp["openai/modelContext"] !== false;

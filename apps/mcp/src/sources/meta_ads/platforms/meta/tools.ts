@@ -4,6 +4,8 @@ import { z } from "zod";
 import { getBusinessAssets } from "./business-assets.js";
 import { instagramInsightMetrics } from "./organic-insights.js";
 import { metaCreativeMedia, metaImageFileUrl } from "./creative-media.js";
+import { AD_PREVIEW_FORMATS, AD_PREVIEW_LABELS, DEFAULT_AD_PREVIEW_FORMATS, adPreviewFrame } from "./ad-preview.js";
+import { accountIsSelected } from "../../../../account-scope.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { MetaApiException, MetaClient } from "./client.js";
 import { METRIC_CATALOG } from "./metric-catalog.js";
@@ -3369,6 +3371,52 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
         limitations: [
           "source URLs are signed, publicly fetchable download links that expire quickly: use them immediately and re-call this tool for fresh ones.",
           "Videos owned by a Facebook Page (boosted posts) are resolved through the Page's own token when this connection administers the Page; otherwise thumbnails and metadata are returned without the file.",
+        ],
+      });
+    },
+  );
+  server.tool(
+    "meta_get_ad_preview",
+    "Render how an existing Meta ad, or an ad creative, looks in up to four placements (Facebook Feed, Instagram Feed, Stories, Reels...). Read-only. Returns one signed preview URL per placement, a page served by Facebook that opens without a login. Use it to check ads created paused before activating them.",
+    {
+      adAccountId: adAccountIdSchema.describe("Ad account that owns the ad or the creative"),
+      adId: z.string().regex(/^\d+$/).optional().describe("Ad ID to preview. Provide this or creativeId."),
+      creativeId: z.string().regex(/^\d+$/).optional().describe("Ad creative ID to preview, when there is no ad yet. Provide this or adId."),
+      formats: z.array(z.enum(AD_PREVIEW_FORMATS)).min(1).max(4).optional().describe("Placements to render, at most four. Defaults to Facebook Feed, Instagram Feed and Instagram Stories."),
+    },
+    async ({ adAccountId, adId, creativeId, formats }) => {
+      const warnings: MetaWarning[] = [];
+      const account = formatAdAccountId(adAccountId);
+      if (Boolean(adId) === Boolean(creativeId)) {
+        return ok({ previews: [], count: 0, warnings: [{ area: "ad_preview", message: "Provide exactly one of adId or creativeId.", suggestion: "Pass an ad ID from meta_get_campaigns or meta_get_insights at ad level." }] });
+      }
+      if (!accountIsSelected("meta_ads", config.allowedAccountIds, account)) {
+        return ok({ previews: [], count: 0, warnings: [{ area: "ad_preview", message: "This ad account is not selected for this connection.", suggestion: "Choose an ad account returned by meta_list_ad_accounts." }] });
+      }
+      const objectId = (adId ?? creativeId)!;
+      const kind = adId ? "ad" : "creative";
+      const owner = await fetchGraph(client, `${kind}_owner`, graphUrl(client, `/${objectId}`, { fields: adId ? "id,name,account_id,effective_status" : "id,name,account_id" }), warnings, `Verify the ${kind} ID and that the token has ads_read on its ad account.`);
+      if (!owner) return ok({ previews: [], count: 0, warnings });
+      if (typeof owner.account_id !== "string" || formatAdAccountId(owner.account_id) !== account) {
+        return ok({ previews: [], count: 0, warnings: [{ area: "ad_preview", message: `This ${kind} does not belong to ${account}.`, suggestion: "Pass the ad account that owns it." }] });
+      }
+      const requested = [...new Set(formats?.length ? formats : DEFAULT_AD_PREVIEW_FORMATS)];
+      const previews: Array<Record<string, unknown>> = [];
+      for (const format of requested) {
+        const result = await fetchGraph(client, `ad_preview_${format}`, graphUrl(client, `/${objectId}/previews`, { ad_format: format }), warnings, "Meta could not render this placement for this ad. Its creative may not support it.");
+        const frame = adPreviewFrame(dataArray(result)[0]?.body);
+        if (frame) previews.push({ format, label: AD_PREVIEW_LABELS[format], ...frame });
+        else if (result) warnings.push({ area: `ad_preview_${format}`, message: `Meta returned no preview for ${AD_PREVIEW_LABELS[format]}.`, suggestion: "Try another placement supported by this creative." });
+      }
+      return ok({
+        [kind]: { id: objectId, name: typeof owner.name === "string" ? owner.name : undefined, effectiveStatus: typeof owner.effective_status === "string" ? owner.effective_status : undefined },
+        adAccountId: account,
+        previews,
+        count: previews.length,
+        warnings,
+        limitations: [
+          "Preview URLs are signed by Meta and expire after a short time: re-call this tool for fresh ones, never store them.",
+          "A preview shows the ad as Meta renders it for the placement; delivery can still differ with Advantage+ creative enhancements.",
         ],
       });
     },
