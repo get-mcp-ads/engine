@@ -16,7 +16,7 @@ import { LAUNCHER_TOOLS, launcherFileMeta, launcherSchemas, type Target } from "
 import { launcherOptions, pinterestStandardTestAllowed, tiktokStandardTestAllowed } from "./launcher/policy";
 import { launcherWorkspace } from "./launcher/workspace";
 import { resultExample } from "./launcher/result-examples";
-import { conventionsOf } from "./launcher/settings";
+import { conventionsOf, utmOf } from "./launcher/settings";
 import { periodAdUsage, reservedLaunches } from "./launcher/limits";
 import { launchStore } from "./launcher/store";
 import { launchMediaLinks } from "./launcher/media-http";
@@ -109,6 +109,7 @@ import { oneChangeTool } from "./campaign-actions";
 import { ensureClientMemorySchema, recordChange, reasonInput, rulesFor } from "@get-mcp-ads/db/client-memory";
 import { WALL_DEFINITION, WALL_TOOL, WallError, creativeWall, wallArgs } from "./creative-wall";
 import { NAMES_DEFINITION, NAMES_TOOL, NamesError, checkNames, namesArgs, type ConventionLookup } from "./naming-compliance";
+import { DESTINATIONS_DEFINITION, DESTINATIONS_TOOL, DestinationsError, checkDestinations, destinationsArgs, type UtmLookup } from "./ad-destinations";
 import { NAMING_SHEET_TOOLS, callNamingSheet, namingSheetDefinitions } from "./naming-sheet";
 import { AGENCY_BRAND_DEFINITION, AGENCY_BRAND_TOOL, agencyBrand } from "./agency-brand";
 import { sealThumbnail } from "./creative-thumbnails";
@@ -629,6 +630,7 @@ export function gatewayCatalogue() {
     { ...BRAND_TERMS_DEFINITION, inputSchema: workspaceSchema(describeInputSchema(BRAND_TERMS_DEFINITION.inputSchema)), annotations: { ...toolAnnotations(false), ...BRAND_TERMS_DEFINITION.annotations }, outputSchema: RESULT_SCHEMA, platform: "gateway" as const, write: false },
     { ...WALL_DEFINITION, inputSchema: workspaceSchema(describeInputSchema(WALL_DEFINITION.inputSchema)), annotations: { ...toolAnnotations(false), ...WALL_DEFINITION.annotations }, outputSchema: RESULT_SCHEMA, platform: "gateway" as const, write: false },
     { ...NAMES_DEFINITION, inputSchema: workspaceSchema(describeInputSchema(NAMES_DEFINITION.inputSchema)), annotations: { ...toolAnnotations(false), ...NAMES_DEFINITION.annotations }, outputSchema: RESULT_SCHEMA, platform: "gateway" as const, write: false },
+    { ...DESTINATIONS_DEFINITION, inputSchema: workspaceSchema(describeInputSchema(DESTINATIONS_DEFINITION.inputSchema)), annotations: { ...toolAnnotations(false), ...DESTINATIONS_DEFINITION.annotations }, outputSchema: RESULT_SCHEMA, platform: "gateway" as const, write: false },
     { ...AGENCY_BRAND_DEFINITION, inputSchema: workspaceSchema(describeInputSchema(AGENCY_BRAND_DEFINITION.inputSchema)), annotations: { ...toolAnnotations(false), ...AGENCY_BRAND_DEFINITION.annotations }, outputSchema: RESULT_SCHEMA, platform: "gateway" as const, write: false },
     ...namingSheetDefinitions(NAMES_DEFINITION.inputSchema).map((d) => ({ ...d, inputSchema: workspaceSchema(describeInputSchema(d.inputSchema)), annotations: { ...toolAnnotations(!d.annotations.readOnlyHint), ...d.annotations }, outputSchema: RESULT_SCHEMA, platform: "gateway" as const, write: !d.annotations.readOnlyHint })),
     ...chatgptTools().map((t) => ({ ...t, platform: "gateway" as const, write: !t.annotations.readOnlyHint })),
@@ -1142,6 +1144,7 @@ export function preflight(name: string, account: BoundAccount, args: Record<stri
     name === DAILY_TRENDS_TOOL ||
     name === WALL_TOOL ||
     name === NAMES_TOOL ||
+    name === DESTINATIONS_TOOL ||
     (NAMING_SHEET_TOOLS as readonly string[]).includes(name) ||
     name === AGENCY_BRAND_TOOL ||
     name === BRAND_TERMS_TOOL ||
@@ -1358,6 +1361,8 @@ async function callToolInternal(
         ...(!context.launcherBackground && env.LAUNCHER_QUEUE ? {reserve: launch => reserveLaunch(sql, env, account, launch), enqueue: launch => scheduleLaunch(sql, env, account, launch)} : {}),
         mediaUrls: async launch => Object.fromEntries((await launchMediaLinks(launch, account, env)).map(a => [a.id, a.url])),
         conventions: () => conventionsOf(sql, account).catch(() => () => null),
+        pages: (input, init) => fetch(input, init),
+        utms: async () => { const of = await utmOf(sql, account).catch(() => null); return of ? (platform: string, accountId: string) => of(platform, accountId) : () => null; },
         call: async (tool, nativeArgs) => {
           const denied = preflight(tool, account, nativeArgs, env); if (denied) return denied;
           return callTool(tool, nativeArgs, account, sql, env, only, { ui: false });
@@ -1532,6 +1537,29 @@ async function callToolInternal(
     } catch (error) {
       if (error instanceof UpstreamFailure) return error.result;
       if (error instanceof Error && error.message.startsWith("Several client naming conventions")) return fail(error.message);
+      throw error;
+    }
+  }
+  if (name === DESTINATIONS_TOOL) {
+    const parsed = destinationsArgs.safeParse(args);
+    if (!parsed.success) return fail(`Invalid destination check request: ${parsed.error.issues.map(i => `${i.path.join(".")}: ${i.message}`).join(" ")}`);
+    const inner: ToolCall = async (tool, toolArgs) => {
+      const result = await callTool(tool, toolArgs, account, sql, env, only, {ui:false}, context);
+      if (result.isError) throw new UpstreamFailure(result);
+      const first = result.content.find((block) => block.type === "text");
+      let payload: Record<string, unknown>;
+      try { payload = JSON.parse(first?.type === "text" ? first.text : ""); } catch { throw new UpstreamFailure(fail(`${tool} returned an unreadable report.`)); }
+      if (payload?.error || payload?.success === false) throw new UpstreamFailure(fail(`${tool}: ${JSON.stringify(payload?.error ?? payload).slice(0, 300)}`));
+      return payload;
+    };
+    const saved: UtmLookup = async (platform, accountId) => sql ? (await utmOf(sql, account))(platform, accountId) : null;
+    try {
+      const data = await checkDestinations(inner, parsed.data, saved);
+      return {...text(data), structuredContent: data};
+    } catch (error) {
+      if (error instanceof UpstreamFailure) return error.result;
+      if (error instanceof DestinationsError) return fail(error.message);
+      if (error instanceof Error && error.message.startsWith("Several client UTM templates")) return fail(error.message);
       throw error;
     }
   }

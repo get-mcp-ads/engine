@@ -23,6 +23,7 @@ import { LARGE_LAUNCH_ADS, launchUsage } from './limits';
 import { launchAdCount } from './ad-count';
 import { MediaError } from './errors';
 import { applyConvention, type Convention } from './naming-check';
+import { destinationNotes, withClientUtm, type UtmLookup } from './utm';
 import { checkXAccounts } from './x-account';
 import { metaSpecialCategoryNotes } from './meta-special-categories';
 
@@ -41,6 +42,8 @@ export async function launcherWorkspace(toolName: keyof typeof launcherSchemas, 
   explicitContinuation?: boolean;
   usage?: (launch: Launch) => Promise<{ used: number; reserved: boolean }>;
   conventions?: () => Promise<(target: Pick<Target, 'platform' | 'accountId'>) => Convention | null>;
+  utms?: () => Promise<UtmLookup>;
+  pages?: typeof fetch;
 }) {
   const { store, env, account, accessible, only, call } = deps;
   const { name, args: parsed } = { name: toolName, args: launcherSchemas[toolName].parse(raw) } as Request;
@@ -74,11 +77,13 @@ export async function launcherWorkspace(toolName: keyof typeof launcherSchemas, 
     const inputHash = await sha256Hex(canonical(parsed.plan));
     const prior = await store.find(parsed.requestId, inputHash);
     if (prior) { await scope(prior.plan); return shown(launchView(prior), prior); }
-    const bound = await adaptMetaDestinations(await bindNativeMedia(bindAttachments(await named(parsed.plan), parsed.files), call), call, 'fill');
+    const tagged = withClientUtm(await named(parsed.plan), deps.utms ? await deps.utms() : null);
+    const pageNotes = deps.pages ? await destinationNotes(tagged.urls, deps.pages) : [];
+    const bound = await adaptMetaDestinations(await bindNativeMedia(bindAttachments(tagged.plan, parsed.files), call), call, 'fill');
     checkTikTokBudgets(bound);
     await checkTikTokLocations(bound, call);
     const plan = deps.freeze ? await deps.freeze(bound, parsed.requestId) : await importAssets(bound, env); validatePlan(plan);
-    const xNotes = [...await checkXAccounts(plan, call), ...metaSpecialCategoryNotes(plan)];
+    const xNotes = [...await checkXAccounts(plan, call), ...metaSpecialCategoryNotes(plan), ...tagged.notes, ...pageNotes];
     const saved = await store.create(parsed.requestId, inputHash, plan);
     return shown(noted(launchView(saved), xNotes), saved);
   }
@@ -152,7 +157,9 @@ export async function launcherWorkspace(toolName: keyof typeof launcherSchemas, 
       return { ...saved, name: asset.name };
     });
     const created = (target: Target, step: import("./schema").Step) => amending && launch.steps[stepKey(target, step)]?.status === "succeeded";
-    const bound = await adaptMetaDestinations(await bindNativeMedia(bindAttachments(await named({ ...parsed.plan, assets }), parsed.files), call), call, 'fill', created);
+    const tagged = withClientUtm(await named({ ...parsed.plan, assets }), deps.utms ? await deps.utms() : null, created);
+    const pageNotes = deps.pages ? await destinationNotes(tagged.urls, deps.pages) : [];
+    const bound = await adaptMetaDestinations(await bindNativeMedia(bindAttachments(tagged.plan, parsed.files), call), call, 'fill', created);
     checkTikTokBudgets(bound, created);
     await checkTikTokLocations(bound, call, created);
     const requestId = `${launch.requestId}:revision:${launch.revision+1}`;
@@ -164,7 +171,7 @@ export async function launcherWorkspace(toolName: keyof typeof launcherSchemas, 
       plan = { ...bound, assets: bound.assets.map(a => kept.has(a.id) ? a : frozen.assets.find(f => f.id === a.id)!) };
     } else plan = deps.freeze ? await deps.freeze(bound, requestId) : await importAssets(bound, env);
     validatePlan(plan);
-    const xNotes = [...await checkXAccounts(plan, call, created), ...metaSpecialCategoryNotes(plan, created)];
+    const xNotes = [...await checkXAccounts(plan, call, created), ...metaSpecialCategoryNotes(plan, created), ...tagged.notes, ...pageNotes];
     if (amending) { const amended = await store.amend!(launch, plan, amendSteps(launch, plan)); return { ...await shown(noted(launchView(amended), xNotes), amended), nextAction: "Amended revision saved. Created objects are kept and will not be recreated. Show the changes, get the person's approval, then call publish_campaign_launch with this revision and approvalHash." }; }
     const revised = await store.revise(launch, plan);
     return shown(noted(launchView(revised), xNotes), revised);

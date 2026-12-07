@@ -13,6 +13,7 @@ import { executeLaunch, launchView, type ExecuteTool } from "../../src/launcher/
 import { launcherWorkspace } from "../../src/launcher/workspace";
 import { memoryStore, metaPlan } from "./fixtures";
 import type { Sql } from "../../src/db";
+const providerCalls = (spy: { mock: { calls: unknown[][] } }) => spy.mock.calls.filter(([input]) => !new URL(input instanceof Request ? input.url : String(input)).hostname.endsWith("example.com"));
 
 const clients: Client[] = [];
 afterEach(async () => { await Promise.all(clients.splice(0).map(c => c.close())); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); });
@@ -64,7 +65,7 @@ it("returns a saved launch view once, valid for strict outputSchema clients", as
   expect(opened.id).toBe(draft.id);
   const cancelled = expectSingleView(await client.callTool({ name: "cancel_campaign_launch", arguments: { id: draft.id, revision: draft.revision, approvalHash: draft.approvalHash, confirm: true } }));
   expect(cancelled.status).toBe("cancelled");
-  expect(native).not.toHaveBeenCalled();
+  expect(providerCalls(native)).toEqual([]);
 });
 
 it("keeps a Launcher refusal readable at the top level and valid for the envelope", async () => {
@@ -94,7 +95,7 @@ it("sends the model compact JSON for the Launcher's media tools too", async () =
   expect(usage.content[0].text).toBe(compact(usage.content[0].text));
   const { result: _pointer, workspace: _scope, ...view } = usage.structuredContent;
   expect(JSON.parse(usage.content[0].text)).toEqual(view);
-  expect(native).not.toHaveBeenCalled();
+  expect(providerCalls(native)).toEqual([]);
 });
 
 const output = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
