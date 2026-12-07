@@ -3,6 +3,8 @@ import { collect } from "../src/registry";
 import { tiktokPreviewUrl } from "../src/sources/tiktok_ads/platforms/tiktok/ad-preview";
 import { pinterestPreviewUrl } from "../src/sources/pinterest_ads/platforms/pinterest/ad-preview";
 import { googlePreviewResult } from "../src/sources/google_ads/platforms/google-ads/ad-preview";
+import { tiktokCreative, tiktokRender } from "../src/sources/tiktok_ads/platforms/tiktok/ad-render";
+import { metaRender, metaRenderNeeds, metaImagesFrom, metaVideoCover } from "../src/sources/meta_ads/platforms/meta/ad-render";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -66,7 +68,7 @@ describe("tiktok_get_ad_preview", () => {
     expect(payload.previews).toEqual([expect.objectContaining({ format: "TIKTOK_FEED", url: tiktokLink, frameable: true })]);
     expect(payload.ad).toMatchObject({ id: "1800000000000001", kind: "regular" });
     expect(payload.tips).toEqual(["The resolution should be 1280*720 at least."]);
-    expect(calls).toHaveLength(1);
+    expect(calls.filter((c) => c.method === "POST")).toHaveLength(1);
     expect(calls[0].url.pathname).toBe("/open_api/v1.3/creative/ads_preview/create/");
     expect(calls[0].body).toEqual({ advertiser_id: "7990000000000000002", preview_type: "AD", ad_id: "1800000000000001" });
   });
@@ -81,7 +83,8 @@ describe("tiktok_get_ad_preview", () => {
     expect(payload.ad).toMatchObject({ id: "2", kind: "smart_plus", smartPlusAdId: "99" });
     expect(payload.previews).toHaveLength(1);
     expect(payload.warnings).toEqual([]);
-    expect(calls.map((c) => c.url.pathname)).toEqual(["/open_api/v1.3/creative/ads_preview/create/", "/open_api/v1.3/ad/get/", "/open_api/v1.3/smart_plus/ad/preview/"]);
+    expect(calls.slice(0, 3).map((c) => c.url.pathname)).toEqual(["/open_api/v1.3/creative/ads_preview/create/", "/open_api/v1.3/ad/get/", "/open_api/v1.3/smart_plus/ad/preview/"]);
+    expect(calls.filter((c) => c.method === "POST")).toHaveLength(2);
     expect(calls[2].body).toEqual({ advertiser_id: "1", preview_type: "AD", smart_plus_ad_id: "99" });
   });
 
@@ -252,5 +255,134 @@ describe("google_ads_get_ad_preview", () => {
     expect((await run("google_ads", "google_ads_get_ad_preview", config, { customerId: "1234567890" })).warnings[0].message).toContain("exactly one");
     expect((await run("google_ads", "google_ads_get_ad_preview", { ...config, allowedAccountIds: ["1"] }, { customerId: "1234567890", assetGroupId: "1" })).warnings[0].message).toContain("not selected");
     expect(calls.filter((c) => c.url.hostname === "googleads.googleapis.com")).toHaveLength(0);
+  });
+});
+
+const sampleSmartPlus = {
+  smart_plus_ad_id: "1880000000000001",
+  ad_configuration: { identity_id: "d3788d49", identity_type: "BC_AUTH_TT", identity_authorized_bc_id: "7990000000000000003", call_to_action_id: "7700000000000000001" },
+  ad_text_list: [{ ad_text: "Black Friday early access: explore our selection of iconic pieces, up to 50% off." }, { ad_text: "Black Friday early access: browse our fashion and home selection, up to 50% off." }],
+  landing_page_url_list: [{ landing_page_url: "https://www.example.com/t/black-friday-early-access?utm_source=tiktok&utm_id=__CAMPAIGN_ID__&utm_medium=paid" }],
+  creative_list: [
+    { ad_material_id: "1", creative_info: { ad_format: "CATALOG_CAROUSEL" }, smart_plus_creative_id: "1880000000000002" },
+    { ad_material_id: "2", creative_info: { ad_format: "SINGLE_VIDEO", identity_id: "d3788d49", identity_type: "BC_AUTH_TT", image_info: [{ web_uri: "tos-alisg-p-0051c001-sg/oIQe" }], video_info: { video_id: "v10033g50000sample000000000000a1" } }, smart_plus_creative_id: "1880000000000003" },
+  ],
+};
+const sampleVideo = { video_id: "v10033g50000sample000000000000a1", width: 2160, height: 3840, duration: 33.274, video_cover_url: "http://p16-common-sign.tiktokcdn.com/tos-alisg-p-0051c001-sg/oIQe~tplv-noop.image?x-expires=1796591514", preview_url: "https://v16-tt4b.tiktokcdn.com/5e08/video/tos/alisg/x/?mime_type=video_mp4" };
+const sampleIdentity = { display_name: "NorthwindStore", username: "northwind", profile_image_url: "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-avt-0068/733~tplv-tiktokx-cropcenter:100:100.jpeg" };
+
+describe("TikTok drawn preview by Smart+ ad ID", () => {
+  it("draws a Smart+ ad named by its own ID from its first video material", async () => {
+    stub((call) => {
+      const path = call.url.pathname;
+      if (path.endsWith("/creative/ads_preview/create/")) return { code: 40002, message: "Ad does not exist", request_id: "r" };
+      if (path.endsWith("/smart_plus/ad/get/")) return { code: 0, request_id: "r", data: { list: [sampleSmartPlus] } };
+      if (path.endsWith("/ad/get/")) return { code: 0, request_id: "r", data: { list: [] } };
+      if (path.endsWith("/smart_plus/ad/preview/")) return { code: 0, request_id: "r", data: { preview_link: tiktokLink } };
+      if (path.endsWith("/file/video/ad/info/")) return { code: 0, request_id: "r", data: { list: [sampleVideo] } };
+      if (path.endsWith("/identity/info/")) return { code: 0, request_id: "r", data: { identity_info: sampleIdentity } };
+      return { code: 40001, message: "No", request_id: "r" };
+    });
+    const payload = await run("tiktok_ads", "tiktok_get_ad_preview", { accessToken: "x" }, { advertiserId: "7990000000000000002", adId: "1880000000000001" });
+    expect(payload.ad).toMatchObject({ kind: "smart_plus", smartPlusAdId: "1880000000000001" });
+    expect(payload.render).toMatchObject({ kind: "tiktok", mediaType: "video", identity: { username: "northwind" } });
+  });
+});
+
+describe("TikTok drawn preview", () => {
+  it("draws the Smart+ material the ad ID names, from its own video, texts and account", () => {
+    const creative = tiktokCreative({ ad_id: "1880000000000003", smart_plus_ad_id: "1880000000000001", ad_text: "" }, sampleSmartPlus, "1880000000000003")!;
+    expect(creative).toMatchObject({ videoId: "v10033g50000sample000000000000a1", identity: { id: "d3788d49", type: "BC_AUTH_TT", bcId: "7990000000000000003" }, materials: 2 });
+    const render = tiktokRender(creative, { video: sampleVideo, images: [], identity: sampleIdentity })!;
+    expect(render).toMatchObject({
+      kind: "tiktok", mediaType: "video", text: sampleSmartPlus.ad_text_list[0].ad_text,
+      identity: { displayName: "NorthwindStore", username: "northwind" },
+      link: "https://www.example.com/t/black-friday-early-access", domain: "example.com",
+      video: { url: sampleVideo.preview_url, durationSeconds: 33.274, width: 2160, height: 3840 },
+      variants: { texts: 2, media: 2 },
+    });
+    expect(render.cover?.url.startsWith("https://p16-common-sign.tiktokcdn.com/")).toBe(true);
+    expect(render.identity?.avatar).toContain("tiktokcdn-eu.com");
+    expect(render.callToAction).toBeUndefined();
+  });
+
+  it("keeps media off foreign hosts and draws nothing without a picture", () => {
+    const creative = tiktokCreative({ ad_id: "5", ad_text: "Hi", video_id: "v1", call_to_action: "SHOP_NOW", landing_page_url: "https://shop.example/x" }, undefined, "5")!;
+    expect(creative.callToAction).toBe("Shop now");
+    expect(tiktokRender(creative, { video: { video_cover_url: "https://evil.example/c.jpg", preview_url: "https://evil.example/v.mp4" }, images: [] })).toBeNull();
+  });
+
+  it("returns the drawn ad with the TikTok preview", async () => {
+    stub((call) => {
+      const path = call.url.pathname;
+      if (path.endsWith("/creative/ads_preview/create/")) return { code: 40002, message: "Ad does not exist", request_id: "r" };
+      if (path.endsWith("/smart_plus/ad/get/")) return { code: 0, request_id: "r", data: { list: [sampleSmartPlus] } };
+      if (path.endsWith("/ad/get/")) return { code: 0, request_id: "r", data: { list: [{ ad_id: "1880000000000003", smart_plus_ad_id: "1880000000000001" }] } };
+      if (path.endsWith("/smart_plus/ad/preview/")) return { code: 0, request_id: "r", data: { preview_link: tiktokLink } };
+      if (path.endsWith("/file/video/ad/info/")) return { code: 0, request_id: "r", data: { list: [sampleVideo] } };
+      if (path.endsWith("/identity/info/")) return { code: 0, request_id: "r", data: { identity_info: sampleIdentity } };
+      return { code: 40001, message: "No", request_id: "r" };
+    });
+    const payload = await run("tiktok_ads", "tiktok_get_ad_preview", { accessToken: "x" }, { advertiserId: "7990000000000000002", adId: "1880000000000003" });
+    expect(payload.previews).toHaveLength(1);
+    expect(payload.render).toMatchObject({ kind: "tiktok", mediaType: "video", identity: { username: "northwind" } });
+  });
+});
+
+const sampleCreative = {
+  id: "3200000000000001",
+  thumbnail_url: "https://scontent-iad6-1.xx.fbcdn.net/v/t45.1600-4/875926541_n.jpg?stp=p64x64",
+  object_story_spec: { page_id: "100000000000002", instagram_user_id: "17800000000000001" },
+  asset_feed_spec: {
+    images: [{ adlabels: [{ id: "feedImg" }], hash: "fbf5" }, { adlabels: [{ id: "storyImg" }], hash: "96a2" }],
+    bodies: [{ text: "Browse our holiday selection for the best gifts on example.com" }, { text: "Explore the best gift ideas" }],
+    titles: [{ text: "Holidays at Northwind Store" }, { text: "Holiday gift ideas" }],
+    descriptions: [{ text: "The best gift of all" }],
+    call_to_action_types: ["SHOP_NOW"],
+    link_urls: [{ website_url: "https://www.example.com/h/holidays" }],
+    asset_customization_rules: [
+      { customization_spec: { facebook_positions: ["story", "facebook_reels"], instagram_positions: ["story", "reels", "ig_search", "profile_reels"] }, image_label: { id: "storyImg" }, priority: 1 },
+      { customization_spec: { age_min: 13 }, image_label: { id: "feedImg" }, priority: 2 },
+    ],
+  },
+};
+
+describe("Meta drawn preview", () => {
+  it("draws a flexible creative with its feed and vertical images, texts, link and Page", () => {
+    expect(metaRenderNeeds(sampleCreative)).toEqual({ hashes: ["fbf5", "96a2"], videoIds: [], pageId: "100000000000002", instagramId: "17800000000000001" });
+    const images = metaImagesFrom({ data: [
+      { hash: "fbf5", url: "https://scontent.xx.fbcdn.net/v/feed.jpg", width: 1080, height: 1080 },
+      { hash: "96a2", url: "https://scontent.xx.fbcdn.net/v/story.jpg", width: 1080, height: 1920 },
+      { hash: "bad", url: "https://evil.example/x.jpg" },
+    ] });
+    expect(images.size).toBe(2);
+    const render = metaRender(sampleCreative, { images, videos: new Map(), page: { name: "Northwind Store", picture: { data: { url: "https://scontent.xx.fbcdn.net/v/p.jpg" } } }, instagram: { username: "northwind" } })!;
+    expect(render).toMatchObject({
+      kind: "meta", mediaType: "image",
+      page: { name: "Northwind Store", avatar: "https://scontent.xx.fbcdn.net/v/p.jpg" },
+      instagram: { username: "northwind" },
+      primaryText: sampleCreative.asset_feed_spec.bodies[0].text, headline: "Holidays at Northwind Store", description: "The best gift of all",
+      link: "https://www.example.com/h/holidays", domain: "example.com", callToAction: "Shop now",
+      feed: { kind: "image", image: { url: "https://scontent.xx.fbcdn.net/v/feed.jpg", width: 1080, height: 1080 } },
+      vertical: { kind: "image", image: { url: "https://scontent.xx.fbcdn.net/v/story.jpg", width: 1080, height: 1920 } },
+      variants: { primaryTexts: [expect.any(String), expect.any(String)], headlines: [expect.any(String), expect.any(String)], media: 2 },
+    });
+  });
+
+  it("draws a carousel card by card and a video from its cover", () => {
+    const carousel = metaRender({ object_story_spec: { link_data: { message: "Hi", link: "https://shop.example/", call_to_action: { type: "LEARN_MORE" }, child_attachments: [
+      { name: "One", link: "https://shop.example/1", image_hash: "a" }, { name: "Two", picture: "https://scontent.xx.fbcdn.net/v/2.jpg" },
+    ] } } }, { images: new Map([["a", { url: "https://scontent.xx.fbcdn.net/v/1.jpg" }]]), videos: new Map() })!;
+    expect(carousel.mediaType).toBe("carousel");
+    expect(carousel.cards.map((c) => c.headline)).toEqual(["One", "Two"]);
+    expect(carousel.callToAction).toBe("Learn more");
+    const cover = metaVideoCover({ thumbnails: { data: [{ uri: "https://scontent.xx.fbcdn.net/v/s.jpg", width: 100, height: 100 }, { uri: "https://scontent.xx.fbcdn.net/v/p.jpg", width: 720, height: 1280, is_preferred: true }] } });
+    expect(cover?.url).toBe("https://scontent.xx.fbcdn.net/v/p.jpg");
+    const video = metaRender({ object_story_spec: { video_data: { video_id: "9", message: "Watch", title: "T", call_to_action: { type: "SHOP_NOW", value: { link: "https://shop.example/v" } } } } }, { images: new Map(), videos: new Map([["9", cover!]]) })!;
+    expect(video).toMatchObject({ mediaType: "video", feed: { kind: "video", videoId: "9" }, link: "https://shop.example/v", callToAction: "Shop now" });
+  });
+
+  it("never draws a catalog ad as a single product", () => {
+    expect(metaRender({ product_set_id: "1", thumbnail_url: "https://scontent.xx.fbcdn.net/v/p.jpg" }, { images: new Map(), videos: new Map() })).toBeNull();
   });
 });

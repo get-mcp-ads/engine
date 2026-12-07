@@ -169,14 +169,14 @@ function previewHost(m,reply){
   const respond=()=>{
     if(window.previewFail&&window.previewFail[id]){window.previewFail[id]--;reply({structuredContent:{ad:{id:id},adAccountId:args.adAccountId,previews:[],count:0,warnings:[{area:'ad_preview',message:'Meta could not build a preview for this ad right now.',suggestion:'Try again in a minute.'}],limitations:[]}});return;}
     const warn=window.storyWarn===id,previews=args.formats.filter(f=>!(warn&&f==='INSTAGRAM_STORY')).map(f=>({format:f,label:labels[f],url:'https://www.facebook.com/ads/api/preview_iframe.php?d='+id+'&f='+f+'&t='+n,width:size[f][0],height:size[f][1]}));
-    const body={ad:{id:id,effectiveStatus:'CAMPAIGN_PAUSED'},adAccountId:args.adAccountId,previews:previews,count:previews.length,warnings:warn?[{area:'ad_preview_INSTAGRAM_STORY',message:'This creative is not eligible for this placement.'}]:[],limitations:[]};
+    const body={ad:{id:id,effectiveStatus:'CAMPAIGN_PAUSED'},adAccountId:args.adAccountId,...(window.metaRender?{render:window.metaRender}:{}),previews:previews,count:previews.length,warnings:warn?[{area:'ad_preview_INSTAGRAM_STORY',message:'This creative is not eligible for this placement.'}]:[],limitations:[]};
     reply(n%2?{structuredContent:body}:{structuredContent:{result:body}});
   };
   if(window.holdPreview>0){window.holdPreview--;(window.heldPreviews=window.heldPreviews||[]).push(respond);}else respond();
 }
 function otherPreviewHost(m,reply){
   const name=m.params.name,args=m.params.arguments;window.previewSeq=(window.previewSeq||0)+1;const n=window.previewSeq,days=d=>new Date(Date.now()+d*86400000).toISOString();
-  if(name==='tiktok_get_ad_preview'){const body={ad:{id:args.adId,kind:'regular'},adAccountId:args.advertiserId,previews:[{format:'TIKTOK_FEED',label:'TikTok feed',url:'https://ads.tiktok.com/ad_preview_tool?ad_preview_id='+args.adId+'x'+n,frameable:true,expiresAt:days(30)}],count:1,tips:['The resolution should be 1280*720 at least.'],warnings:[],limitations:[]};
+  if(name==='tiktok_get_ad_preview'){const body={ad:{id:args.adId,kind:'regular'},adAccountId:args.advertiserId,...(window.ttRender?{render:window.ttRender}:{}),previews:[{format:'TIKTOK_FEED',label:'TikTok feed',url:'https://ads.tiktok.com/ad_preview_tool?ad_preview_id='+args.adId+'x'+n,frameable:true,expiresAt:days(30)}],count:1,tips:['The resolution should be 1280*720 at least.'],warnings:[],limitations:[]};
     reply({content:[{type:'text',text:JSON.stringify(body)}]});return;}
   if(name==='pinterest_get_ad_preview'){const col=args.adId===window.collectionAd||args.adId===window.pinCollection,pr=window.pinterestFixtures[args.adId];
     if(pr&&!col){const previews=pr.noPage?[]:[{format:'PINTEREST_FEED',label:'Pinterest feed',url:'https://ads.pinterest.com/ad-preview/'+args.adId+'x'+n+'/',frameable:true,expiresAt:days(7)}];
@@ -384,6 +384,7 @@ try {
   const shown=f=>f.locator('.pv-frame:not([hidden]):not([data-wait]) iframe');
   const loaded=f=>f.locator('.pv-frame[data-loaded="true"]:not([hidden])').waitFor();
   const links=p=>p.evaluate(()=>received.filter(x=>x.method==='ui/open-link').map(x=>x.params.url));
+  const choose=async(f,p,fmt,width)=>{if(width>520){await f.locator('#pv-tab-'+fmt).click();return;}await f.locator('#pv-pick').click();await f.locator('#pv-opt-'+fmt).click();await f.locator('#pv-menu').waitFor({state:'detached'});};
   {const {p,f}=await openCreated('max=640&ctx=1');
     assert.equal(await f.locator('#preview-ads').isVisible(),true);
     assert.equal(await f.locator('#preview-ads').getAttribute('class'),'btn primary','Cobalt: the next thing to do');
@@ -503,6 +504,26 @@ try {
     await f.locator('#preview-ads').click();await f.locator('.pv-note .btn.primary').filter({hasText:'Open Facebook Feed in browser'}).waitFor();
     assert.equal(await f.locator('.pv-frame iframe').count(),0,'Microsoft 365 Copilot: no frame is even tried');
     assert.equal(fbHits.length,hits);await p.close();}
+  for(const [theme,width] of [['dark',390],['light',820]]){const hits=fbHits.length,{p,f}=await openCreated('noframes=1',{width,theme,init:()=>{const pic=(n,w,h)=>({url:'https://scontent.xx.fbcdn.net/v/'+n+'.jpg',width:w,height:h});window.metaRender={kind:'meta',mediaType:'image',page:{name:'Linen House'},instagram:{username:'linenhouse'},primaryText:'Spring linen, cut loose.',headline:'Linen, spring 2026',link:'https://example.com/linen',domain:'example.com',callToAction:'Shop now',feed:{kind:'image',image:pic('feed',1080,1080)},vertical:{kind:'image',image:pic('story',1080,1920)},cards:[],variants:{primaryTexts:['Spring linen, cut loose.','Linen that breathes.'],headlines:['Linen, spring 2026'],descriptions:[],media:2}};}});
+    await p.route(/fbcdn\.net/,r=>r.fulfill({contentType:'image/svg+xml',body:LINEN}));
+    await f.locator('#preview-ads').click();await f.locator('.mt-fb .mt-media[data-loaded]').waitFor();
+    assert.equal(fbHits.length,hits,'The blocked frame never reached the network');
+    assert.equal(await f.locator('.mt-fb .mt-who b').innerText(),'Linen House');
+    assert.equal(await f.locator('.mt-fb .mt-av').innerText(),'L','No Page picture: its initial, never a broken image');
+    assert.equal(await f.locator('.mt-fb-cta').innerText(),'Shop now');
+    assert.equal(await f.locator('#pv-out').isHidden(),false,"Meta's own page stays one tap away");
+    assert.match(await f.locator('#pv-mix-text').innerText(),/Meta rotates 2 primary texts for each person\. Shown: primary text 1 of 2\./);
+    assert.equal(await f.locator('body').evaluate(e=>e.scrollWidth<=e.clientWidth),true,'No sideways scroll on the drawn ad at '+width);
+    await p.waitForTimeout(300);await p.screenshot({path:resolve(output,`meta-drawn-feed-${theme}-${width}.png`),fullPage:true});
+    await f.locator('#pv-mix-next').click();assert.equal(await f.locator('.mt-fb .mt-copy p').innerText(),'Linen that breathes.');
+    await choose(f,p,'INSTAGRAM_STORY',width);await f.locator('.mt-story .mt-media[data-loaded]').waitFor();
+    assert.match(await f.locator('.mt-story img').first().getAttribute('src'),/story\.jpg/,'Stories use the vertical image');
+    assert.equal(await f.locator('#pv-mix-next').isHidden(),true,'A story image carries none of the rotating texts');
+    assert.equal(await f.locator('#pv-tab-INSTAGRAM_STORY .dot').count(),0);
+    await p.waitForTimeout(300);await p.screenshot({path:resolve(output,`meta-drawn-story-${theme}-${width}.png`),fullPage:true});
+    await f.locator('#pv-out').click();await p.waitForFunction(()=>received.some(x=>x.method==='ui/open-link'));
+    assert.match((await links(p))[0],/f=INSTAGRAM_STORY/);
+    await p.close();}
   {const {p,f}=await openCreated('',{width:760,init:()=>{window.noTools=true;}});
     await f.locator('#preview-ads').click();await f.locator('.pv-note .pv-nt').filter({hasText:"This host cannot load Meta's preview from the card."}).waitFor();
     assert.match(await f.locator('.pv-note textarea').inputValue(),new RegExp('meta_get_ad_preview.*'+AD.dress));
@@ -621,6 +642,18 @@ try {
     assert.equal(ttHits.length,hits,'The blocked frame never reached the network');
     await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'mixed-tiktok-no-frames-light-760.png'),fullPage:true});
     await p.close();}
+  {const hits=ttHits.length,{p,f}=await openCreated('noframes=1',{s:'mixed',width:390,theme:'dark',init:()=>{window.ttRender={kind:'tiktok',mediaType:'video',identity:{displayName:'Linen House'},text:'Linen, cut loose.',texts:['Linen, cut loose.','Linen that breathes.'],link:'https://example.com/',domain:'example.com',cover:{url:'https://p16-sign.tiktokcdn.com/cover.jpeg',width:1080,height:1920},video:{url:'https://v16.tiktokcdn.com/video/expired.mp4',durationSeconds:15},images:[],variants:{texts:2,media:3}};}});
+    await p.route(/tiktokcdn\.com\/cover/,r=>r.fulfill({contentType:'image/svg+xml',body:LINEN}));
+    await p.route(/tiktokcdn\.com\/video/,r=>r.fulfill({status:403,body:'expired'}));
+    await f.locator('#preview-ads').click();await goTo(f,'FR_Linen_TT_Dress');
+    await f.locator('.mt-gone').waitFor();
+    assert.equal(ttHits.length,hits,'The blocked frame never reached the network');
+    assert.equal(await f.locator('.mt-tplay').count(),0,'An expired video leaves its cover, not a dead play button');
+    assert.equal(await f.locator('.mt-tcta').count(),0,'No call to action is ever invented');
+    assert.match(await f.locator('#pv-mix-text').innerText(),/TikTok rotates 2 texts and 3 creatives in this ad for each person\. Shown: text 1 of 2\. No call to action came back, so none is drawn\./);
+    assert.equal(await f.locator('.mt-tt .mt-av').innerText(),'L');
+    await p.waitForTimeout(300);await p.screenshot({path:resolve(output,'tiktok-drawn-expired-video-dark-390.png'),fullPage:true});
+    await p.close();}
   {const {p,f}=await openCreated('host=copilot',{s:'mixed',width:760});
     await f.locator('#preview-ads').click();await goTo(f,'Linen dress, Pin');
     await f.locator('.pv-note .btn.primary').filter({hasText:'Open Pinterest feed in browser'}).waitFor();
@@ -635,7 +668,6 @@ try {
     assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[]);await p.close();}
   const drawnReady=async f=>{await f.locator('.gx').waitFor();await f.locator('.gx').evaluate(b=>Promise.all([...b.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.addEventListener('load',r);i.addEventListener('error',r);}))));};
   const drawnBroken=f=>f.locator('.gx').evaluate(b=>[...b.querySelectorAll('img')].filter(i=>!i.naturalWidth).map(i=>i.src).concat(b.querySelectorAll('[data-broken]').length?['broken']:[]));
-  const choose=async(f,p,fmt,width)=>{if(width>520){await f.locator('#pv-tab-'+fmt).click();return;}await f.locator('#pv-pick').click();await f.locator('#pv-opt-'+fmt).click();await f.locator('#pv-menu').waitFor({state:'detached'});};
   const BF_VIEWS=[['Black Friday_November_2026_Top','pmax',['GOOGLE_DISCOVER','GOOGLE_YOUTUBE','GOOGLE_DISPLAY','GOOGLE_SEARCH']],['RSA Brand','search',['GOOGLE_SEARCH']],['Favourites, video','video',['GOOGLE_YOUTUBE','GOOGLE_YT_FEED','GOOGLE_SHORTS']],['Black Friday, responsive display','display',['GOOGLE_DISPLAY']],['Black Friday products','shopping',['GOOGLE_FEED']]];
   {const {p,f}=await openCreated('ctx=1',{s:'google',width:760});
     assert.equal(await f.locator('button[data-preview]').count(),5,'The asset group and every created Google ad, Shopping included');

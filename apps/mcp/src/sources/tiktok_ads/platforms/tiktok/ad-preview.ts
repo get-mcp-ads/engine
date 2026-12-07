@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { formatMcpToolError } from "../../core/errors.js";
 import { TikTokApiException, type TikTokClient } from "./client.js";
+import { tiktokCreative, tiktokRender, type TikTokRender } from "./ad-render.js";
 
 type ToolResult = { content: Array<{ type: "text"; text: string }> };
 
@@ -63,10 +64,47 @@ async function smartPlusParent(client: TikTokClient, advertiserId: string, adId:
   }
 }
 
+function query(path: string, params: Record<string, unknown>): string {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined) q.set(k, typeof v === "string" ? v : JSON.stringify(v));
+  return `${path}?${q.toString()}`;
+}
+
+async function quietly(client: TikTokClient, path: string, params: Record<string, unknown>): Promise<Record<string, unknown> | undefined> {
+  try {
+    return record(record(await client.fetchUrl(query(path, params)))?.data);
+  } catch {
+    return undefined;
+  }
+}
+
+const AD_RENDER_FIELDS = ["ad_id", "smart_plus_ad_id", "ad_text", "ad_texts", "call_to_action", "video_id", "image_ids", "identity_id", "identity_type", "identity_authorized_bc_id", "display_name", "landing_page_url"];
+
+async function drawableTikTokAd(client: TikTokClient, advertiserId: string, adId: string, smartPlusHint?: string): Promise<TikTokRender | null> {
+  const adList = (await quietly(client, "/ad/get/", { advertiser_id: advertiserId, fields: AD_RENDER_FIELDS, filtering: { ad_ids: [adId], primary_status: "STATUS_ALL" }, page_size: 10 }))?.list;
+  const ad = Array.isArray(adList) ? adList.map(record).find((r) => String(r?.ad_id ?? "") === adId) : undefined;
+  const smartPlusId = typeof ad?.smart_plus_ad_id === "string" && /^\d+$/.test(ad.smart_plus_ad_id) ? ad.smart_plus_ad_id : smartPlusHint;
+  let smartPlus: Record<string, unknown> | undefined;
+  if (smartPlusId) {
+    const list = (await quietly(client, "/smart_plus/ad/get/", { advertiser_id: advertiserId, filtering: { smart_plus_ad_ids: [smartPlusId] } }))?.list;
+    smartPlus = Array.isArray(list) ? list.map(record).find((r) => String(r?.smart_plus_ad_id ?? "") === smartPlusId) : undefined;
+  }
+  const creative = tiktokCreative(ad, smartPlus, adId);
+  if (!creative) return null;
+  const [videoInfo, imageInfo, identityInfo] = await Promise.all([
+    creative.videoId ? quietly(client, "/file/video/ad/info/", { advertiser_id: advertiserId, video_ids: [creative.videoId] }) : Promise.resolve(undefined),
+    !creative.videoId && creative.imageIds.length ? quietly(client, "/file/image/ad/info/", { advertiser_id: advertiserId, image_ids: creative.imageIds.slice(0, 10) }) : Promise.resolve(undefined),
+    creative.identity ? quietly(client, "/identity/info/", { advertiser_id: advertiserId, identity_id: creative.identity.id, identity_type: creative.identity.type, identity_authorized_bc_id: creative.identity.bcId }) : Promise.resolve(undefined),
+  ]);
+  const video = Array.isArray(videoInfo?.list) ? record(videoInfo.list[0]) : undefined;
+  const images = Array.isArray(imageInfo?.list) ? imageInfo.list.map(record).filter((r): r is Record<string, unknown> => !!r) : [];
+  return tiktokRender(creative, { video, images, identity: record(identityInfo?.identity_info) });
+}
+
 export function registerTikTokAdPreviewTool(server: McpServer, client: TikTokClient, ok: (data: unknown) => ToolResult): void {
   server.tool(
     "tiktok_get_ad_preview",
-    "Render how an existing TikTok ad looks in the TikTok feed, for a regular ad or an upgraded Smart+ ad. Changes nothing on the ad. Returns a shareable preview link served by TikTok, valid for 30 days. Use it to check ads created paused before activating them.",
+    "Render how an existing TikTok ad looks in the TikTok feed, for a regular ad or an upgraded Smart+ ad. Changes nothing on the ad. Returns the ad's own video, cover, text and account ready to draw, plus a shareable preview link served by TikTok, valid for 30 days. Use it to check ads created paused before activating them.",
     {
       advertiserId: z.string().trim().regex(/^\d+$/).describe("Advertiser that owns the ad"),
       adId: z.string().trim().regex(/^\d+$/).describe("Ad ID, or upgraded Smart+ ad ID, to preview"),
@@ -91,6 +129,7 @@ export function registerTikTokAdPreviewTool(server: McpServer, client: TikTokCli
           }
         }
         const url = used ? tiktokPreviewUrl(response) : null;
+        const render = await drawableTikTokAd(client, advertiserId, adId, used === "smart_plus" ? smartPlusId : undefined);
         if (used && !url) warnings.push({ area: "ad_preview", message: "TikTok returned no preview link for this ad." });
         const advice = tips(response);
         const previews = url ? [{
@@ -100,17 +139,19 @@ export function registerTikTokAdPreviewTool(server: McpServer, client: TikTokCli
           frameable: true,
           expiresAt: new Date(Date.now() + PREVIEW_DAYS * 86_400_000).toISOString(),
         }] : [];
-        if (!previews.length && !warnings.some((w) => w.area === "ad_preview")) {
+        if (!previews.length && !render && !warnings.some((w) => w.area === "ad_preview")) {
           warnings.push({ area: "ad_preview", message: "TikTok could not render a preview for this ad.", suggestion: "Check that the ad exists in this advertiser and that the connection has Operator or Admin access to it." });
         }
         return ok({
           ad: { id: adId, kind: used === "smart_plus" ? "smart_plus" : used === "regular" ? "regular" : undefined, smartPlusAdId: used === "smart_plus" ? smartPlusId : undefined },
           adAccountId: advertiserId,
+          ...(render ? { render } : {}),
           previews,
           count: previews.length,
           tips: advice,
-          warnings: previews.length ? [] : warnings,
+          warnings: previews.length || render ? [] : warnings,
           limitations: [
+            "render holds the ad's own video, cover, text, link and TikTok account, ready to draw where TikTok's page cannot be framed; media links are signed and expire.",
             "The link is valid for 30 days and opens without a login for anyone who has it: share it only with intended reviewers.",
             "TikTok renders the ad in its feed; delivery can still differ with Smart+ creative automation.",
           ],
