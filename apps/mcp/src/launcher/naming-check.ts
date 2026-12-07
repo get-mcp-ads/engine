@@ -87,7 +87,23 @@ const anyOf = (values: string[]) => `(?:${[...values].sort((a, b) => b.length - 
 const CODE_TOKENS: Record<string, string> = { platformCode: "platform", objectiveCode: "objective", campaignTypeCode: "campaignType", matchTypeCode: "matchType", budgetLevelCode: "budgetLevel", buyingTypeCode: "buyingType", optimizationCode: "optimization", placementCode: "placement", formatCode: "format", mediaCode: "media" };
 const ALWAYS = new Set(["market", "country", "platformCode", "objectiveCode"]);
 
+export function fieldRequired(naming: PlanNaming, platform: string, key: string) {
+  const spec = naming.fields?.[key];
+  if (spec?.optional) return false;
+  return Boolean(spec?.required || spec?.requiredOn?.includes(platform as never) || ALWAYS.has(key) || (!spec && !builtInToken(key)));
+}
+
 type Slot = { pattern: string; required: boolean };
+
+function shapeOf(name: string, sep: string, parts: number, required: number, keeps: boolean) {
+  const count = name.split(sep).length;
+  if (count === 1 && required > 1) return `: it holds no separator "${sep}", where the template has ${parts} parts and ${required} required`;
+  if (count < required) return `: it has ${count} parts, where the template requires ${required} of its ${parts}`;
+  if (!keeps && count > parts) return `: it has ${count} parts, where the template has ${parts}`;
+  const blank = name.split(sep).find(part => /\s/.test(part.trim()));
+  if (blank) return `: "${blank.trim()}" holds a blank, which no part of a name holds`;
+  return "";
+}
 export type Reading = { ok: boolean; name: string; problems: string[]; aliases: string[]; values?: Record<string, string> };
 
 export function readName(naming: PlanNaming, platform: string, level: NameLevel, name: string): Reading {
@@ -95,8 +111,8 @@ export function readName(naming: PlanNaming, platform: string, level: NameLevel,
   const sep = naming.separator ?? "_";
   const free = sep.length === 1 && sep.trim() ? `[^${esc(sep)}\\s]+` : `(?:(?!${esc(sep)})\\S)+`;
   const fields = naming.fields ?? {};
-  const strict = naming.enforcement === "block";
   const groups: string[] = [];
+  let keeps = false;
   const slots: Slot[] = template.split(sep).filter(s => s !== "").map(segment => {
     let required = false, any = false, last = 0, pattern = "";
     segment.replace(/\{([a-zA-Z0-9_.]+)(?::([A-Z]+))?\}/g, (m, token: string, fmt: string | undefined, at: number) => {
@@ -105,15 +121,15 @@ export function readName(naming: PlanNaming, platform: string, level: NameLevel,
       const key = token.replace(/^attr\./, ""), spec = fields[key];
       const dict = CODE_TOKENS[key] ? naming.codes?.[CODE_TOKENS[key]] : undefined;
       const listed = spec ? [...new Set([...(spec.values ?? []), ...Object.values(spec.valuesBy ?? {}).flat(), ...Object.keys(spec.aliases ?? {})])] : [];
-      const body = spec?.keepSeparator ? "\\S+?"
+      keeps ||= Boolean(spec?.keepSeparator);
+      const body = spec?.keepSeparator ? (/\s/.test(sep) ? `\\S+?(?:${esc(sep)}\\S+?)*` : "\\S+?")
         : listed.length ? anyOf(listed)
         : key === "platformCode" ? esc(naming.codes?.platform?.[platform] ?? platform.toUpperCase())
         : dict && Object.keys(dict).length ? anyOf(Object.values(dict))
         : (key === "start" || key === "end") && fmt ? `\\d{${fmt.length}}`
         : free;
       pattern += `(?<g${groups.length}>${body})`; groups.push(key);
-      const must = spec?.required || spec?.requiredOn?.includes(platform as never) || ALWAYS.has(key) || (!spec && !builtInToken(key) && strict);
-      required ||= Boolean(must) && !spec?.optional;
+      required ||= fieldRequired(naming, platform, key);
       return m;
     });
     pattern += esc(segment.slice(last));
@@ -134,7 +150,7 @@ export function readName(naming: PlanNaming, platform: string, level: NameLevel,
   const match = name.match(new RegExp(`^${body}$`, naming.case === "keep" ? "d" : "di"));
   let written = name;
   let found: Record<string, string> | undefined;
-  if (!match) problems.push(`"${name}" does not follow the template ${template}`);
+  if (!match) problems.push(`"${name}" does not follow the template ${template}${shapeOf(name, sep, slots.length, slots.filter(s => s.required).length, keeps)}`);
   else {
     const values: Record<string, string> = {};
     found = values;

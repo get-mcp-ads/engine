@@ -44,3 +44,31 @@ describe("the name a convention proposes for an old one", () => {
     expect(same).toMatchObject({ name: "FR_GMA_TRA_launch", state: "incomplete" });
   });
 });
+
+describe("the name proposed against a convention of undeclared fields", () => {
+  const DEMO = namingSchema.parse({ campaign: "{platform} | {client} | {phase} | {buying} | {goal} | {market} | {month}", adSet: "{free}", ad: "{free}", separator: " | ", listSeparator: "+", case: "keep", asciiOnly: false, enforcement: "warn", fields: { free: { optional: true, keepSeparator: true } } });
+  const suggest = (name: string, known?: Record<string, string>) => suggestName(DEMO, "meta_ads", "campaign", name, { known });
+
+  it("never drops a segment it read: a blank inside a part is written as a dash, and a word it cannot place is never ready", () => {
+    expect(suggest("META | ACME | Black Friday | AUC | CONV | UK | 202612")).toEqual({ name: "META | ACME | Black-Friday | AUC | CONV | UK | 202612", state: "ready", missing: [] });
+    expect(suggest("META | ACME | BF | AUC | CONV | UK | 202612 | extra")).toMatchObject({ state: "needs_person", unplaced: ["extra"], problems: [expect.stringMatching(/"extra" of the old name has no part of the convention/)] });
+  });
+
+  it("reads BF in a phase's place as a phase, not as Burkina Faso, and a country only at the market's place or as a list of countries", () => {
+    expect(suggest("META | ACME | BF | UK | 202612")).toEqual({ name: "META | ACME | BF | TBD | TBD | UK | 202612", state: "incomplete", missing: ["buying", "goal"] });
+    expect(suggest("Promo_BF_FR")).toMatchObject({ name: "META | TBD | TBD | TBD | TBD | TBD | TBD", state: "needs_person", unplaced: ["Promo", "BF", "FR"] });
+    expect(suggest("RTG_BF_UK-DE_202612")).toMatchObject({ name: "META | TBD | TBD | TBD | TBD | UK-DE | 202612", state: "needs_person", unplaced: ["RTG", "BF"] });
+  });
+
+  it("never puts a name without separators into one part: the account's platform, a known client and a month are kept, the rest needs a person", () => {
+    for (const [name, words] of [
+      ["PROS-RET-ASC-WEB&APP-DPA-All-Products_Group", ["PROS-RET-ASC-WEB&APP-DPA-All-Products", "Group"]], ["RET_ASC_WEB&APP_Winter-Sale", ["RET", "ASC", "WEB&APP", "Winter-Sale"]],
+      ["ASC_WEB&APP_Spring-Push", ["ASC", "WEB&APP", "Spring-Push"]], ["ASC-WEB&APP-DPA-All-Products", ["ASC-WEB&APP-DPA-All-Products"]],
+      ["ASC-WEB&APP-DPA-All-Products_Geo-Test-A", ["ASC-WEB&APP-DPA-All-Products", "Geo-Test-A"]], ["ASC-WEB&APP-DPA-All-Products_Geo-Test-B", ["ASC-WEB&APP-DPA-All-Products", "Geo-Test-B"]],
+    ] as const) {
+      expect(suggest(name), name).toMatchObject({ name: "META | TBD | TBD | TBD | TBD | TBD | TBD", state: "needs_person", missing: ["client", "phase", "buying", "goal", "market", "month"], unplaced: words });
+    }
+    expect(suggest("RET_ASC_Winter-Sale_202611", { client: "ACME" })).toMatchObject({ name: "META | ACME | TBD | TBD | TBD | TBD | 202611", state: "needs_person", missing: ["phase", "buying", "goal", "market"], unplaced: ["RET", "ASC", "Winter-Sale"] });
+  });
+});
+

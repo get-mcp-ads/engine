@@ -99,6 +99,55 @@ describe("names checked against the client's convention", () => {
   });
 });
 
+describe("a convention whose fields are not declared", () => {
+  const DEMO = { campaign: "{platform} | {client} | {phase} | {buying} | {goal} | {market} | {month}", adSet: "{free}", ad: "{free}", separator: " | ", listSeparator: "+", case: "keep", asciiOnly: false, enforcement: "warn", codes: {}, custom: {}, fields: { free: { optional: true, keepSeparator: true } } };
+  const SAMPLE = [
+    "PROS-RET-ASC-WEB&APP-DPA-All-Products_Group", "RET_ASC_WEB&APP_Winter-Sale", "ASC_WEB&APP_Spring-Push", "ASC-WEB&APP-DPA-All-Products",
+    "ASC-WEB&APP-DPA-All-Products_Geo-Test-A", "ASC-WEB&APP-DPA-All-Products_Geo-Test-B",
+  ];
+
+  it("never lets one field swallow a name that holds none of the template's separators", async () => {
+    const call = fakeCall(SAMPLE.map((name, i) => campaign(`c${i}`, name, 1000 - i)));
+    for (const enforcement of ["warn", "block"]) {
+      const result = await checkNames(call, { ...ARGS, convention: { ...DEMO, enforcement } as never }, async () => null);
+      expect(result.summary.campaign).toMatchObject({ names: 6, follows: 0, fix: 6 });
+      for (const row of result.rows) {
+        expect(row.verdict).toBe("fix");
+        expect(row.problems).toEqual([expect.stringMatching(/holds no separator " \| ", where the template has 7 parts and 6 required$/)]);
+        expect(row.suggestion).toMatchObject({ name: "META | TBD | TBD | TBD | TBD | TBD | TBD", state: "needs_person", missing: ["client", "phase", "buying", "goal", "market", "month"] });
+      }
+    }
+  });
+
+  it("still passes the names that follow it: several markets, a list, the platform left out", async () => {
+    const follows = ["META | ACME | BF | AUC | CONV | UK-DE-AE | 202612", "META | ACME | BF | AUC | CONV | UK+DE | 202612", "ACME | XMAS | AUC | REACH | FR | 202612"];
+    const fix = { "META | ACME | BF | UK | 202612": /it has 5 parts, where the template requires 6 of its 7/, "META | ACME | BF | AUC | CONV | UK | 202612 | extra": /it has 8 parts, where the template has 7/, "META | ACME | Black Friday | AUC | CONV | UK | 202612": /"Black Friday" holds a blank/ };
+    const call = fakeCall([...follows, ...Object.keys(fix)].map((name, i) => campaign(`c${i}`, name, 10)));
+    const result = await checkNames(call, { ...ARGS, convention: DEMO as never }, async () => null);
+    for (const name of follows) expect(result.rows.find((r) => r.name === name), name).toMatchObject({ verdict: "follows" });
+    for (const [name, problem] of Object.entries(fix)) expect(result.rows.find((r) => r.name === name)!.problems!.join(" "), name).toMatch(problem);
+  });
+
+  it("proposes the client the account's following names carry, or the one its saved profile names", async () => {
+    const call = fakeCall([campaign("c1", "META | ACME | BF | AUC | CONV | UK | 202611", 50), campaign("c2", "RET_ASC_WEB&APP_Winter-Sale", 40)]);
+    const peers = await checkNames(call, { ...ARGS, convention: DEMO as never }, async () => null);
+    expect(peers.rows.find((r) => r.id === "c2")!.suggestion).toMatchObject({ name: "META | ACME | TBD | TBD | TBD | TBD | TBD", state: "needs_person", unplaced: ["RET", "ASC", "WEB&APP", "Winter-Sale"] });
+    const alone = fakeCall([campaign("c2", "RET_ASC_WEB&APP_Winter-Sale", 40)]);
+    const naming = namingSchema.parse(DEMO);
+    expect((await checkNames(alone, ARGS, async () => ({ clientKey: "ACME", naming }))).rows[0].suggestion!.name).toBe("META | ACME | TBD | TBD | TBD | TBD | TBD");
+    expect((await checkNames(alone, ARGS, async () => ({ clientKey: "long-client-name-x", naming }))).rows[0].suggestion!.name).toBe("META | TBD | TBD | TBD | TBD | TBD | TBD");
+  });
+
+  it("reads a free name that keeps a spaced separator inside it", async () => {
+    const call = vi.fn(async (name: string, args: Record<string, unknown>) => {
+      if (name !== "meta_get_insights" || args.level !== "adset") return { data: [] };
+      return { data: [{ adset_id: "s1", adset_name: "Broad_FR | Advantage+", campaign_id: "c1", campaign_name: "x", spend: "5" }, { adset_id: "s2", adset_name: "Broad FR", campaign_id: "c1", campaign_name: "x", spend: "5" }] };
+    });
+    const result = await checkNames(call, { ...ARGS, levels: ["adset"], convention: DEMO as never }, async () => null);
+    expect(result.rows.map((r) => [r.name, r.verdict])).toEqual([["Broad FR", "fix"], ["Broad_FR | Advantage+", "follows"]]);
+  });
+});
+
 describe("check_campaign_names in the catalogues", () => {
   it("is a read-only, titled, discoverable gateway tool, not listed on /mcp", () => {
     const tool = gatewayCatalogue().find((t) => t.name === NAMES_TOOL)!;

@@ -62,17 +62,18 @@ const LEVEL_WORDS: Record<string, [string, string, string]> = {
 };
 const tabTitle = (platform: string, level: (typeof NAMES_LEVELS)[number]) => (LEVEL_WORDS[platform] ?? ["Campaigns", "Ad groups", "Ads"])[NAMES_LEVELS.indexOf(level)];
 const HIDDEN = ["Proposed", "ID", "Level", "Platform", "Account ID", "Details"] as const;
-const PLACEHOLDER = /(^|_)TBD(_|$)/;
+const PLACEHOLDER = new RegExp(`(^|[^A-Za-z0-9])${SUGGESTION_PLACEHOLDER}([^A-Za-z0-9]|$)`);
 const money = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const PART_WORDS: Record<string, string> = { objectiveCode: "objective code", platformCode: "platform code", campaignTypeCode: "campaign type code", matchTypeCode: "match type code" };
 const words = (keys: string[]) => keys.map((k) => PART_WORDS[k] ?? k.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase());
 const and = (list: string[]) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`);
 const note = (r: NameRow) => {
-  const lines = (r.problems ?? []).map((p) => (p.startsWith(`"${r.name}" does not follow the template`) ? "Does not follow the template." : p));
-  const missing = r.suggestion?.state === "incomplete" && r.suggestion.missing.length ? [`Missing ${and(words(r.suggestion.missing))}.`] : [];
+  const lines = (r.problems ?? []).map((p) => (p.startsWith(`"${r.name}" does not follow the template`) ? `Does not follow the template${p.match(/: (?:it holds no separator |it has \d+ parts, |"[^"]*" holds a blank).*$/)?.[0] ?? ""}.` : p));
+  const missing = r.suggestion && r.suggestion.state !== "ready" && r.suggestion.missing.length ? [`Missing ${and(words(r.suggestion.missing))}.`] : [];
+  const unplaced = r.suggestion?.unplaced?.length ? [`Not placed: ${r.suggestion.unplaced.join(", ")}.`] : [];
   const rest = missing.length ? lines.filter((l) => l !== "Does not follow the template.") : lines;
-  return [...missing, ...rest].join(missing.length && rest.length === 1 ? " " : "\n") || null;
+  return [...missing, ...unplaced, ...rest].join(missing.length && !unplaced.length && rest.length === 1 ? " " : "\n") || null;
 };
 const ready = (r: NameRow) => r.verdict === "rewrite" || (r.verdict === "fix" && r.suggestion?.state === "ready");
 
