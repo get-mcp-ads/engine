@@ -503,6 +503,72 @@ textarea{display:block;width:100%;min-height:92px;margin-top:10px;padding:10px 1
 .pv-dock::before{opacity:1}
 .pv-say{flex:1 1 auto;min-width:0;color:var(--muted);font-size:var(--t-sm)}
 .pv-dock .btn{flex:none;min-height:36px;padding:0 14px}
+.pv-mix{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:420px;margin-top:16px;text-align:center}
+.pv-mix[hidden]{display:none}
+.pv-mix p{color:var(--muted);font-size:var(--t-xs);line-height:1.55}
+.pv-mix .btn .ico{width:14px;height:14px}
+.gx{--gx-bg:#fff;--gx-fg:#202124;--gx-mute:#4d5156;--gx-link:#1a0dab;--gx-btn:#0b57d0;--gx-on-btn:#fff;--gx-tone:#e8f0fe;--gx-on-tone:#0b57d0;--gx-media:#f1f3f4;--gx-font:Roboto,Arial,sans-serif;
+  position:relative;flex:none;width:360px;max-width:100%;overflow:hidden;border-radius:var(--r-card);background:var(--gx-bg);box-shadow:var(--edge),var(--lift);color:var(--gx-fg);font:400 14px/20px var(--gx-font);text-align:left;overflow-wrap:anywhere}
+:root[data-theme="dark"] .gx{--gx-bg:#202124;--gx-fg:#e8eaed;--gx-mute:#bdc1c6;--gx-link:#99c3ff;--gx-btn:#a8c7fa;--gx-on-btn:#062e6f;--gx-tone:#394457;--gx-on-tone:#d3e3fd;--gx-media:#303134}
+.gx.gx-yt{--gx-bg:#fff;--gx-fg:#0f0f0f;--gx-mute:#606060;--gx-btn:#065fd4;--gx-on-btn:#fff;--gx-tone:#def1ff;--gx-on-tone:#065fd4;--gx-media:#f2f2f2}
+:root[data-theme="dark"] .gx.gx-yt{--gx-bg:#0f0f0f;--gx-fg:#f1f1f1;--gx-mute:#aaa;--gx-btn:#3ea6ff;--gx-on-btn:#0f0f0f;--gx-tone:#263850;--gx-on-tone:#3ea6ff;--gx-media:#272727}
+:root[data-theme="dark"] .gx.gx-display,.gx.gx-display{--gx-bg:#fff;--gx-fg:#202124;--gx-mute:#5f6368;--gx-btn:#1a73e8;--gx-on-btn:#fff;--gx-media:#f1f3f4;--gx-font:Arial,sans-serif;width:300px}
+.gx p{margin:0}
+.gx-media{position:relative;display:block;width:100%;overflow:hidden;background:var(--gx-media)}
+.gx-media img{display:block;width:100%;height:100%;object-fit:cover}
+.gx-miss{position:absolute;inset:0;display:grid;place-items:center;color:var(--gx-mute);font-size:12px}
+.gx-logo{--s:36px;flex:none;display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .08);overflow:hidden;color:#202124;font:500 calc(var(--s) * .44)/1 var(--gx-font)}
+.gx-logo img{width:100%;height:100%;object-fit:contain}
+.gx-ico{flex:none;width:18px;height:18px;color:var(--gx-mute)}
+.gx-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.gx-one{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx-cta{flex:none;display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:999px;background:var(--gx-btn);color:var(--gx-on-btn);font-size:13px;font-weight:500;line-height:1;white-space:nowrap}
+.gx-search{padding:16px 16px 18px;--gx-font:Arial,sans-serif}
+.gx-spons{margin-bottom:10px!important;font-weight:700}
+.gx-site{display:flex;align-items:center;gap:10px}
+.gx-site .gx-logo{--s:28px}
+.gx-site-t{display:grid;flex:1;min-width:0}
+.gx-site-u{color:var(--gx-mute);font-size:12px;line-height:18px}
+.gx-h{margin-top:12px!important;color:var(--gx-link);font-size:20px;line-height:26px}
+.gx-d{margin-top:8px!important;color:var(--gx-mute);line-height:22px}
+.gx-body{display:grid;gap:6px;padding:12px 16px 14px}
+.gx-t{font-size:16px;line-height:22px;font-weight:500}
+.gx-desc{color:var(--gx-mute)}
+.gx-by{display:flex;align-items:center;gap:8px;margin-top:4px;color:var(--gx-mute);font-size:12px;line-height:16px}
+.gx-by .gx-logo{--s:20px}
+.gx-by .gx-one{flex:1;min-width:0}
+.gx-player{position:relative;aspect-ratio:16/9;background:#000}
+.gx-player .gx-media{height:100%;background:#000}
+.gx-tag{position:absolute;left:8px;bottom:12px;padding:2px 6px;border-radius:4px;background:rgb(0 0 0 / .6);color:#fff;font-size:12px;line-height:16px}
+.gx-skip{position:absolute;right:0;bottom:12px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 14px;border-radius:16px 0 0 16px;background:rgb(0 0 0 / .72);color:#fff;font-size:14px;font-weight:500}
+.gx-skip .ico{width:14px;height:14px}
+.gx-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgb(255 255 255 / .3)}
+.gx-prog::before{content:"";position:absolute;inset:0 auto 0 0;width:28%;background:#fc0}
+.gx-row{display:flex;align-items:flex-start;gap:12px;padding:12px}
+.gx-col{display:grid;flex:1;min-width:0;gap:2px}
+.gx-col b{font-weight:500}
+.gx-col small{color:var(--gx-mute);font-size:12px;line-height:18px}
+.gx-col small b{color:var(--gx-fg);font-weight:500}
+.gx-row .gx-cta{align-self:center;height:36px;border-radius:18px}
+.gx-ytfeed .gx-col .gx-t{font-size:15px;line-height:21px}
+.gx-wide{display:flex;align-items:center;justify-content:center;height:36px;margin:0 12px 14px;border-radius:18px;background:var(--gx-tone);color:var(--gx-on-tone);font-size:14px;font-weight:500}
+.gx.gx-shorts{width:300px;aspect-ratio:9/16;background:#000;color:#fff}
+.gx-shorts>.gx-media{position:absolute;inset:0;height:100%;background:#000}
+.gx-shorts::after{content:"";position:absolute;inset:42% 0 0;background:linear-gradient(rgb(0 0 0 / 0),rgb(0 0 0 / .78));pointer-events:none}
+.gx-sui{position:absolute;left:12px;right:12px;bottom:14px;z-index:1;display:grid;gap:10px}
+.gx-sby{display:flex;align-items:center;gap:8px;min-width:0;font-weight:500}
+.gx-sby .gx-logo{--s:32px}
+.gx-chip{flex:none;padding:1px 6px;border-radius:4px;background:rgb(255 255 255 / .22);font-size:12px;line-height:18px;font-weight:500}
+.gx-shorts .gx-cta{width:100%;height:36px;border-radius:18px;background:#065fd4;color:#fff;font-size:14px}
+.gx-ad{position:absolute;top:0;right:0;z-index:1;display:flex;gap:1px;padding:2px 3px;border-bottom-left-radius:6px;background:rgb(255 255 255 / .92);color:#00aecd}
+.gx-ad .ico{width:13px;height:13px;stroke-width:1.6}
+.gx-display .gx-body{gap:4px;padding:12px 14px 14px}
+.gx-display .gx-t{font-size:17px;line-height:22px;font-weight:700}
+.gx-dfoot{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--gx-mute);font-size:12px}
+.gx-dfoot .gx-logo{--s:24px}
+.gx-dfoot .gx-one{flex:1;min-width:0}
+.gx-go{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gx-btn);color:var(--gx-on-btn)}
+.pv-sk.pv-sk-text{justify-content:center}
 @media (max-width:520px){
  .state .pv-open{margin-top:4px}
  .pv-step .btn.icon{width:40px;min-height:40px}
@@ -968,6 +1034,7 @@ function expandBatch(target, step) {
     if (role === "ad") { extra.root = body; extra.budget = ""; }
     var e = entity(target, step, role, role === "ad" ? (obj(body.ad) || body) : body, path, extra);
     if (role === "ad" && !e.media.length) { var named = []; assetsInOps(ops, body, named); e.media = named; }
+    if (role === "ad") e.adBody = Object.keys(obj(body.ad) || {}).filter(function (x) { return /Ad$/.test(x); })[0] || "";
     rows.push(e);
   });
   return rows;
@@ -1876,14 +1943,20 @@ var PV_KINDS = {
   pinterest_ads: { name: "Pinterest", tool: "pinterest_get_ad_preview", formats: ["PINTEREST_FEED"], labels: { PINTEREST_FEED: "Pinterest feed" }, size: { PINTEREST_FEED: [320, 520] }, hosts: /^ads\.pinterest\.com$/, frame: /(^|\.|\/)ads\.pinterest\.com$/, fresh: 10 * 60000, life: "7 days", load: true, status: true,
     args: function (r) { return { adAccountId: r.accountId, adId: r.created }; },
     ask: function (r) { return "Show me Pinterest's preview link for the ad " + quote(r.name) + " (ID " + r.created + ", account " + r.accountId + ")."; } },
-  google_ads: { name: "Google", tool: "google_ads_get_ad_preview", formats: ["GOOGLE_PMAX"], labels: { GOOGLE_PMAX: "Google surfaces" }, size: { GOOGLE_PMAX: [340, 0] }, hosts: /^ads\.google\.com$/, frame: null, fresh: 10 * 60000, life: "about 14 days", load: false,
-    args: function (r) { return { customerId: r.accountId, assetGroupId: r.created }; },
-    ask: function (r) { return "Show me Google's preview link for the Performance Max asset group " + quote(r.name) + " (ID " + r.created + ", account " + r.accountId + ")."; },
-    open: "Open Google's preview in browser" }
+  google_ads: { name: "Google", tool: "google_ads_get_ad_preview", formats: ["GOOGLE_SEARCH"], labels: null, size: null, hosts: /^ads\.google\.com$/, frame: null, fresh: 10 * 60000, life: "about 14 days", load: true, drawn: true, outFormat: "GOOGLE_PMAX",
+    args: function (r) { return r.role === "adset" ? { customerId: r.accountId, assetGroupId: r.created } : { customerId: r.accountId, adId: r.created }; },
+    ask: function (r) { return r.role === "adset" ? "Show me how the Performance Max asset group " + quote(r.name) + " (ID " + r.created + ", account " + r.accountId + ") looks on Google's surfaces, from its assets." : "Show me how the Google ad " + quote(r.name) + " (ID " + r.created + ", account " + r.accountId + ") looks, from its assets."; },
+    open: "Open Google's preview" }
 };
+var G_LABELS = { GOOGLE_SEARCH: "Search", GOOGLE_DISCOVER: "Discover", GOOGLE_YOUTUBE: "YouTube in-stream", GOOGLE_YT_FEED: "YouTube feed", GOOGLE_SHORTS: "YouTube Shorts", GOOGLE_DISPLAY: "Display", GOOGLE_FEED: "Shopping", GOOGLE_PMAX: "Google surfaces" };
+var G_SIZE = { GOOGLE_SEARCH: [360, 200], GOOGLE_DISCOVER: [360, 330], GOOGLE_YOUTUBE: [360, 320], GOOGLE_YT_FEED: [360, 350], GOOGLE_SHORTS: [300, 533], GOOGLE_DISPLAY: [300, 440], GOOGLE_FEED: [360, 200] };
+var G_ORDER = { performance_max: ["GOOGLE_DISCOVER", "GOOGLE_YOUTUBE", "GOOGLE_DISPLAY", "GOOGLE_SEARCH"], search: ["GOOGLE_SEARCH"], demand_gen: ["GOOGLE_YOUTUBE", "GOOGLE_YT_FEED", "GOOGLE_SHORTS", "GOOGLE_DISCOVER"], display: ["GOOGLE_DISPLAY"], video: ["GOOGLE_YOUTUBE", "GOOGLE_YT_FEED", "GOOGLE_SHORTS"], feed: ["GOOGLE_FEED"] };
+PV_KINDS.google_ads.labels = G_LABELS; PV_KINDS.google_ads.size = G_SIZE;
 var PV_STATUS = { ACTIVE: "Active", PAUSED: "Paused", CAMPAIGN_PAUSED: "Paused", ADSET_PAUSED: "Paused", PENDING_REVIEW: "In review", IN_PROCESS: "Processing", DISAPPROVED: "Disapproved", WITH_ISSUES: "With issues", ARCHIVED: "Archived", DELETED: "Deleted" };
-var ICONS = { back: "M10 3.5L5.5 8l4.5 4.5", next: "M6 3.5L10.5 8 6 12.5", out: "M6 3.5h6.5V10M12.5 3.5l-9 9", down: "M4 6l4 4 4-4", check: "M3.5 8.5l3 3 6-7", eye: "M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8s-2.4 4.5-6.5 4.5S1.5 8 1.5 8zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" };
-var PV = { built: false, open: false, key: "", keys: [], format: PV_FORMATS[0], formatBy: {}, cache: {}, seq: 0, out: 0, outBusy: false, frames: {}, framesFor: "", sig: "", blocked: {}, back: null, scroll: null, menu: null, place: new Map(), said: "", foot: "", link: "" };
+var ICONS = { back: "M10 3.5L5.5 8l4.5 4.5", next: "M6 3.5L10.5 8 6 12.5", out: "M6 3.5h6.5V10M12.5 3.5l-9 9", down: "M4 6l4 4 4-4", check: "M3.5 8.5l3 3 6-7", eye: "M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8s-2.4 4.5-6.5 4.5S1.5 8 1.5 8zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  mix: "M2.5 5.5h11M11 3l2.5 2.5L11 8M13.5 10.5h-11M5 8l-2.5 2.5L5 13", kebab: "M6.75 3.25a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0zM6.75 8a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0zM6.75 12.75a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0z",
+  skip: "M4 4l6 4-6 4zM11 4h1.5v8H11z", info: "M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zM8 7.25v3.75M8 5v.01", close: "M4.5 4.5l7 7M11.5 4.5l-7 7" };
+var PV = { built: false, open: false, key: "", keys: [], list: PV_FORMATS.slice(), tabsFor: "", format: PV_FORMATS[0], formatBy: {}, cache: {}, seq: 0, out: 0, outBusy: false, frames: {}, framesFor: "", sig: "", blocked: {}, back: null, scroll: null, menu: null, place: new Map(), said: "", foot: "", link: "", mix: 0 };
 
 function icon(d, cls) {
   var s = document.createElementNS(SVG_NS, "svg"), p = document.createElementNS(SVG_NS, "path");
@@ -1893,7 +1966,7 @@ function icon(d, cls) {
 function warnDot() { var d = el("span", "dot"); d.setAttribute("data-level", "warning"); d.setAttribute("aria-hidden", "true"); return d; }
 function canPreview(platform, r) {
   if (!r.created) return false;
-  if (platform === "google_ads") return r.role === "adset" && r.kind === "assetGroupOperation";
+  if (platform === "google_ads") return r.role === "adset" ? r.kind === "assetGroupOperation" : r.role === "ad" && r.kind === "adGroupAdOperation";
   return has(PV_KINDS, platform) && r.role === "ad";
 }
 function previewables() { var out = []; if (model) model.groups.forEach(function (g) { g.rows.forEach(function (r) { if (r.previewable) out.push(r); }); }); return out; }
@@ -1901,8 +1974,31 @@ function pvRow() { return model && model.byKey.get(PV.key) || null; }
 function pvKindOf(r) { return r && PV_KINDS[r.platform] || PV_KINDS.meta_ads; }
 function pvK() { return pvKindOf(pvRow()); }
 function pvNoun(r) { return r && r.role === "adset" ? "asset group" : "ad"; }
-function pvFormatOf(r) { var k = pvKindOf(r), f = r && PV.formatBy[r.platform]; return k.formats.indexOf(f) >= 0 ? f : k.formats[0]; }
-function pvOutOnly(info) { var r = pvRow(), k = pvK(); return !k.frame || !!(r && PV.blocked[r.platform]) || !!info && info.frameable === false; }
+function pvFormatOf(r) { var list = pvList(r), f = r && PV.formatBy[r.platform]; return list.indexOf(f) >= 0 ? f : list[0]; }
+function gGuess(r) {
+  if (r.role === "adset") return "performance_max";
+  var t = str(r.adBody);
+  return /^responsiveSearch/i.test(t) ? "search" : /^responsiveDisplay/i.test(t) ? "display" : /^videoResponsive/i.test(t) ? "video" : /^(shopping|hotel|smartCampaign|app)/i.test(t) ? "feed" : "demand_gen";
+}
+function gVideos(g, ok) { return g.videos.filter(function (v) { return ok.indexOf(v.placement) >= 0; }); }
+function gHas(g, f) {
+  var pics = g.land.length + g.square.length;
+  if (f === "GOOGLE_SEARCH") return g.headlines.length > 0;
+  if (f === "GOOGLE_YOUTUBE") return gVideos(g, ["in_stream", ""]).length > 0;
+  if (f === "GOOGLE_YT_FEED") return gVideos(g, ["in_feed", ""]).length > 0 || pics > 0;
+  if (f === "GOOGLE_SHORTS") return g.portrait.length > 0 || gVideos(g, ["shorts"]).length > 0;
+  if (f === "GOOGLE_DISCOVER") return pics > 0;
+  if (f === "GOOGLE_DISPLAY") return pics + g.portrait.length > 0;
+  return false;
+}
+function pvList(r) {
+  var k = pvKindOf(r); if (!k.drawn || !r) return k.formats;
+  var c = PV.cache[r.key], v = c && c.value, g = v && v.render, kind = g ? g.kind : v && v.feed ? "feed" : gGuess(r), all = G_ORDER[kind] || G_ORDER.demand_gen;
+  if (!g) return all;
+  var ok = all.filter(function (f) { return gHas(g, f); });
+  return ok.length ? ok : all.slice(0, 1);
+}
+function pvOutOnly(info) { var r = pvRow(), k = pvK(); return k.drawn || !k.frame || !!(r && PV.blocked[r.platform]) || !!info && info.frameable === false; }
 function parentOf(r) {
   var g = model.groups.find(function (x) { return x.target.id === r.targetId; }); if (!g) return null;
   var up = r.role === "adset" ? "campaign" : "adset", i = g.rows.indexOf(r), sets = g.rows.slice(0, i).filter(function (x) { return x.role === up; });
@@ -1922,7 +2018,31 @@ function previewReader(k, noun) {
     return v;
   };
 }
+function gRender(x) {
+  x = obj(x); if (!x) return null;
+  var texts = function (a, n) { return arr(a).map(function (s) { return str(s, 300); }).filter(Boolean).slice(0, n); };
+  var img = function (i) { i = obj(i); var u = i && httpsUrl(i.url); return u ? { url: u } : null; };
+  var imgs = function (a) { return arr(a).map(img).filter(Boolean).slice(0, 8); };
+  var im = obj(x.images) || {}, c = obj(x.counts) || {}, host = "";
+  try { host = new URL(httpsUrl(x.finalUrl) || "").hostname.replace(/^www\./, ""); } catch (e) { host = ""; }
+  var g = { kind: has(G_ORDER, str(x.kind)) ? str(x.kind) : "demand_gen", business: str(x.businessName, 60), host: host, display: str(x.displayUrl, 120) || host, cta: str(x.callToAction, 30),
+    headlines: texts(x.headlines, 15), long: texts(x.longHeadlines, 5), descriptions: texts(x.descriptions, 5), logo: img(x.logo), land: imgs(im.landscape), square: imgs(im.square), portrait: imgs(im.portrait),
+    videos: arr(x.videos).map(function (v) { v = obj(v); var id = v && str(v.youtubeId); return id && /^[A-Za-z0-9_-]{6,20}$/.test(id) ? { id: id, thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg", placement: /^(in_feed|in_stream|shorts)$/.test(str(v.placement)) ? v.placement : "" } : null; }).filter(Boolean).slice(0, 6) };
+  g.counts = { headlines: pvNum(c.headlines, 0, 999, g.headlines.length), long: pvNum(c.longHeadlines, 0, 999, g.long.length), descriptions: pvNum(c.descriptions, 0, 999, g.descriptions.length), images: pvNum(c.images, 0, 999, g.land.length + g.square.length + g.portrait.length), videos: pvNum(c.videos, 0, 999, g.videos.length) };
+  return g;
+}
+function readDrawn(v, k, noun) {
+  var out = { status: "", formats: {}, warn: {}, whole: "", tips: [], unsupported: false, render: gRender(v.render), feed: /^(SHOPPING|HOTEL|SMART_CAMPAIGN|APP)_/.test(str(obj(v.ad) && v.ad.type)) };
+  arr(v.previews).forEach(function (p) { p = obj(p); var url = p && str(p.format) === k.outFormat && pvUrl(p.url, k); if (url) out.formats[k.outFormat] = { label: G_LABELS[k.outFormat], url: url, width: 0, height: 0, frameable: false }; });
+  if (!out.render) {
+    var said = [];
+    arr(v.warnings).forEach(function (w) { w = obj(w); var m = w && str(w.message, 400); if (m && !/^ad_preview_shareable$/.test(str(w.area)) && said.indexOf(m) < 0) said.push(m); });
+    out.whole = said.join(" ") || k.name + " returned nothing to draw for this " + noun + ".";
+  }
+  return out;
+}
 function readPreview(v, k, noun) {
+  if (k.drawn) return readDrawn(v, k, noun);
   var out = { status: "", formats: {}, warn: {}, whole: "", tips: [], unsupported: false }, ad = obj(v.ad);
   if (ad) { out.status = str(ad.effectiveStatus || ad.effective_status || (k.status ? ad.status : "")); out.unsupported = /COLLECTION/.test(str(ad.creativeType)); }
   arr(v.previews).forEach(function (p) {
@@ -1952,7 +2072,7 @@ function readPreview(v, k, noun) {
 }
 function pvValue() { var c = PV.cache[PV.key]; return c && c.value || null; }
 function pvLabel(f) { var v = pvValue(), x = v && v.formats[f], k = pvK(); return x ? x.label : k.labels[f] || human(f); }
-function pvWarned(f) { var v = pvValue(); return !!v && !v.whole && !v.formats[f]; }
+function pvWarned(f) { var v = pvValue(); return !!v && !pvK().drawn && !v.whole && !v.formats[f]; }
 
 function pvLoad(key, force) {
   var r = model && model.byKey.get(key), c = PV.cache[key];
@@ -1984,15 +2104,10 @@ function pvBuild() {
   title.id = "pv-title"; title.tabIndex = -1; meta.id = "pv-meta"; head.append(title, meta);
   var bar = el("div", "pv-bar"), tabs = el("div", "seg pv-tabs"), pick = el("button", "mbtn pv-pick"), place = el("p", "pv-place"), out = el("button", "btn ghost sm pv-out");
   tabs.id = "pv-tabs"; tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Placement"); place.id = "pv-place";
-  PV_FORMATS.forEach(function (f) {
-    var t = el("button"); t.type = "button"; t.id = "pv-tab-" + f; t.setAttribute("role", "tab"); t.setAttribute("aria-controls", "pv-stage"); t.setAttribute("data-format", f);
-    t.addEventListener("click", function () { pvChoose(f); });
-    tabs.appendChild(t);
-  });
   tabs.addEventListener("keydown", function (ev) {
-    var i = PV_FORMATS.indexOf(PV.format), to = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? PV_FORMATS.length - 1 : -2;
+    var list = PV.list, i = list.indexOf(PV.format), to = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? list.length - 1 : -2;
     if (to === -2) return; ev.preventDefault();
-    to = (to + PV_FORMATS.length) % PV_FORMATS.length; pvChoose(PV_FORMATS[to]); $("pv-tab-" + PV_FORMATS[to]).focus();
+    to = (to + list.length) % list.length; pvChoose(list[to]); $("pv-tab-" + list[to]).focus();
   });
   pick.type = "button"; pick.id = "pv-pick"; pick.setAttribute("aria-haspopup", "listbox"); pick.setAttribute("aria-expanded", "false");
   pick.addEventListener("click", function () { if (PV.menu) pvMenuClose(true); else pvMenuOpen(); });
@@ -2000,9 +2115,10 @@ function pvBuild() {
   out.type = "button"; out.id = "pv-out"; out.append(el("span", "pv-out-l", "Open in browser"), icon(ICONS.out));
   out.addEventListener("click", pvOpenOutside);
   bar.append(tabs, pick, place, out);
-  var stage = el("div", "pv-stage"), frames = el("div"), body = el("div"), foot = el("p", "pv-foot"), tips = el("div", "pv-tips");
+  var stage = el("div", "pv-stage"), frames = el("div"), body = el("div"), foot = el("p", "pv-foot"), tips = el("div", "pv-tips"), mix = el("div", "pv-mix"), mixText = el("p"), mixBtn = pvButton("Another combination", "ghost sm", function () { PV.mix++; pvStage(); }, null);
   stage.id = "pv-stage"; stage.tabIndex = -1; frames.id = "pv-frames"; body.id = "pv-body"; body.style.display = "contents"; foot.id = "pv-foot"; foot.setAttribute("aria-live", "polite"); tips.id = "pv-tips";
-  stage.append(frames, body, foot, tips);
+  mix.id = "pv-mix"; mix.hidden = true; mixText.id = "pv-mix-text"; mixBtn.id = "pv-mix-next"; mixBtn.insertBefore(icon(ICONS.mix), mixBtn.firstChild); mix.append(mixText, mixBtn);
+  stage.append(frames, body, foot, mix, tips);
   var dock = el("div", "dock pv-dock"), say = el("p", "pv-say"), revise = el("button", "btn");
   dock.id = "pv-dock"; say.id = "pv-say"; revise.type = "button"; revise.id = "pv-revise"; revise.addEventListener("click", pvRevise);
   dock.append(say, revise);
@@ -2014,7 +2130,7 @@ function openPreview(key, from) {
   if (!list.some(function (r) { return r.key === key; })) key = list[0].key;
   if (!PV.open) { PV.scroll = { app: $("app").scrollTop, win: window.scrollY || 0 }; PV.back = from || null; }
   pvBuild();
-  PV.open = true; PV.key = key; PV.keys = list.map(function (r) { return r.key; }); PV.sig = ""; PV.foot = ""; PV.link = "";
+  PV.open = true; PV.key = key; PV.keys = list.map(function (r) { return r.key; }); PV.sig = ""; PV.foot = ""; PV.link = ""; PV.mix = 0;
   PV.format = pvFormatOf(model.byKey.get(key));
   $("content").setAttribute("data-view", "preview"); $("preview").hidden = false;
   $("app").scrollTop = 0; if (window.scrollY) window.scrollTo(0, 0);
@@ -2038,7 +2154,7 @@ function closePreview(restore) {
 }
 function pvStep(d) {
   var i = PV.keys.indexOf(PV.key) + d; if (i < 0 || i >= PV.keys.length) return;
-  PV.key = PV.keys[i]; PV.sig = ""; PV.foot = ""; PV.link = ""; PV.out++; PV.outBusy = false; PV.said = "";
+  PV.key = PV.keys[i]; PV.sig = ""; PV.foot = ""; PV.link = ""; PV.out++; PV.outBusy = false; PV.said = ""; PV.mix = 0;
   PV.format = pvFormatOf(pvRow());
   if (pvK().load) pvLoad(PV.key);
   pvDraw();
@@ -2047,7 +2163,8 @@ function pvStep(d) {
 function pvChoose(f) {
   if (PV.format === f) return;
   var r = pvRow(); if (r) PV.formatBy[r.platform] = f;
-  PV.format = f; PV.foot = ""; PV.link = ""; PV.out++; PV.outBusy = false;
+  PV.format = f; PV.foot = "";
+  if (!pvK().drawn) { PV.link = ""; PV.out++; PV.outBusy = false; }
   pvDraw();
 }
 function pvSync() {
@@ -2060,7 +2177,16 @@ function pvMixed() { var seen = {}; PV.keys.forEach(function (key) { var r = mod
 function pvDraw() {
   if (!PV.open) return;
   var r = pvRow(); if (!r) { closePreview(); return; }
-  var k = pvK(), multi = k.formats.length > 1, v = pvValue(), i = PV.keys.indexOf(PV.key), parent = parentOf(r);
+  var k = pvK(), list = pvList(r), multi = list.length > 1, v = pvValue(), i = PV.keys.indexOf(PV.key), parent = parentOf(r);
+  if (list.indexOf(PV.format) < 0) PV.format = pvFormatOf(r);
+  PV.list = list;
+  if (PV.tabsFor !== list.join()) {
+    PV.tabsFor = list.join(); pvMenuClose(false);
+    var tabs = el("div");
+    list.forEach(function (f) { var t = el("button"); t.type = "button"; t.id = "pv-tab-" + f; t.setAttribute("role", "tab"); t.setAttribute("aria-controls", "pv-stage"); t.setAttribute("data-format", f); t.addEventListener("click", function () { pvChoose(f); }); tabs.appendChild(t); });
+    var refocus = $("pv-tabs").contains(document.activeElement);
+    $("pv-tabs").replaceChildren.apply($("pv-tabs"), Array.prototype.slice.call(tabs.childNodes));
+  }
   $("pv-count").textContent = (i + 1) + " of " + PV.keys.length; $("pv-step").hidden = PV.keys.length < 2;
   $("pv-title").textContent = r.name;
   var meta = el("p");
@@ -2069,7 +2195,7 @@ function pvDraw() {
   patchChildren($("pv-meta"), meta);
   $("pv-tabs").hidden = !multi; $("pv-pick").hidden = !multi; $("pv-place").hidden = multi;
   if (multi) {
-    PV_FORMATS.forEach(function (f) {
+    list.forEach(function (f) {
       var t = $("pv-tab-" + f), on = f === PV.format, inner = el("span");
       if (pvWarned(f)) inner.appendChild(warnDot());
       inner.append(pvLabel(f));
@@ -2082,26 +2208,30 @@ function pvDraw() {
     pick.append(el("span", "lbl", pvLabel(PV.format)), icon(ICONS.down));
     patchChildren($("pv-pick"), pick);
     $("pv-pick").setAttribute("aria-label", "Placement: " + pvLabel(PV.format));
+    if (refocus) $("pv-tab-" + PV.format).focus();
   } else {
     pvMenuClose(false);
     $("pv-place").textContent = pvLabel(PV.format);
   }
-  $("pv-out").setAttribute("aria-label", "Open " + pvLabel(PV.format) + " in browser"); $("pv-out").title = "Open " + pvLabel(PV.format) + " in your browser";
+  var outName = k.drawn ? k.name + "'s preview" : pvLabel(PV.format);
+  $("pv-out").setAttribute("aria-label", "Open " + outName + " in browser"); $("pv-out").title = "Open " + outName + " in your browser";
+  $("pv-out").querySelector(".pv-out-l").textContent = k.drawn ? k.open : "Open in browser";
   pvStage(); pvDock(); pvButtons(); floating(); height();
 }
 function pvButtons() {
   if (!PV.open) return;
   var i = PV.keys.indexOf(PV.key), v = pvValue(), info = v && v.formats[PV.format];
   $("pv-prev").disabled = i <= 0; $("pv-next").disabled = i < 0 || i >= PV.keys.length - 1;
-  $("pv-out").hidden = !S.host.tools || pvOutOnly(info) || !!v && v.unsupported;
-  $("pv-out").disabled = PV.outBusy || !info;
+  if (pvK().drawn) { var share = v && v.formats[pvK().outFormat]; $("pv-out").hidden = !S.host.tools || !share; $("pv-out").disabled = PV.outBusy; }
+  else { $("pv-out").hidden = !S.host.tools || pvOutOnly(info) || !!v && v.unsupported; $("pv-out").disabled = PV.outBusy || !info; }
   $("pv-out").setAttribute("aria-busy", String(PV.outBusy));
   document.querySelectorAll("#pv-body [data-out]").forEach(function (b) { b.setAttribute("aria-busy", String(PV.outBusy)); });
   $("pv-revise").disabled = !ready;
 }
 function pvDropFrames() { PV.frames = {}; PV.framesFor = ""; PV.sig = ""; var f = $("pv-frames"); if (f) f.replaceChildren(); }
 function pvSkeleton(f) {
-  var sk = el("div", "pv-sk"), media = f === "INSTAGRAM_STORY" || f === "TIKTOK_FEED", pin = f === "PINTEREST_FEED"; sk.setAttribute("aria-hidden", "true");
+  var sk = el("div", "pv-sk"), media = f === "INSTAGRAM_STORY" || f === "TIKTOK_FEED" || f === "GOOGLE_SHORTS", pin = f === "PINTEREST_FEED"; sk.setAttribute("aria-hidden", "true");
+  if (f === "GOOGLE_SEARCH" || f === "GOOGLE_FEED") { sk.classList.add("pv-sk-text"); var hd = el("div", "pv-sk-head"), ln = el("div", "pv-sk-lines"), ft = el("div", "pv-sk-foot"); ln.append(el("span", "sk"), el("span", "sk")); hd.append(el("span", "sk"), ln); ft.append(el("span", "sk"), el("span", "sk"), el("span", "sk")); sk.append(hd, ft); return sk; }
   if (!media && !pin) { var h = el("div", "pv-sk-head"), lines = el("div", "pv-sk-lines"); lines.append(el("span", "sk"), el("span", "sk")); h.append(el("span", "sk"), lines); sk.appendChild(h); }
   sk.appendChild(el("span", "sk pv-sk-media"));
   if (!media) { var foot = el("div", "pv-sk-foot"); foot.append(el("span", "sk"), el("span", "sk")); sk.appendChild(foot); }
@@ -2130,6 +2260,7 @@ function pvOutButton(label) { var k = pvK(), b = pvButton(k.open || "Open " + la
 function pvStage() {
   var stage = $("pv-stage"), r = pvRow(), k = pvK(), noun = pvNoun(r), key = PV.key, f = PV.format, c = PV.cache[key], v = c && c.value, info = v && v.formats[f], label = pvLabel(f), out = pvOutOnly(info);
   if (PV.framesFor !== key) { pvDropFrames(); PV.framesFor = key; }
+  if (k.drawn) { pvDrawnStage(stage, r, k, noun, key, f, c, v, label); pvFootDraw(); pvTipsDraw(); return; }
   var size = info ? [info.width, info.height] : k.size[f], show = null, sig = "", build = null;
   var again = function () { if (k.load) { pvLoad(key, true); pvDraw(); } else pvOpenOutside(); };
   stage.style.setProperty("--pv-h", size[1] + "px");
@@ -2155,10 +2286,114 @@ function pvStage() {
   }
   pvFootDraw(); pvTipsDraw();
 }
+function pvDrawnStage(stage, r, k, noun, key, f, c, v, label) {
+  var sig = "", build = null, g = v && v.render;
+  stage.toggleAttribute("data-fit", true);
+  if (PV.list.length > 1) { stage.setAttribute("role", "tabpanel"); stage.setAttribute("aria-labelledby", "pv-tab-" + f); stage.removeAttribute("aria-label"); }
+  else { stage.setAttribute("role", "group"); stage.removeAttribute("aria-labelledby"); stage.setAttribute("aria-label", label + " preview"); }
+  if (!S.host.tools) { sig = "tools|" + r.platform; build = pvNoTools; }
+  else if (g) { sig = "draw|" + key + "|" + f + "|" + PV.mix; build = function () { return gxDraw(f, g, r, label); }; }
+  else if (c && c.status === "error") { sig = "error|" + key + "|" + c.error; build = function () { return pvNote("warning", k.name + " could not read this " + noun + "'s assets.", c.error, pvButton("Try again", "", function () { pvLoad(key, true); pvDraw(); })); }; }
+  else if (v && v.whole && v.feed) { sig = "feed|" + key; build = function () { return pvNote("", k.name + " builds this ad itself.", v.whole); }; }
+  else if (v && v.whole) { sig = "whole|" + key + "|" + v.whole; build = function () { return pvNote("warning", k.name + " could not show this " + noun + ".", v.whole, pvButton("Try again", "", function () { pvLoad(key, true); pvDraw(); })); }; }
+  else { if (!c) pvLoad(key); sig = "wait|" + f; build = function () { var b = pvBox(f, G_SIZE[f] || [360, 360]); b.setAttribute("data-wait", ""); return b; }; }
+  if (sig !== PV.sig) {
+    var had = $("pv-body").contains(document.activeElement);
+    PV.sig = sig; $("pv-body").replaceChildren(build());
+    if (had) stage.focus({ preventScroll: true });
+  }
+}
+function pvMixDraw() {
+  var box = $("pv-mix"), r = pvRow(), k = pvK(), v = pvValue(), g = v && v.render;
+  box.hidden = !k.drawn || !g || PV.sig.indexOf("draw|") !== 0; if (box.hidden) return;
+  var c = g.counts, parts = [[c.headlines, "headline"], [c.long, "long headline"], [c.descriptions, "description"], [c.images, "image"], [c.videos, "video"]].filter(function (x) { return x[0] > 0; }).map(function (x) { return x[0] + " " + x[1] + (x[0] === 1 ? "" : "s"); });
+  var from = parts.length ? "Drawn from this " + pvNoun(r) + "'s " + (parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0]) + "." : "Drawn from this " + pvNoun(r) + "'s assets.";
+  $("pv-mix-text").textContent = from + " " + k.name + " combines them differently on each surface.";
+  $("pv-mix-next").hidden = !gxMixes(g, PV.format);
+}
+function gxMixes(g, f) {
+  var first = function (lists) { for (var n = 0; n < lists.length; n++) if (lists[n].length) return lists[n].length; return 0; };
+  var heads = Math.max(g.headlines.length, g.long.length), copy = heads > 1 || g.descriptions.length > 1;
+  if (f === "GOOGLE_SEARCH") return g.headlines.length > 3 || g.descriptions.length > 2;
+  if (f === "GOOGLE_DISCOVER") return copy || first([g.land, g.square]) > 1;
+  if (f === "GOOGLE_YOUTUBE") return heads > 1 || gVideos(g, ["in_stream", ""]).length > 1;
+  if (f === "GOOGLE_YT_FEED") return heads > 1 || first([gVideos(g, ["in_feed", ""]), g.land, g.square]) > 1;
+  if (f === "GOOGLE_SHORTS") return heads > 1 || first([gVideos(g, ["shorts"]), g.portrait]) > 1;
+  return copy || first([g.square, g.land, g.portrait]) > 1;
+}
+function gxPick(a, i) { return a && a.length ? a[i % a.length] : null; }
+function gxRun(a, from, n) { var out = []; for (var j = 0; j < Math.min(n, a.length); j++) out.push(a[(from + j) % a.length]); return out; }
+function gxImg(src, ratio) {
+  var box = el("span", "gx-media"), u = httpsUrl(src);
+  if (ratio) box.style.aspectRatio = ratio;
+  var miss = function () { box.setAttribute("data-broken", ""); box.replaceChildren(el("span", "gx-miss", "Image not available")); };
+  if (!u) { miss(); return box; }
+  var img = el("img"); img.alt = ""; img.decoding = "async"; img.referrerPolicy = "no-referrer"; img.src = u;
+  img.addEventListener("error", miss); box.appendChild(img); return box;
+}
+function gxLogo(g, name, size) {
+  var box = el("span", "gx-logo"); box.style.setProperty("--s", size + "px"); box.setAttribute("aria-hidden", "true");
+  var initial = function () { box.replaceChildren(document.createTextNode((str(name).match(/[\p{L}\p{N}]/u) || ["·"])[0].toUpperCase())); };
+  if (g.logo) { var img = el("img"); img.alt = ""; img.decoding = "async"; img.referrerPolicy = "no-referrer"; img.src = g.logo.url; img.addEventListener("error", initial); box.appendChild(img); } else initial();
+  return box;
+}
+function gxIcon(d, cls) { return icon(d, cls); }
+function gxDraw(f, g, r, label) {
+  var i = PV.mix, name = g.business || g.host || r.name, head = gxPick(g.headlines, i) || gxPick(g.long, i) || "", long = gxPick(g.long, i) || head, desc = gxPick(g.descriptions, i) || "", box;
+  var pics = function (order) { for (var n = 0; n < order.length; n++) if (order[n][0].length) return { url: gxPick(order[n][0], i).url, ratio: order[n][1] }; return null; };
+  var vid = function (ok) { var l = gVideos(g, ok); return gxPick(l.length ? l : [], i); };
+  if (f === "GOOGLE_SEARCH") {
+    box = el("div", "gx gx-search"); box.appendChild(el("p", "gx-spons", "Sponsored"));
+    var site = el("div", "gx-site"), st = el("span", "gx-site-t");
+    st.append(el("span", "gx-one", name), el("span", "gx-site-u gx-one", g.display || g.host));
+    site.append(gxLogo(g, name, 28), st, gxIcon(ICONS.kebab, "solid gx-ico")); box.appendChild(site);
+    box.appendChild(el("p", "gx-h", gxRun(g.headlines, i * 3, 3).join(" | ")));
+    var ds = gxRun(g.descriptions, i * 2, 2); if (ds.length) box.appendChild(el("p", "gx-d", ds.join(" ")));
+  } else if (f === "GOOGLE_DISCOVER") {
+    box = el("div", "gx gx-discover"); var dp = pics([[g.land, "1.91"], [g.square, "1"]]);
+    if (dp) box.appendChild(gxImg(dp.url, dp.ratio));
+    var db = el("div", "gx-body"); db.appendChild(el("p", "gx-t gx-clamp", head)); if (desc) db.appendChild(el("p", "gx-desc gx-clamp", desc));
+    var by = el("div", "gx-by"); by.append(gxLogo(g, name, 20), el("span", "gx-one", "Sponsored · " + name)); if (g.cta) by.appendChild(el("span", "gx-cta", g.cta));
+    db.appendChild(by); box.appendChild(db);
+  } else if (f === "GOOGLE_YOUTUBE") {
+    box = el("div", "gx gx-yt"); var pv = el("div", "gx-player"), v = vid(["in_stream", ""]);
+    pv.appendChild(gxImg(v ? v.thumb : "", ""));
+    var skip = el("span", "gx-skip"); skip.append("Skip", gxIcon(ICONS.skip, "solid"));
+    pv.append(el("span", "gx-tag", "Sponsored"), skip, el("span", "gx-prog")); box.appendChild(pv);
+    var row = el("div", "gx-row"), col = el("span", "gx-col"), meta = el("small", "gx-one");
+    meta.append(el("b", null, "Sponsored"), " · " + (g.display || name)); col.append(el("b", "gx-clamp", head), meta);
+    row.append(gxLogo(g, name, 36), col); if (g.cta) row.appendChild(el("span", "gx-cta", g.cta)); box.appendChild(row);
+  } else if (f === "GOOGLE_YT_FEED") {
+    box = el("div", "gx gx-yt gx-ytfeed"); var fv = vid(["in_feed", ""]), fp = fv ? { url: fv.thumb, ratio: "16/9" } : pics([[g.land, "16/9"], [g.square, "16/9"]]);
+    if (fp) box.appendChild(gxImg(fp.url, fp.ratio));
+    var frow = el("div", "gx-row"), fcol = el("span", "gx-col"), fmeta = el("small", "gx-one");
+    fmeta.append(el("b", null, "Sponsored"), " · " + name); fcol.append(el("span", "gx-t gx-clamp", long), fmeta);
+    frow.append(gxLogo(g, name, 36), fcol, gxIcon(ICONS.kebab, "solid gx-ico")); box.appendChild(frow);
+    if (g.cta) box.appendChild(el("span", "gx-wide", g.cta));
+  } else if (f === "GOOGLE_SHORTS") {
+    box = el("div", "gx gx-yt gx-shorts"); var sv = vid(["shorts"]), sp = sv ? { url: sv.thumb } : g.portrait.length ? { url: gxPick(g.portrait, i).url } : null;
+    box.appendChild(gxImg(sp ? sp.url : "", ""));
+    var ui = el("div", "gx-sui"), sby = el("div", "gx-sby");
+    sby.append(gxLogo(g, name, 32), el("span", "gx-one", name), el("span", "gx-chip", "Sponsored"));
+    ui.append(sby, el("p", "gx-clamp", head)); if (g.cta) ui.appendChild(el("span", "gx-cta", g.cta)); box.appendChild(ui);
+  } else {
+    box = el("div", "gx gx-display"); var xp = pics([[g.square, "1"], [g.land, "1.91"], [g.portrait, "4/5"]]), wrap = el("div"), mark = el("span", "gx-ad");
+    wrap.style.position = "relative"; mark.setAttribute("aria-hidden", "true"); mark.append(gxIcon(ICONS.info), gxIcon(ICONS.close));
+    wrap.append(gxImg(xp ? xp.url : "", xp ? xp.ratio : "1.91"), mark); box.appendChild(wrap);
+    var xb = el("div", "gx-body"); xb.appendChild(el("p", "gx-t gx-clamp", long)); if (desc) xb.appendChild(el("p", "gx-desc gx-clamp", desc));
+    var xf = el("div", "gx-dfoot"); xf.append(gxLogo(g, name, 24), el("span", "gx-one", name));
+    if (g.cta) xf.appendChild(el("span", "gx-cta", g.cta)); else { var go = el("span", "gx-go"); go.appendChild(gxIcon(ICONS.next)); xf.appendChild(go); }
+    xb.appendChild(xf); box.appendChild(xb);
+  }
+  box.setAttribute("data-surface", f);
+  return box;
+}
 function pvFootDraw() {
   var foot = $("pv-foot"), k = pvK(), shown = PV.frames[PV.format], waiting = PV.sig.indexOf("wait|") === 0 || PV.sig.indexOf("frame|") === 0 && shown && shown.getAttribute("data-loaded") !== "true";
   var next = el("p");
-  if (PV.link) { next.append("Open this link in your browser. It works for " + k.life + "."); var i = el("input", "pv-link"); i.type = "text"; i.readOnly = true; i.value = PV.link; i.setAttribute("aria-label", "Link to the preview on " + k.name); i.addEventListener("focus", function () { i.select(); }); next.appendChild(i); }
+  pvMixDraw();
+  if (k.drawn && waiting && !PV.link && !PV.foot) next.append("Reading this " + pvNoun(pvRow()) + "'s assets from " + k.name);
+  else if (PV.link) { next.append("Open this link in your browser. It works for " + k.life + "."); var i = el("input", "pv-link"); i.type = "text"; i.readOnly = true; i.value = PV.link; i.setAttribute("aria-label", "Link to the preview on " + k.name); i.addEventListener("focus", function () { i.select(); }); next.appendChild(i); }
   else if (PV.foot) next.append(PV.foot);
   else if (waiting) next.append("Loading the preview from " + k.name);
   else if (shown && PV.sig.indexOf("frame|") === 0 && k.framed) next.append(k.framed);
@@ -2175,20 +2410,27 @@ function pvTipsDraw() {
 }
 function pvNoTools() {
   var r = pvRow(), k = pvK(), ask = k.ask(r);
+  if (k.drawn) {
+    if (S.host.messages) return pvNote("", "This host cannot read the " + pvNoun(r) + "'s assets from the card.", "Ask " + assistant() + " to show them instead.", pvButton("Ask in chat", "", function () { chat(ask).then(function () { PV.foot = "Sent to the conversation."; pvFootDraw(); }, function (e) { PV.foot = e.message; pvFootDraw(); }); }));
+    var gn = pvNote("", "This host cannot read the " + pvNoun(r) + "'s assets from the card.", "Copy this request into the conversation to see them."), gt = el("textarea");
+    gt.readOnly = true; gt.value = "Call " + k.tool + " with " + JSON.stringify(Object.assign(k.args(r), resultWorkspaceId ? { workspace_id: resultWorkspaceId } : {})); gt.setAttribute("aria-label", "Request to copy into the conversation");
+    gn.appendChild(gt); return gn;
+  }
   if (S.host.messages) return pvNote("", "This host cannot load " + k.name + "'s preview from the card.", "Ask " + assistant() + " for the preview " + (k.formats.length > 1 ? "links" : "link") + " instead.", pvButton("Ask in chat", "", function () { chat(ask).then(function () { PV.foot = "Sent to the conversation."; pvFootDraw(); }, function (e) { PV.foot = e.message; pvFootDraw(); }); }));
   var n = pvNote("", "This host cannot load " + k.name + "'s preview from the card.", "Copy this request into the conversation to get the preview " + (k.formats.length > 1 ? "links" : "link") + "."), t = el("textarea");
   t.readOnly = true; t.value = "Call " + k.tool + " with " + JSON.stringify(Object.assign((k.copy || k.args)(r), resultWorkspaceId ? { workspace_id: resultWorkspaceId } : {})); t.setAttribute("aria-label", "Request to copy into the conversation");
   n.appendChild(t); return n;
 }
 function pvOpenOutside() {
-  if (PV.outBusy && !pvK().load) return;
-  var key = PV.key, f = PV.format, n = ++PV.out;
+  var k = pvK();
+  if (PV.outBusy && (!k.load || k.drawn)) return;
+  var key = PV.key, f = k.drawn ? k.outFormat : PV.format, n = ++PV.out;
   PV.outBusy = true; PV.foot = ""; PV.link = ""; pvButtons(); pvFootDraw();
   pvLoad(key, true).then(function () {
-    if (n !== PV.out || !PV.open || PV.key !== key || PV.format !== f) return;
+    if (n !== PV.out || !PV.open || PV.key !== key || !k.drawn && PV.format !== f) return;
     PV.outBusy = false; pvButtons();
     var c = PV.cache[key], info = c && c.status === "ok" && c.value.formats[f];
-    if (!info) { if (c && c.status === "error") { PV.foot = c.error; pvFootDraw(); } return; }
+    if (!info) { if (c && c.status === "error") { PV.foot = c.error; pvFootDraw(); } else if (k.drawn) { PV.foot = k.name + " did not return its preview page this time."; pvFootDraw(); } return; }
     var show = function () { if (n === PV.out && PV.open) { PV.link = info.url; pvFootDraw(); } };
     if (!S.host.links) { show(); return; }
     rpc("ui/open-link", { url: info.url }, 10000).then(function (r) { if (r && r.isError) show(); }, show);
@@ -2223,7 +2465,7 @@ function pvMenuOpen() {
   pvMenuClose(false);
   var b = $("pv-pick"), at = b.getBoundingClientRect(), pop = el("div", "pop"), list = el("div", "mlist");
   list.id = "pv-menu"; list.tabIndex = 0; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", "Placement");
-  PV_FORMATS.forEach(function (f) {
+  PV.list.forEach(function (f) {
     var o = el("div", "mopt"); o.id = "pv-opt-" + f; o.setAttribute("role", "option"); o.setAttribute("aria-selected", String(f === PV.format));
     if (pvWarned(f)) o.appendChild(warnDot());
     o.append(el("span", "ml", pvLabel(f)), icon(ICONS.check, "ck"));
@@ -2232,9 +2474,9 @@ function pvMenuOpen() {
     list.appendChild(o);
   });
   list.addEventListener("keydown", function (ev) {
-    var i = PV_FORMATS.indexOf(PV.menu.active);
-    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); pvMenuActive(PV_FORMATS[(i + (ev.key === "ArrowDown" ? 1 : -1) + PV_FORMATS.length) % PV_FORMATS.length]); }
-    else if (ev.key === "Home" || ev.key === "End") { ev.preventDefault(); pvMenuActive(PV_FORMATS[ev.key === "Home" ? 0 : PV_FORMATS.length - 1]); }
+    var list = PV.list, i = list.indexOf(PV.menu.active);
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); pvMenuActive(list[(i + (ev.key === "ArrowDown" ? 1 : -1) + list.length) % list.length]); }
+    else if (ev.key === "Home" || ev.key === "End") { ev.preventDefault(); pvMenuActive(list[ev.key === "Home" ? 0 : list.length - 1]); }
     else if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); var f = PV.menu.active; pvMenuClose(true); pvChoose(f); }
     else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); pvMenuClose(true); }
     else if (ev.key === "Tab") pvMenuClose(false);
@@ -2275,7 +2517,8 @@ document.addEventListener("securitypolicyviolation", function (ev) {
   pvDropFrames(); PV.framesFor = PV.key; pvDraw();
 });
 document.addEventListener("mousedown", function (ev) { if (PV.menu && !$("pop").contains(ev.target) && !$("pv-pick").contains(ev.target)) pvMenuClose(false); });
-window.addEventListener("resize", function () { pvMenuClose(false); });
+var pvWide = window.innerWidth;
+window.addEventListener("resize", function () { if (window.innerWidth !== pvWide) { pvWide = window.innerWidth; pvMenuClose(false); } });
 document.addEventListener("keydown", function (ev) {
   if (ev.key !== "Escape" || !PV.open || ev.defaultPrevented) return;
   ev.preventDefault();

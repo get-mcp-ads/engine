@@ -83,6 +83,57 @@ SCENARIOS.mixed=(()=>{
         {adGroupResult:{resourceName:'customers/1112223334/adGroups/200298518775'}},
         {adGroupAdResult:{resourceName:'customers/1112223334/adGroupAds/200298518775~'+MIX.dgAd}}]}}}]};
   v.targets=[meta,tt,pi,go];return v;})();
+const SIMG=(id,width,height)=>({url:'https://tpc.googlesyndication.com/simgad/'+id,width,height});
+const YT=(id,placement)=>({youtubeId:id,thumbnail:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',...(placement?{placement}:{})});
+const BF_LOGO=SIMG('1000000000000000001',500,500),BF_LAND=SIMG('1000000000000000002',1200,628),BF_SQUARE=SIMG('1000000000000000003',1200,1200),BF_PORTRAIT=SIMG('1000000000000000004',960,1200);
+const BF={pmax:'6700000001',search:'666000000001',video:'719000000001',display:'719000000002',shopping:'719000000003'};
+const FIX=n=>({url:'https://fixtures.example/'+n+'.svg'});
+const GOOGLE_FIXTURES={
+  [BF.pmax]:{render:{kind:'performance_max',name:'Black Friday_November_2026_Top',businessName:'Northwind Store',finalUrl:'https://www.example.com/t/black-friday',displayUrl:'example.com/t/black-friday',callToAction:'Shop now',
+    headlines:["Black Friday: up to 50% off",'Express delivery in 48h',"Discounts up to 50%",'Black Friday at Northwind'],
+    longHeadlines:["Up to 50% off during Black Friday","Online only: an extra 10% off from 75 EUR on selected items"],
+    descriptions:["Black Friday is back, enjoy up to 50% off a selection"],
+    logo:BF_LOGO,landscapeLogo:{url:'https://tpc.googlesyndication.com/simgad/1000000000000000001',width:1754,height:439},images:{landscape:[BF_LAND],square:[BF_SQUARE],portrait:[BF_PORTRAIT]},
+    videos:['vidAAAAAAA1','vidAAAAAAA2','vidAAAAAAA3','vidAAAAAAA4','vidAAAAAAA5','vidAAAAAAA6'].map(id=>YT(id)),counts:{headlines:12,longHeadlines:5,descriptions:4,images:18,videos:6}}},
+  [BF.search]:{type:'RESPONSIVE_SEARCH_AD',render:{kind:'search',adType:'RESPONSIVE_SEARCH_AD',finalUrl:'https://www.example.com/',displayUrl:'example.com/Northwind/Store',
+    headlines:['Northwind Store online','Refresh your style','Free delivery from 100 EUR','Express delivery 48h'],longHeadlines:[],
+    descriptions:['Shop online with free delivery or click and collect','Discover the latest trends of the season at Northwind Store'],
+    images:{landscape:[],square:[],portrait:[]},videos:[],counts:{headlines:4,longHeadlines:0,descriptions:2,images:0,videos:0}}},
+  [BF.video]:{type:'DEMAND_GEN_VIDEO_RESPONSIVE_AD',render:{kind:'demand_gen',adType:'DEMAND_GEN_VIDEO_RESPONSIVE_AD',businessName:'Northwind Store',finalUrl:'https://www.example.com/',displayUrl:'example.com',
+    headlines:['Your favourites for a style of your own'],longHeadlines:['Your favourites for a style of your own, at Northwind Store'],descriptions:['Discover the new season'],logo:BF_LOGO,
+    images:{landscape:[],square:[],portrait:[]},videos:[YT('vidAAAAAAA1','in_stream'),YT('vidAAAAAAA5','shorts'),YT('vidAAAAAAA2','in_feed')],counts:{headlines:1,longHeadlines:1,descriptions:1,images:0,videos:3}}},
+  [BF.display]:{type:'RESPONSIVE_DISPLAY_AD',render:{kind:'display',adType:'RESPONSIVE_DISPLAY_AD',businessName:'Northwind Store',finalUrl:'https://www.example.com/t/black-friday',displayUrl:'example.com',callToAction:'Shop now',
+    headlines:["Black Friday: up to 50% off"],longHeadlines:["Up to 50% off during Black Friday"],descriptions:["Black Friday is back, enjoy up to 50% off a selection"],logo:BF_LOGO,
+    images:{landscape:[BF_LAND],square:[BF_SQUARE],portrait:[]},videos:[],counts:{headlines:1,longHeadlines:1,descriptions:1,images:2,videos:0}}},
+  [BF.shopping]:{type:'SHOPPING_PRODUCT_AD',warnings:[{area:'ad_preview',message:'Shopping ads are drawn by Google from the product feed: there is no creative to show.'}]},
+  [MIX.assetGroup]:{render:{kind:'performance_max',name:'Linen, all products',businessName:'Maison Lune',finalUrl:'https://example.com/spring',displayUrl:'example.com/spring',callToAction:'Shop now',
+    headlines:['Spring linen, 20% off','Made in Portugal','Free returns for 30 days','Linen that breathes'],longHeadlines:['The spring linen collection, made in Portugal'],descriptions:['Linen that breathes. Free returns for 30 days.','Three colours, one weight of linen.'],
+    images:{landscape:[FIX('linen-land')],square:[FIX('linen-square')],portrait:[]},videos:[],counts:{headlines:4,longHeadlines:1,descriptions:2,images:2,videos:0}}},
+  [MIX.dgAd]:{type:'DEMAND_GEN_MULTI_ASSET_AD',render:{kind:'demand_gen',adType:'DEMAND_GEN_MULTI_ASSET_AD',name:'Linen dress, Demand Gen',businessName:'Maison Lune',finalUrl:'https://example.com/spring',displayUrl:'example.com',callToAction:'Shop now',
+    headlines:['Spring linen, 20% off'],longHeadlines:[],descriptions:['Linen that breathes.'],images:{landscape:[FIX('linen-land')],square:[],portrait:[FIX('linen-portrait')]},videos:[],counts:{headlines:1,longHeadlines:0,descriptions:1,images:2,videos:0}}},
+};
+SCENARIOS.google=(()=>{
+  const v=structuredClone(SCENARIOS.created);v.id='9826dbd5-cc98-4c96-8720-591fe840f152';v.title='Black Friday, Northwind Store, Google';v.contract={budgets:[]};
+  const C='customers/2223334445/',op=(kind,create)=>({kind,create}),ad=(group,name,body)=>op('adGroupAdOperation',{adGroup:C+'adGroups/'+group,ad:{name,finalUrls:['https://www.example.com/t/black-friday'],...body}});
+  const ops=[
+    op('campaignOperation',{resourceName:C+'campaigns/-1',name:'FR_BF26_PMax',advertisingChannelType:'PERFORMANCE_MAX'}),
+    op('assetGroupOperation',{resourceName:C+'assetGroups/-2',name:'Black Friday_November_2026_Top',campaign:C+'campaigns/-1',finalUrls:['https://www.example.com/t/black-friday']}),
+    op('campaignOperation',{resourceName:C+'campaigns/-3',name:'FR_BF26_Search_Brand',advertisingChannelType:'SEARCH'}),
+    op('adGroupOperation',{resourceName:C+'adGroups/-4',name:'Brand, exact',campaign:C+'campaigns/-3'}),
+    ad(-4,'RSA Brand',{responsiveSearchAd:{headlines:[{text:'Northwind Store online'}]}}),
+    op('campaignOperation',{resourceName:C+'campaigns/-5',name:'FR_BF26_DemandGen',advertisingChannelType:'DEMAND_GEN'}),
+    op('adGroupOperation',{resourceName:C+'adGroups/-6',name:'Style, video',campaign:C+'campaigns/-5'}),
+    ad(-6,'Favourites, video',{demandGenVideoResponsiveAd:{headlines:[{text:'Your favourites for a style of your own'}]}}),
+    op('campaignOperation',{resourceName:C+'campaigns/-7',name:'FR_BF26_Display_Retargeting',advertisingChannelType:'DISPLAY'}),
+    op('adGroupOperation',{resourceName:C+'adGroups/-8',name:'Visitors 30 days',campaign:C+'campaigns/-7'}),
+    ad(-8,'Black Friday, responsive display',{responsiveDisplayAd:{headlines:[{text:"Black Friday: up to 50% off"}]}}),
+    op('campaignOperation',{resourceName:C+'campaigns/-9',name:'FR_BF26_Shopping',advertisingChannelType:'SHOPPING'}),
+    op('adGroupOperation',{resourceName:C+'adGroups/-10',name:'All products',campaign:C+'campaigns/-9'}),
+    ad(-10,'Black Friday products',{shoppingProductAd:{}})];
+  const ids={1:'campaigns/24233967001',2:'assetGroups/'+BF.pmax,3:'campaigns/24233967002',4:'adGroups/200298510001',5:'adGroupAds/200298510001~'+BF.search,6:'campaigns/24233967003',7:'adGroups/200298510002',8:'adGroupAds/200298510002~'+BF.video,9:'campaigns/24233967004',10:'adGroups/200298510003',11:'adGroupAds/200298510003~'+BF.display,12:'campaigns/24233967005',13:'adGroups/200298510004',14:'adGroupAds/200298510004~'+BF.shopping};
+  v.targets=[{id:'google',platform:'google_ads',accountId:'2223334445',currency:'EUR',formats:['image','video'],steps:[{id:'plan',label:'Apply Google Ads plan',tool:'google_ads_apply_plan',phase:'build',status:'succeeded',arguments:{operations:ops},
+    result:{result:{mutateOperationResponses:ops.map((o,i)=>({[o.kind.replace('Operation','Result')]:{resourceName:C+ids[i+1]}}))}}}]}];
+  return v;})();
 const STUB=(f,d,cookies)=>{const story=f==='INSTAGRAM_STORY',ig=f==='INSTAGRAM_STANDARD';
   const head='<div style="display:flex;align-items:center;gap:8px;padding:12px 12px 8px"><span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#2b2a27;color:#f1ebe2;font-weight:700;font-size:12px">ML</span><span style="flex:1"><b style="display:block;font-size:14px">'+(ig||story?'maisonlune':'Maison Lune')+'</b><span style="color:#65676b;font-size:12px">Sponsored</span></span></div>';
   const media='<div style="height:'+(story?'567px':ig?'320px':'175px')+';background:linear-gradient(150deg,#eee4d6,#d9c6ae 55%,#c2a888)"></div>';
@@ -112,8 +163,12 @@ function otherPreviewHost(m,reply){
     const body=col?{ad:{id:args.adId,creativeType:'COLLECTION',status:'PAUSED'},adAccountId:args.adAccountId,previews:[],count:0,warnings:[{area:'ad_preview',message:'Pinterest does not preview collection ads.',suggestion:'Check this ad in Pinterest Ads Manager.'}],limitations:[]}
       :{ad:{id:args.adId,creativeType:'REGULAR',status:'PAUSED'},adAccountId:args.adAccountId,previews:[{format:'PINTEREST_FEED',label:'Pinterest feed',url:'https://ads.pinterest.com/ad-preview/'+args.adId+'x'+n+'/',frameable:true,expiresAt:days(7)}],count:1,warnings:[],limitations:[]};
     reply({structuredContent:body});return;}
-  const body={assetGroup:{id:args.assetGroupId},adAccountId:args.customerId,previews:[{format:'GOOGLE_PMAX',label:'Google surfaces',url:'https://ads.google.com/aw_cm/ExternalPreview?ocid=1&pt='+args.assetGroupId+'x'+n,frameable:false,expiresAt:days(14)}],count:1,warnings:[],limitations:[]};
-  reply({structuredContent:{result:body}});
+  const g=window.googleFixtures[args.assetGroupId||args.adId],group=!!args.assetGroupId;
+  const previews=group&&g&&g.render?[{format:'GOOGLE_PMAX',label:'Google surfaces',url:'https://ads.google.com/aw_cm/ExternalPreview?ocid=1&pt='+args.assetGroupId+'x'+n,frameable:false,expiresAt:days(14)}]:[];
+  const body=!g?{previews:[],count:0,warnings:[{area:'ad_preview',message:'This ad was not found in this account.',suggestion:'Pass the account that owns the ad.'}]}
+    :{...(group?{assetGroup:{id:args.assetGroupId,name:g.render&&g.render.name}}:{ad:{id:args.adId,type:g.type,name:g.render&&g.render.name}}),adAccountId:args.customerId,...(g.render?{render:g.render}:{}),previews,count:previews.length,warnings:g.warnings||[],limitations:g.render?["render holds the ad's own assets; Google combines them differently on each surface, so a drawing shows one plausible combination, not every one."]:[]};
+  const respond=()=>reply({structuredContent:{result:body}});
+  if(window.holdGoogle>0){window.holdGoogle--;(window.heldGoogle=window.heldGoogle||[]).push(respond);}else respond();
 }
 const scriptJSON = x => JSON.stringify(x).replaceAll('<','\\u003c');
 const server = createServer((req,res)=>{const q=new URL(req.url,'http://x').searchParams,pick=SCENARIOS[q.get('s')||'base'],theme=q.get('theme')==='dark'?'dark':'light',opener=q.get('tool');
@@ -135,7 +190,7 @@ if(name==='set_campaign_launch_activation'){saved.activate=args.activate;saved.r
 if(name==='set_campaign_launch_destination'){if(window.refuseDestination){reply({isError:true,content:[{type:'text',text:'Ad set step target0/adset: no advertisable app was found for this account. Choose the app and set its promoted_object.'}]});return;}saved.targets.find(t=>t.id===args.targetId).destination=args.destination;saved.revision++;saved.approvalHash='d'.repeat(64);}
 if(name==='publish_campaign_launch'){saved.approvedAt=new Date().toISOString();saved.status=saved.activate?'activation_submitted':'created_paused';saved.targets.forEach(t=>t.steps.forEach(s=>{if(saved.activate||s.phase!=='activate')s.status='succeeded';}));}
 reply({structuredContent:saved,content:[{type:'text',text:JSON.stringify(saved)}]});};if(window.hold)window.release=respond;else respond();}
-});${previewHost.toString()}${otherPreviewHost.toString()}window.collectionAd=${JSON.stringify(MIX.collection)};</script><iframe title="Campaign Launcher" sandbox="allow-scripts allow-same-origin"></iframe><script>document.querySelector('iframe').srcdoc=${scriptJSON(doc)};</script>`);});
+});${previewHost.toString()}${otherPreviewHost.toString()}window.collectionAd=${JSON.stringify(MIX.collection)};window.googleFixtures=${scriptJSON(GOOGLE_FIXTURES)};</script><iframe title="Campaign Launcher" sandbox="allow-scripts allow-same-origin"></iframe><script>document.querySelector('iframe').srcdoc=${scriptJSON(doc)};</script>`);});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const HERO='<svg xmlns="http://www.w3.org/2000/svg" width="540" height="720"><rect width="540" height="720" fill="#d4d9c7"/><circle cx="385" cy="275" r="150" fill="#9ba888"/><path d="M130 260H370L400 580H100Z" fill="#455d47"/><text x="42" y="75" font-family="Georgia" font-size="48" fill="#263c28">Autumn edit</text><text x="42" y="680" font-family="Arial" font-size="19" fill="#263c28">DEMONSTRATION CREATIVE</text></svg>';
 const output=resolve(process.env.LAUNCHER_QA_OUTPUT||'/tmp/getmcpads-launcher-qa');mkdirSync(output,{recursive:true});
@@ -437,15 +492,15 @@ try {
   const ttWhole=p=>p.frames().filter(x=>x.url().startsWith('https://ads.tiktok.com/')).at(-1).evaluate(()=>{const d=document.documentElement;return d.scrollHeight<=innerHeight&&d.scrollWidth<=innerWidth;});
   const goTo=async(f,title)=>{for(let i=0;i<8;i++){if((await f.locator('#pv-title').innerText())===title)return;await f.locator('#pv-next').click();}assert.fail('Never reached '+title);};
   {const {p,f}=await openCreated('ctx=1',{s:'mixed'});
-    assert.equal(await f.locator('button[data-preview]').count(),7,'2 Meta, 2 TikTok, 2 Pinterest, 1 asset group');
+    assert.equal(await f.locator('button[data-preview]').count(),8,'2 Meta, 2 TikTok, 2 Pinterest, 1 asset group, 1 Demand Gen ad');
     const dg=f.locator('.row').filter({hasText:'Linen dress, Demand Gen'});
-    assert.equal(await dg.count(),1);assert.equal(await dg.locator('button[data-preview]').count(),0,'No preview Google cannot give');
+    assert.equal(await dg.count(),1);assert.equal(await dg.locator('button[data-preview]').count(),1,'A created Google ad is drawn too');
     assert.equal(await f.locator('.row').filter({hasText:'Linen, all products'}).locator('button[data-preview]').count(),1);
     assert.match(await f.locator('#sum').innerText(),/Check how each ad renders before activating/);
     await p.screenshot({path:resolve(output,'mixed-list-light-820.png'),fullPage:true});
     await f.locator('#preview-ads').click();await f.locator('#pv-title').filter({hasText:'Linen dress, sand'}).waitFor();await loaded(f);
     assert.match(await f.locator('#pv-meta').innerText(),/^Meta · Ad · Women 25-44 · ID /,'A mixed launch names the platform');
-    assert.equal(await f.locator('#pv-count').innerText(),'1 of 7');
+    assert.equal(await f.locator('#pv-count').innerText(),'1 of 8');
     assert.equal(await f.locator('#pv-tabs').isVisible(),true);assert.equal(await f.locator('#pv-place').isVisible(),false);
     await f.locator('#pv-tab-INSTAGRAM_STORY').click();await loaded(f);
     await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'Linen shirts, sky'}).waitFor();await loaded(f);
@@ -489,39 +544,50 @@ try {
     await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'mixed-pinterest-collection-light-820.png'),fullPage:true});
     await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'Linen, all products'}).waitFor();
     assert.match(await f.locator('#pv-meta').innerText(),/^Google Ads · Asset group · FR_Linen_PMax · ID 6512870443$/);
-    assert.equal(await f.locator('#pv-count').innerText(),'7 of 7');
-    assert.equal(await f.locator('#pv-place').innerText(),'Google surfaces');
-    assert.equal(await f.locator('.pv-note .pv-nt').innerText(),'Google does not allow its preview inside the card.');
-    assert.equal(await f.locator('#pv-out').isHidden(),true,'One way out, in the stage');
-    assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[]);
-    assert.equal(await f.locator('.pv-frame').count(),0);
-    assert.match(await f.locator('#pv-say').innerText(),/this asset group and its Google surfaces preview/);
+    assert.equal(await f.locator('#pv-count').innerText(),'7 of 8');
+    await f.locator('.gx').waitFor();
+    assert.deepEqual(await f.locator('#pv-tabs [role="tab"]').allInnerTexts(),['Discover','Display','Search'],'No YouTube tab without a video');
+    assert.equal(await f.locator('#pv-tab-GOOGLE_DISCOVER').getAttribute('aria-selected'),'true');
+    assert.match(await f.locator('.gx').innerText(),/Spring linen, 20% off[\s\S]*Sponsored · Maison Lune[\s\S]*Shop now/);
+    assert.equal(await f.locator('#pv-mix-text').innerText(),'Drawn from this asset group\'s 4 headlines, 1 long headline, 2 descriptions and 2 images. Google combines them differently on each surface.');
+    assert.equal(await f.locator('.pv-frame').count(),0,'Google is never framed');
+    assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[{customerId:'1112223334',assetGroupId:MIX.assetGroup}]);
+    assert.match(await f.locator('#pv-say').innerText(),/this asset group and its Discover preview/);
+    assert.equal(await f.locator('#pv-out').isVisible(),true,'Google\'s own page stays one click away');
+    assert.equal(await f.locator('#pv-out').getAttribute('aria-label'),"Open Google's preview in browser");
     await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'mixed-google-light-820.png'),fullPage:true});
     const before=(await links(p)).length;
-    await f.locator('.pv-note .btn.primary').filter({hasText:"Open Google's preview in browser"}).click();
-    await p.waitForFunction(n=>received.filter(x=>x.method==='ui/open-link').length>n,before);
-    assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[{customerId:'1112223334',assetGroupId:MIX.assetGroup}]);
-    assert.match((await links(p)).at(-1),/^https:\/\/ads\.google\.com\/aw_cm\/ExternalPreview\?ocid=1&pt=6512870443x/);
-    await f.locator('.pv-note .btn.primary').click();await p.waitForFunction(n=>received.filter(x=>x.method==='ui/open-link').length>n+1,before);
+    await f.locator('#pv-out').click();await p.waitForFunction(n=>received.filter(x=>x.method==='ui/open-link').length>n,before);
     assert.equal((await toolCalls(p,'google_ads_get_ad_preview')).length,2,'Fetched again on every Open');
-    assert.equal(await f.locator('.pv-frame').count(),0,'Google is never framed');
+    assert.match((await links(p)).at(-1),/^https:\/\/ads\.google\.com\/aw_cm\/ExternalPreview\?ocid=1&pt=6512870443x/);
+    assert.equal(await f.locator('.gx').count(),1,'The drawing stays');
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'Linen dress, Demand Gen'}).waitFor();await f.locator('.gx').waitFor();
+    assert.equal(await f.locator('#pv-count').innerText(),'8 of 8');
+    assert.deepEqual((await toolCalls(p,'google_ads_get_ad_preview')).at(-1),{customerId:'1112223334',adId:MIX.dgAd});
+    assert.deepEqual(await f.locator('#pv-tabs [role="tab"]').allInnerTexts(),['YouTube feed','YouTube Shorts','Discover'],'Demand Gen images: feed, Shorts from the portrait image, Discover');
+    assert.equal(await f.locator('#pv-out').isHidden(),true,'No Google page for an ad');
+    await f.locator('#pv-revise').click();
+    await p.waitForFunction(()=>received.some(x=>x.method==='ui/update-model-context'&&x.params.structuredContent&&x.params.structuredContent.selection.some(s=>s.platform==='google_ads')));
+    const gctx=await p.evaluate(()=>received.filter(x=>x.method==='ui/update-model-context').at(-1).params.structuredContent);
+    assert.deepEqual(gctx.selection.filter(x=>x.platform==='google_ads').map(x=>[x.createdId,x.preview]),[[MIX.dgAd,{placement:'YouTube feed',format:'GOOGLE_YT_FEED'}]]);
     await p.keyboard.press('Escape');await f.locator('#preview').waitFor({state:'hidden'});
-    assert.equal(await f.locator('.row.is-selected').count(),1);
+    assert.equal(await f.locator('.row.is-selected').count(),2,'The TikTok and the Google ad, both ticked');
     await p.close();}
   {const {p,f}=await openCreated('',{s:'mixed'});
     await f.locator('.row').filter({hasText:'Linen, all products'}).locator('button[data-preview]').click();
     await f.locator('#pv-title').filter({hasText:'Linen, all products'}).waitFor();
+    await f.locator('.gx').waitFor();await f.locator('#pv-tab-GOOGLE_DISPLAY').click();
     await f.locator('#pv-revise').click();await p.waitForFunction(()=>received.some(x=>x.method==='ui/message'));
     const text=await p.evaluate(()=>received.find(x=>x.method==='ui/message').params.content[0].text);
-    assert.match(text,/Google Ads asset group “Linen, all products”.*created ID 6512870443, seen in its Google surfaces preview/);
+    assert.match(text,/Google Ads asset group “Linen, all products”.*created ID 6512870443, seen in its Display preview/);
     await p.close();}
   for(const theme of ['light','dark'])for(const width of [760,390]){
     const {p,f}=await openCreated('',{s:'mixed',width,theme}),tag=`${theme}-${width}`;
     await f.locator('#preview-ads').click();await loaded(f);
     for(const [title,shot,framed] of [['FR_Linen_TT_Dress','tiktok',true],['Linen dress, Pin','pinterest',true],['Linen edit, collection','pinterest-collection',false],['Linen, all products','google',false]]){
-      await goTo(f,title);if(framed)await loaded(f);else await f.locator('.pv-note').waitFor();
+      await goTo(f,title);if(framed)await loaded(f);else await f.locator(shot==='google'?'.gx':'.pv-note').waitFor();
       assert.equal(await f.locator('body').evaluate(e=>e.scrollWidth<=e.clientWidth),true,'No sideways scroll at '+width+' on '+shot);
-      if(width<=520)assert.equal(await f.locator('#pv-pick').isHidden(),true,'No placement menu for one placement');
+      if(width<=520)assert.equal(await f.locator('#pv-pick').isHidden(),shot!=='google',shot==='google'?'Google surfaces in the menu':'No placement menu for one placement');
       if(shot==='tiktok'){assert.equal(await shown(f).evaluate(e=>Math.round(e.getBoundingClientRect().height)),860);assert.equal(await ttWhole(p),true,'TikTok whole at '+width);}
       await p.waitForTimeout(350);await p.screenshot({path:resolve(output,`mixed-${shot}-${tag}.png`),fullPage:true});
     }
@@ -546,6 +612,65 @@ try {
     assert.equal(await f.locator('.pv-note textarea').inputValue(),'Call google_ads_get_ad_preview with {"customerId":"1112223334","assetGroupId":"'+MIX.assetGroup+'"}');
     await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'mixed-google-no-server-tools-light-760.png'),fullPage:true});
     assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[]);await p.close();}
+  const drawnReady=async f=>{await f.locator('.gx').waitFor();await f.locator('.gx').evaluate(b=>Promise.all([...b.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.addEventListener('load',r);i.addEventListener('error',r);}))));};
+  const drawnBroken=f=>f.locator('.gx').evaluate(b=>[...b.querySelectorAll('img')].filter(i=>!i.naturalWidth).map(i=>i.src).concat(b.querySelectorAll('[data-broken]').length?['broken']:[]));
+  const choose=async(f,p,fmt,width)=>{if(width>520){await f.locator('#pv-tab-'+fmt).click();return;}await f.locator('#pv-pick').click();await f.locator('#pv-opt-'+fmt).click();await f.locator('#pv-menu').waitFor({state:'detached'});};
+  const BF_VIEWS=[['Black Friday_November_2026_Top','pmax',['GOOGLE_DISCOVER','GOOGLE_YOUTUBE','GOOGLE_DISPLAY','GOOGLE_SEARCH']],['RSA Brand','search',['GOOGLE_SEARCH']],['Favourites, video','video',['GOOGLE_YOUTUBE','GOOGLE_YT_FEED','GOOGLE_SHORTS']],['Black Friday, responsive display','display',['GOOGLE_DISPLAY']],['Black Friday products','shopping',['GOOGLE_FEED']]];
+  {const {p,f}=await openCreated('ctx=1',{s:'google',width:760});
+    assert.equal(await f.locator('button[data-preview]').count(),5,'The asset group and every created Google ad, Shopping included');
+    await p.evaluate(()=>window.holdGoogle=1);await f.locator('#preview-ads').click();await f.locator('[data-wait]').waitFor();
+    assert.equal(await f.locator('#pv-foot').innerText(),"Reading this asset group's assets from Google");
+    assert.deepEqual(await f.locator('#pv-tabs [role="tab"]').allInnerTexts(),['Discover','YouTube in-stream','Display','Search'],'The asset group\'s surfaces before its reply');
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'google-loading-light-760.png'),fullPage:true});
+    await p.evaluate(()=>heldGoogle.shift()());await drawnReady(f);
+    assert.deepEqual(await drawnBroken(f),[],'The real Discover image and logo load');
+    assert.match(await f.locator('.gx').innerText(),/^Black Friday: up to 50% off\s+Black Friday is back/);
+    assert.equal(await f.locator('#pv-mix-text').innerText(),"Drawn from this asset group's 12 headlines, 5 long headlines, 4 descriptions, 18 images and 6 videos. Google combines them differently on each surface.");
+    assert.equal(await f.locator('#pv-foot').innerText(),'');
+    await f.locator('#pv-mix-next').click();
+    assert.match(await f.locator('.gx').innerText(),/^Express delivery in 48h/,'Another combination takes the next headline');
+    assert.equal(await f.locator('#pv-mix-next').evaluate(e=>document.activeElement===e),true,'The focus stays on the control');
+    await f.locator('#pv-tab-GOOGLE_DISCOVER').focus();await p.keyboard.press('ArrowRight');
+    assert.equal(await f.locator('#pv-tab-GOOGLE_YOUTUBE').evaluate(e=>document.activeElement===e&&e.getAttribute('aria-selected')==='true'),true);
+    await drawnReady(f);assert.match(await f.locator('.gx-player img').getAttribute('src'),/i\.ytimg\.com\/vi\/vidAAAAAAA2\//,'The combination carries to the next surface');
+    assert.equal((await toolCalls(p,'google_ads_get_ad_preview')).length,1,'One read for every surface');
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'RSA Brand'}).waitFor();await drawnReady(f);
+    assert.equal(await f.locator('#pv-place').innerText(),'Search');assert.equal(await f.locator('#pv-tabs').isHidden(),true);
+    assert.equal(await f.locator('.gx-h').innerText(),'Northwind Store online | Refresh your style | Free delivery from 100 EUR');
+    assert.equal(await f.locator('.gx-site-u').innerText(),'example.com/Northwind/Store');
+    assert.match(await f.locator('.gx-d').innerText(),/^Shop online.*Discover the latest trends/);
+    await f.locator('#pv-mix-next').click();assert.equal(await f.locator('.gx-h').innerText(),'Express delivery 48h | Northwind Store online | Refresh your style');
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'Favourites, video'}).waitFor();await drawnReady(f);
+    assert.deepEqual(await f.locator('#pv-tabs [role="tab"]').allInnerTexts(),['YouTube in-stream','YouTube feed','YouTube Shorts'],'A video ad: YouTube only, Shorts from its Shorts video');
+    assert.match(await f.locator('.gx-player img').getAttribute('src'),/vidAAAAAAA1/);
+    assert.equal(await f.locator('#pv-mix-next').isHidden(),true,'One video for this surface and one headline: nothing to vary');
+    assert.equal(await f.locator('.gx-cta').count(),0,'No call to action is invented');
+    await f.locator('#pv-tab-GOOGLE_SHORTS').click();await drawnReady(f);assert.match(await f.locator('.gx img').first().getAttribute('src'),/vidAAAAAAA5/);
+    await f.locator('#pv-tab-GOOGLE_YT_FEED').click();await drawnReady(f);assert.match(await f.locator('.gx img').first().getAttribute('src'),/vidAAAAAAA2/);
+    await f.locator('#pv-next').click();await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'Black Friday products'}).waitFor();
+    await f.locator('.pv-note').waitFor();
+    assert.equal(await f.locator('.pv-note .pv-nt').innerText(),'Google builds this ad itself.');
+    assert.equal(await f.locator('.pv-note .pv-nb').innerText(),'Shopping ads are drawn by Google from the product feed: there is no creative to show.');
+    assert.equal(await f.locator('.pv-note .dot').count(),0,'Said calmly, never as a fault');
+    assert.equal(await f.locator('#pv-place').innerText(),'Shopping');assert.equal(await f.locator('#pv-out').isHidden(),true);assert.equal(await f.locator('#pv-mix').isHidden(),true);
+    await p.close();}
+  {const {p,f}=await openCreated('',{s:'google',width:760,init:()=>{window.noTools=true;}});
+    await f.locator('#preview-ads').click();await f.locator('#pv-next').click();
+    await f.locator('.pv-note .pv-nt').filter({hasText:"This host cannot read the ad's assets from the card."}).waitFor();
+    assert.equal(await f.locator('.pv-note textarea').inputValue(),'Call google_ads_get_ad_preview with {"customerId":"2223334445","adId":"'+BF.search+'"}');
+    assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[]);await p.close();}
+  for(const theme of ['light','dark'])for(const width of [820,760,390]){
+    const {p,f}=await openCreated('',{s:'google',width,theme}),tag=`${theme}-${width}`;
+    await f.locator('#preview-ads').click();
+    for(const [title,view,fmts] of BF_VIEWS){
+      await goTo(f,title);
+      for(const fmt of fmts){
+        if(view==='shopping')await f.locator('.pv-note').waitFor();else{if(fmts.length>1)await choose(f,p,fmt,width);await drawnReady(f);assert.deepEqual(await drawnBroken(f),[],`${view} ${fmt} images at ${tag}`);}
+        assert.equal(await f.locator('body').evaluate(e=>e.scrollWidth<=e.clientWidth),true,`No sideways scroll on ${view} ${fmt} at ${tag}`);
+        await p.waitForTimeout(250);await p.screenshot({path:resolve(output,`google-${view}-${fmt.replace('GOOGLE_','').toLowerCase()}-${tag}.png`),fullPage:true});
+      }
+    }
+    await p.close();}
   assert.equal(googleHits.length,0,'ads.google.com is never requested by the card');
   assert.ok(ttHits.length&&ttHits.every(h=>h.startsWith('https://ads.tiktok.com/ad_preview_tool?')),'Only the local stub of TikTok\'s preview page');
   assert.ok(pinHits.length&&pinHits.every(h=>h.startsWith('https://ads.pinterest.com/ad-preview/')),'Only the local stub of Pinterest\'s preview page');
