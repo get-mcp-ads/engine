@@ -78,9 +78,15 @@ async function quietly(client: TikTokClient, path: string, params: Record<string
   }
 }
 
-const AD_RENDER_FIELDS = ["ad_id", "smart_plus_ad_id", "ad_text", "ad_texts", "call_to_action", "video_id", "image_ids", "identity_id", "identity_type", "identity_authorized_bc_id", "display_name", "landing_page_url"];
+const AD_RENDER_FIELDS = ["ad_id", "ad_name", "campaign_name", "operation_status", "smart_plus_ad_id", "ad_text", "ad_texts", "call_to_action", "video_id", "image_ids", "identity_id", "identity_type", "identity_authorized_bc_id", "display_name", "landing_page_url"];
 
-async function drawableTikTokAd(client: TikTokClient, advertiserId: string, adId: string, smartPlusHint?: string): Promise<TikTokRender | null> {
+type AdFacts = { name?: string; campaignName?: string; status?: string };
+
+function label(value: unknown): string | undefined {
+  return typeof value === "string" && value ? value : undefined;
+}
+
+async function drawableTikTokAd(client: TikTokClient, advertiserId: string, adId: string, smartPlusHint?: string): Promise<{ render: TikTokRender | null; facts: AdFacts }> {
   const adList = (await quietly(client, "/ad/get/", { advertiser_id: advertiserId, fields: AD_RENDER_FIELDS, filtering: { ad_ids: [adId], primary_status: "STATUS_ALL" }, page_size: 10 }))?.list;
   const ad = Array.isArray(adList) ? adList.map(record).find((r) => String(r?.ad_id ?? "") === adId) : undefined;
   const smartPlusId = typeof ad?.smart_plus_ad_id === "string" && /^\d+$/.test(ad.smart_plus_ad_id) ? ad.smart_plus_ad_id : smartPlusHint;
@@ -89,8 +95,9 @@ async function drawableTikTokAd(client: TikTokClient, advertiserId: string, adId
     const list = (await quietly(client, "/smart_plus/ad/get/", { advertiser_id: advertiserId, filtering: { smart_plus_ad_ids: [smartPlusId] } }))?.list;
     smartPlus = Array.isArray(list) ? list.map(record).find((r) => String(r?.smart_plus_ad_id ?? "") === smartPlusId) : undefined;
   }
+  const facts: AdFacts = { name: label(ad?.ad_name) ?? label(smartPlus?.ad_name), campaignName: label(ad?.campaign_name) ?? label(smartPlus?.campaign_name), status: label(ad?.operation_status) ?? label(smartPlus?.operation_status) };
   const creative = tiktokCreative(ad, smartPlus, adId);
-  if (!creative) return null;
+  if (!creative) return { render: null, facts };
   const [videoInfo, imageInfo, identityInfo] = await Promise.all([
     creative.videoId ? quietly(client, "/file/video/ad/info/", { advertiser_id: advertiserId, video_ids: [creative.videoId] }) : Promise.resolve(undefined),
     !creative.videoId && creative.imageIds.length ? quietly(client, "/file/image/ad/info/", { advertiser_id: advertiserId, image_ids: creative.imageIds.slice(0, 10) }) : Promise.resolve(undefined),
@@ -98,7 +105,7 @@ async function drawableTikTokAd(client: TikTokClient, advertiserId: string, adId
   ]);
   const video = Array.isArray(videoInfo?.list) ? record(videoInfo.list[0]) : undefined;
   const images = Array.isArray(imageInfo?.list) ? imageInfo.list.map(record).filter((r): r is Record<string, unknown> => !!r) : [];
-  return tiktokRender(creative, { video, images, identity: record(identityInfo?.identity_info) });
+  return { render: tiktokRender(creative, { video, images, identity: record(identityInfo?.identity_info) }), facts };
 }
 
 export function registerTikTokAdPreviewTool(server: McpServer, client: TikTokClient, ok: (data: unknown) => ToolResult): void {
@@ -129,7 +136,7 @@ export function registerTikTokAdPreviewTool(server: McpServer, client: TikTokCli
           }
         }
         const url = used ? tiktokPreviewUrl(response) : null;
-        const render = await drawableTikTokAd(client, advertiserId, adId, used === "smart_plus" ? smartPlusId : undefined);
+        const { render, facts } = await drawableTikTokAd(client, advertiserId, adId, used === "smart_plus" ? smartPlusId : undefined);
         if (used && !url) warnings.push({ area: "ad_preview", message: "TikTok returned no preview link for this ad." });
         const advice = tips(response);
         const previews = url ? [{
@@ -143,7 +150,7 @@ export function registerTikTokAdPreviewTool(server: McpServer, client: TikTokCli
           warnings.push({ area: "ad_preview", message: "TikTok could not render a preview for this ad.", suggestion: "Check that the ad exists in this advertiser and that the connection has Operator or Admin access to it." });
         }
         return ok({
-          ad: { id: adId, kind: used === "smart_plus" ? "smart_plus" : used === "regular" ? "regular" : undefined, smartPlusAdId: used === "smart_plus" ? smartPlusId : undefined },
+          ad: { id: adId, kind: used === "smart_plus" ? "smart_plus" : used === "regular" ? "regular" : undefined, smartPlusAdId: used === "smart_plus" ? smartPlusId : undefined, ...facts },
           adAccountId: advertiserId,
           ...(render ? { render } : {}),
           previews,

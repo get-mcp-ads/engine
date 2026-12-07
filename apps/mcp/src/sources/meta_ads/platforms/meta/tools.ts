@@ -3412,7 +3412,7 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
       }
       const objectId = (adId ?? creativeId)!;
       const kind = adId ? "ad" : "creative";
-      const owner = await fetchGraph(client, `${kind}_owner`, graphUrl(client, `/${objectId}`, { fields: adId ? "id,name,account_id,effective_status,creative{id}" : "id,name,account_id" }), warnings, `Verify the ${kind} ID and that the token has ads_read on its ad account.`);
+      const owner = await fetchGraph(client, `${kind}_owner`, graphUrl(client, `/${objectId}`, { fields: adId ? "id,name,account_id,effective_status,creative{id},campaign{name}" : "id,name,account_id" }), warnings, `Verify the ${kind} ID and that the token has ads_read on its ad account.`);
       if (!owner) return ok({ previews: [], count: 0, warnings });
       if (typeof owner.account_id !== "string" || formatAdAccountId(owner.account_id) !== account) {
         return ok({ previews: [], count: 0, warnings: [{ area: "ad_preview", message: `This ${kind} does not belong to ${account}.`, suggestion: "Pass the ad account that owns it." }] });
@@ -3429,7 +3429,7 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
       }
       const render = await renderTask;
       return ok({
-        [kind]: { id: objectId, name: typeof owner.name === "string" ? owner.name : undefined, effectiveStatus: typeof owner.effective_status === "string" ? owner.effective_status : undefined },
+        [kind]: { id: objectId, name: typeof owner.name === "string" ? owner.name : undefined, effectiveStatus: typeof owner.effective_status === "string" ? owner.effective_status : undefined, campaignName: isRecord(owner.campaign) && typeof owner.campaign.name === "string" ? owner.campaign.name : undefined },
         adAccountId: account,
         ...(render ? { render } : {}),
         previews,

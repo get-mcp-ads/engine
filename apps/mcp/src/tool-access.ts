@@ -4,6 +4,7 @@ import { ROTATION_TOOLS, ROTATION_WRITE_TOOLS } from "./rotation/tools";
 import { MEDIA_TOOLS } from "./launcher/media-tools";
 import { LAUNCHER_TOOLS } from "./launcher/schema";
 import type { Plan, PlanFeature } from "@get-mcp-ads/db/plans";
+import { OPEN_AD_PREVIEW_DEFINITION } from "./launcher/open-ad-preview";
 import { BUSINESS_TOOLS } from "./business-schema";
 import { REVIEW_TOOLS } from "./creative-review-schema";
 import { WORKSPACE_TOOLS } from "./creative-workspace-schema";
@@ -36,7 +37,7 @@ export function featureFor(name: string): PlanFeature | null {
   return null;
 }
 
-export const LAUNCHER_ACCESS_TOOLS = new Set([...LAUNCHER_TOOLS, ...MEDIA_TOOLS, ...MEDIA_PLAN_TOOLS, ...ROTATION_TOOLS].map(t=>t.name));
+export const LAUNCHER_ACCESS_TOOLS = new Set([...LAUNCHER_TOOLS, OPEN_AD_PREVIEW_DEFINITION, ...MEDIA_TOOLS, ...MEDIA_PLAN_TOOLS, ...ROTATION_TOOLS].map(t=>t.name));
 export function toolAllowed(_name: string, _plan: Plan): boolean {
   return true;
 }

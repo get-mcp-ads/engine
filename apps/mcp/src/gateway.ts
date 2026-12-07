@@ -21,6 +21,7 @@ import { periodAdUsage, reservedLaunches } from "./launcher/limits";
 import { launchStore } from "./launcher/store";
 import { launchMediaLinks } from "./launcher/media-http";
 import { LAUNCHER_APP_RESOURCE, launcherAppContents, isLauncherAppUri, launcherUiMeta } from "./launcher/app";
+import { OPEN_AD_PREVIEW_DEFINITION, OPEN_AD_PREVIEW_TOOL, openAdPreview } from "./launcher/open-ad-preview";
 import { SHEET_TOOLS,sheetToolSchemas } from "./sheet-tools";
 import { appGuidance, CARD_FOLLOW_UPS, followGuidance } from "./app-guidance";
 import { BRAND_TERMS_DEFINITION, BRAND_TERMS_TOOL, brandTermsArgs, detectBrandTerms } from "./brand-terms";
@@ -413,6 +414,7 @@ function renamingReport(platform?: PlatformKey) {
 
 export const ALWAYS = [
   ...LAUNCHER_TOOLS,
+  OPEN_AD_PREVIEW_DEFINITION,
   ...MEDIA_TOOLS,
   {
     name: "get_capabilities",
@@ -740,7 +742,7 @@ export async function accountPlatforms(sql: Sql | null, account: BoundAccount, c
 }
 
 function mediaPlanToolMeta(name:string) { const app={ui:{visibility:["model","app"]}}; return name===MEDIA_PLAN_APP_TOOL?{_meta:mediaPlanUiMeta()}:{_meta:{...app,...(name==="import_media_plan"?MEDIA_PLAN_FILE_META:{})}}; }
-function toolUiMeta(name:string) { if(CARD_FOLLOW_UPS.has(name))return {_meta:{ui:{visibility:["model","app"]},...launcherFileMeta(name)}}; if(["get_launcher_media_selection","list_launcher_source_files","list_launcher_account_media","import_launcher_media","import_launcher_media_from_link","get_launcher_media_import"].includes(name))return {_meta:sourceUiMeta()}; if (Object.hasOwn(launcherSchemas,name) && !["get_launcher_options","list_campaign_launches"].includes(name)) return {_meta:{...launcherUiMeta(),...launcherFileMeta(name)}}; if(["prepare_sheet_export","open_sheet_export","update_sheet_export","start_sheet_export","manage_sheet_export"].includes(name))return {_meta:sheetUiMeta()}; if(name===DAILY_TRENDS_TOOL)return {_meta:dailyTrendsUiMeta()}; if(isMediaPlanTool(name))return mediaPlanToolMeta(name); return ["create_business_review","open_business_review","create_landing_page_review","open_landing_page_review"].includes(name) ? {_meta:businessUiMeta()} : hasGallery(name)?{_meta:creativeUiMeta()}:{}; }
+function toolUiMeta(name:string) { if(name===OPEN_AD_PREVIEW_TOOL)return {_meta:launcherUiMeta()}; if(CARD_FOLLOW_UPS.has(name))return {_meta:{ui:{visibility:["model","app"]},...launcherFileMeta(name)}}; if(["get_launcher_media_selection","list_launcher_source_files","list_launcher_account_media","import_launcher_media","import_launcher_media_from_link","get_launcher_media_import"].includes(name))return {_meta:sourceUiMeta()}; if (Object.hasOwn(launcherSchemas,name) && !["get_launcher_options","list_campaign_launches"].includes(name)) return {_meta:{...launcherUiMeta(),...launcherFileMeta(name)}}; if(["prepare_sheet_export","open_sheet_export","update_sheet_export","start_sheet_export","manage_sheet_export"].includes(name))return {_meta:sheetUiMeta()}; if(name===DAILY_TRENDS_TOOL)return {_meta:dailyTrendsUiMeta()}; if(isMediaPlanTool(name))return mediaPlanToolMeta(name); return ["create_business_review","open_business_review","create_landing_page_review","open_landing_page_review"].includes(name) ? {_meta:businessUiMeta()} : hasGallery(name)?{_meta:creativeUiMeta()}:{}; }
 function hasGallery(name: string): boolean {
   return isCreativeTool(name) || name === "get_creative_performance" || name === "get_creative_gallery" || name === "open_creative_view" || name === "create_creative_review" || name === "open_creative_review";
 }
@@ -939,6 +941,7 @@ for (const tool of NAMING_SHEET_TOOLS) HOST_DEFERRED.add(tool);
 HOST_DEFERRED.add(AGENCY_BRAND_TOOL);
 for (const tool of PLAN_SHEET_TOOLS) HOST_DEFERRED.add(tool.name);
 HOST_DEFERRED.add("manage_alert_channel");
+HOST_DEFERRED.add(OPEN_AD_PREVIEW_TOOL);
 
 export const HOST_INSTRUCTIONS =
   "Get MCP Ads: start with list_accounts. Apply a change only after the person confirms its preview.";
@@ -1159,6 +1162,7 @@ export function preflight(name: string, account: BoundAccount, args: Record<stri
     isRotationTool(name) ||
     ALERT_TOOLS.some(t => t.name === name) ||
     LAUNCHER_TOOLS.some(t => t.name === name) ||
+    name === OPEN_AD_PREVIEW_TOOL ||
     MEDIA_TOOLS.some(t => t.name === name) ||
     CHATGPT_TOOL_NAMES.has(name) ||
     CLIENT_MEMORY_TOOL_NAMES.has(name) ||
@@ -1250,7 +1254,7 @@ export async function callTool(
     return fail("This workspace is not authorized for this connection.");
   }
   const raw = await callToolInternal(name, clean, account, sql, env, only, client, context);
-  let result = CHATGPT_TOOL_NAMES.has(name) ? raw : structuredResult(raw, Object.hasOwn(launcherSchemas, name) || Object.hasOwn(mediaSchemas, name) || isMediaPlanTool(name));
+  let result = CHATGPT_TOOL_NAMES.has(name) ? raw : structuredResult(raw, Object.hasOwn(launcherSchemas, name) || Object.hasOwn(mediaSchemas, name) || isMediaPlanTool(name) || (name === OPEN_AD_PREVIEW_TOOL && !raw.isError));
   if (context.notices?.length) {
     result = {...result, content: [...result.content, {type: "text", text: context.notices.join(" ")}]};
     context.notices = [];
@@ -1328,6 +1332,24 @@ async function callToolInternal(
         if (ask) return {...text({ error: ask }), structuredContent: { error: ask }, isError: true};
       } catch (error) { console.error("[media-plan] coverage check skipped", error instanceof Error ? error.message : String(error)); }
     }
+  }
+  if (name === OPEN_AD_PREVIEW_TOOL) {
+    if (!sql) return fail("Ad previews require an authenticated workspace and configured database.");
+    const result = (await openAdPreview(args, {
+      workspaceId: account.workspaceId ?? account.orgId,
+      admit: async (platform, accountId) => {
+        if (only && platform !== only) return refuse(`This endpoint only serves ${only}. Use the full MCP endpoint to preview a ${platform} ad.`, { code: "TOOL_NOT_ON_ENDPOINT", recoverable: true, human_action_required: false, next_action: "Retry the same call on the full endpoint." });
+        const accountArgs = { [PLATFORM_SPECS[platform].accountParam]: accountId };
+        const connections = (await visibleConnections(sql, account, context)).filter(c => c.platform === platform);
+        if (!connections.length) return refuse(`No active ${platform} connection in this workspace. Nothing was read.`, { code: "PLATFORM_NOT_CONNECTED", recoverable: false, human_action_required: true, next_action: `Connect ${platform} for this workspace, then retry.` });
+        if (connections.some(c => !accountCheck(platform, c, accountArgs))) return null;
+        return refuse(`${accountCheck(platform, connections[0], accountArgs)} Nothing was read.`, { code: "ACCOUNT_NOT_ALLOWED", recoverable: false, human_action_required: false, next_action: "Call list_accounts and retry with one of the selected accounts of this workspace." });
+      },
+      call: async (tool, nativeArgs) => {
+        return callToolInternal(tool, nativeArgs, account, sql, env, only, { ui: false }, context);
+      },
+    })) as Content;
+    return result.isError ? result : { ...result, _meta: { ...result._meta, ...launcherUiMeta() } };
   }
   if (Object.hasOwn(launcherSchemas, name)) {
     if (name === "get_launcher_options") {
