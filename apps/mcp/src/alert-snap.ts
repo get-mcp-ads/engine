@@ -2,7 +2,7 @@ import { DataError } from "@get-mcp-ads/data";
 import {
   alertLevel,
   SNAP_ALERT_BREAKDOWNS,
-  type AlertConfig,
+  type MetricAlertConfig as AlertConfig,
   type Window,
 } from "@get-mcp-ads/data/alerts";
 import { NATIVE_ALERT_FIELDS } from "@get-mcp-ads/data/catalog";

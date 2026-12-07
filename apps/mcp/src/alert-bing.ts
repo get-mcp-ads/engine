@@ -5,7 +5,7 @@ import {
   alertLevel,
   bingAlertColumns,
   bingAlertResource,
-  type AlertConfig,
+  type MetricAlertConfig as AlertConfig,
   type Window,
 } from "@get-mcp-ads/data/alerts";
 import { BING_REPORT_COLUMNS } from "./sources/bing_ads/catalog";

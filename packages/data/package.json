@@ -16,6 +16,8 @@
     "./google": "./src/google.ts",
     "./sheets": "./src/sheets.ts",
     "./alerts": "./src/alerts.ts",
+    "./alert-messages": "./src/alert-messages.ts",
+    "./alert-channels": "./src/alert-channels.ts",
     "./openai-ads": "./src/openai-ads.ts",
     "./source-availability": "./src/source-availability.ts"
   },

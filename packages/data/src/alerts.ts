@@ -18,6 +18,15 @@ export * from "./alert-platforms";
 import { z } from "zod";
 import { DataError, type Sql } from "./contracts";
 export { workspaceRecipients } from "@get-mcp-ads/db/workspaces";
+import {
+  alertChannelsSchema,
+  alertRecipientsSchema,
+  namingAlertSchema,
+  CHAT_CHANNELS,
+  type KindAlertConfig,
+  type KindAlertResult,
+} from "./alert-kinds";
+export * from "./alert-kinds";
 import { validateReportFields } from "./catalog";
 import { NATIVE_ALERT_FIELDS } from "./report-fields.generated";
 export const ALERT_METRICS = [
@@ -79,6 +88,9 @@ export const alertSourceName = (source: string = "meta_ads") =>
     rtb_house: "RTB House",
     reddit_ads: "Reddit Ads",
     snapchat_ads: "Snapchat Ads",
+    linkedin_ads: "LinkedIn Ads",
+    amazon_ads: "Amazon Ads",
+    openai_ads: "ChatGPT Ads",
   })[source] ?? source;
 export function alertMetrics(source: AlertSource = "meta_ads"): string[] {
   if (source === "meta_ads") return ALERT_METRICS;
@@ -329,8 +341,9 @@ export function alertMetricFormat(
   return field?.format ?? "number";
 }
 
-export const alertConfigSchema = z
+export const metricAlertSchema = z
   .object({
+    kind: z.literal("metric").optional(),
     name: z.string().trim().min(1).max(120),
     source: z.enum(ALERT_SOURCES).default("meta_ads"),
     account_id: z.string().min(1).max(128),
@@ -395,12 +408,8 @@ export const alertConfigSchema = z
     purchase_event: z
       .enum(["omni_purchase", "offsite_conversion.fb_pixel_purchase"])
       .optional(),
-    recipients: z
-      .array(z.string().trim().toLowerCase().email())
-      .max(10)
-      .refine((list) => new Set(list).size === list.length, "List each recipient once.")
-      .optional()
-      .describe("Teammates who also get the alert email, at most 10: members of this workspace only (get_alert_options members). The creator always gets it."),
+    recipients: alertRecipientsSchema,
+    channels: alertChannelsSchema,
   })
   .strict()
   .superRefine((c, ctx) => {
@@ -653,7 +662,15 @@ export const alertConfigSchema = z
         ? (c.purchase_event ?? "omni_purchase")
         : undefined,
   }));
-export type AlertConfig = z.infer<typeof alertConfigSchema>;
+export type MetricAlertConfig = z.infer<typeof metricAlertSchema>;
+export const alertConfigSchema = z.discriminatedUnion("kind", [metricAlertSchema, namingAlertSchema]);
+export type AlertConfig = MetricAlertConfig | KindAlertConfig;
+export const isMetricAlert = (c: AlertConfig): c is MetricAlertConfig => !c.kind || c.kind === "metric";
+export const alertSubject = (c: AlertConfig): string => (isMetricAlert(c) ? c.metric : c.kind);
+export function metricConfig(c: AlertConfig): MetricAlertConfig {
+  if (!isMetricAlert(c)) throw new DataError("ALERT_KIND_MISMATCH", "This alert kind is not a metric threshold.", 422);
+  return c;
+}
 export type AlertRule = {
   id: string;
   org_id: string;
@@ -664,7 +681,7 @@ export type AlertRule = {
   state: "draft" | "active" | "paused" | "archived";
   next_run_at: string | null;
   last_checked_at: string | null;
-  last_result: AlertResult | null;
+  last_result: AnyAlertResult | null;
   incident_open: boolean;
   created_at: string;
   updated_at: string;
@@ -698,17 +715,25 @@ export const alertToolSchemas = {
       request_id: id,
     })
     .strict(),
+  manage_alert_channel: z
+    .object({
+      channel: z.enum(CHAT_CHANNELS),
+      action: z.enum(["set", "test", "remove"]),
+      webhook_url: z.string().trim().min(1).max(2048).optional().describe("set only: the incoming webhook URL. Slack: https://hooks.slack.com/services/... or /workflows/...; Teams: a Workflows webhook on *.logic.azure.com/workflows/... or *.environment.api.powerplatform.com/...."),
+      request_id: id,
+      confirm: z.literal(true),
+    })
+    .strict()
+    .superRefine((v, ctx) => {
+      if (v.action === "set" && !v.webhook_url) ctx.addIssue({ code: "custom", message: "set needs webhook_url." });
+      if (v.action !== "set" && v.webhook_url) ctx.addIssue({ code: "custom", message: "webhook_url is only for set." });
+    }),
 };
 export function alertChanges(before: AlertConfig, after: AlertConfig) {
-  return (
-    [
-      ...new Set([...Object.keys(before), ...Object.keys(after)]),
-    ] as (keyof AlertConfig)[]
-  )
-    .filter(
-      (field) => JSON.stringify(before[field]) !== JSON.stringify(after[field]),
-    )
-    .map((field) => ({ field, before: before[field], after: after[field] }));
+  const a = before as Record<string, unknown>, b = after as Record<string, unknown>;
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+    .filter((field) => JSON.stringify(a[field]) !== JSON.stringify(b[field]))
+    .map((field) => ({ field, before: a[field], after: b[field] }));
 }
 export async function alertAccess(sql: Sql, userId?: string, orgId?: string): Promise<{max_active:number | null}|null> {
   if (!userId || !orgId) return null;
@@ -724,10 +749,11 @@ export async function requireAlertAccess(sql: Sql, userId?: string, orgId?: stri
 }
 export type Window = { since: string; until: string };
 export function alertWindows(
-  config: AlertConfig,
+  rule: AlertConfig,
   timezone: string,
   at = new Date(),
 ): { current: Window; previous?: Window } {
+  const config = metricConfig(rule);
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: timezone,
     year: "numeric",
@@ -780,6 +806,8 @@ export type AlertEntityResult = {
   spend: number | null;
   reason?: string;
 };
+export type AnyAlertResult = AlertResult | KindAlertResult;
+export const isKindResult = (r: AnyAlertResult | null | undefined): r is KindAlertResult => Boolean(r && "kind" in r && r.kind);
 export type AlertResult = {
   state: "ok" | "breach" | "insufficient_data";
   value: number | null;
@@ -788,8 +816,8 @@ export type AlertResult = {
   reason?: string;
   current: AlertObservation;
   previous?: AlertObservation;
-  metric: AlertConfig["metric"];
-  comparison: AlertConfig["comparison"];
+  metric: MetricAlertConfig["metric"];
+  comparison: MetricAlertConfig["comparison"];
   purchase_event: string;
   scope?: "all_active" | "segments";
   entity_count?: number;
@@ -799,7 +827,7 @@ export type AlertResult = {
   open_entity_keys?: string[];
 };
 function metricValue(
-  metric: AlertConfig["metric"],
+  metric: MetricAlertConfig["metric"],
   o: AlertObservation,
 ): number | null {
   if (metric === "roas")
@@ -815,10 +843,11 @@ function metricValue(
     : (o.metric_value ?? null);
 }
 export function evaluateAlert(
-  config: AlertConfig,
+  rule: AlertConfig,
   current: AlertObservation,
   previous?: AlertObservation,
 ): AlertResult {
+  const config = metricConfig(rule);
   const value =
       config.source === "meta_ads"
         ? metricValue(config.metric, current)
@@ -869,7 +898,15 @@ export function evaluateAlert(
     : value < threshold;
   return { ...base, threshold, state: breach ? "breach" : "ok" };
 }
-export function alertSummary(c: AlertConfig) {
+function kindSummary(c: KindAlertConfig): string {
+  const where = `${alertSourceName(c.source)} account ${c.account_id}`;
+  const channels = c.channels?.filter((x) => x !== "email").length ? ` · also posted to ${c.channels.filter((x) => x !== "email").map((x) => (x === "slack" ? "Slack" : "Microsoft Teams")).join(" and ")}` : "";
+  const levels = (c.levels ?? ["campaign", "adset", "ad"]).map((l) => ({ campaign: "campaigns", adset: "ad sets", ad: "ads" })[l]).join(", ");
+  return `Active ${levels} whose names break the client's naming convention${c.include_rewrite ? " or use an old writing" : ""} · new findings only · ${where} · ${c.cadence}${channels}`;
+}
+export function alertSummary(config: AlertConfig) {
+  if (!isMetricAlert(config)) return kindSummary(config);
+  const c = config;
   const metric = alertMetricLabel(c.metric, c.source);
   const comparison = {
     above: "above",

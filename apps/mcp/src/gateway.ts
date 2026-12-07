@@ -24,7 +24,7 @@ import { LAUNCHER_APP_RESOURCE, launcherAppContents, isLauncherAppUri, launcherU
 import { SHEET_TOOLS,sheetToolSchemas } from "./sheet-tools";
 import { appGuidance, CARD_FOLLOW_UPS, followGuidance } from "./app-guidance";
 import { BRAND_TERMS_DEFINITION, BRAND_TERMS_TOOL, brandTermsArgs, detectBrandTerms } from "./brand-terms";
-import { ALERT_TOOLS, alertToolSchemas, canUseAlerts } from './alert-tools';
+import { ALERT_TOOLS, alertToolSchemas, canUseAlerts, hostAlertTool } from './alert-tools';
 import { SHEET_APP_RESOURCE,sheetAppContents,isSheetAppUri,sheetUiMeta } from "./sheet-app";
 import { DEFERRED_APPLE_WRITES } from "./sources/apple_ads/tools";
 import { DEFERRED_RENAMES, RENAME_NOT_APPLICABLE, renamingFor } from "./rename";
@@ -938,6 +938,7 @@ const HOST_DEFERRED = new Set(["prepare_campaign_duplicate", "import_launcher_me
 for (const tool of NAMING_SHEET_TOOLS) HOST_DEFERRED.add(tool);
 HOST_DEFERRED.add(AGENCY_BRAND_TOOL);
 for (const tool of PLAN_SHEET_TOOLS) HOST_DEFERRED.add(tool.name);
+HOST_DEFERRED.add("manage_alert_channel");
 
 export const HOST_INSTRUCTIONS =
   "Get MCP Ads: start with list_accounts. Apply a change only after the person confirms its preview.";
@@ -1006,7 +1007,7 @@ function withoutHostHiddenFields<T extends { name: string; inputSchema?: unknown
 }
 export function withinHostBudget<T extends { name: string; description?: string; inputSchema?: unknown; outputSchema?: unknown; _meta?: unknown }>(tools: T[], budget = HOST_TOOL_BUDGET): T[] {
   const rank = (name: string) => { const i = HOST_PRIORITY.indexOf(name); return i < 0 ? HOST_PRIORITY.length : i; };
-  tools = tools.map(oneChangeTool).map((tool) => ({ ...tool, description: HOST_READ_DESCRIPTIONS[tool.name] ?? tool.description, inputSchema: leanSchema(withoutHostHiddenFields(withoutUnannouncedFields(tool)).inputSchema),
+  tools = tools.map(oneChangeTool).map(hostAlertTool).map((tool) => ({ ...tool, description: HOST_READ_DESCRIPTIONS[tool.name] ?? tool.description, inputSchema: leanSchema(withoutHostHiddenFields(withoutUnannouncedFields(tool)).inputSchema),
     ...(APP_ONLY_TOOLS.has(tool.name) ? { _meta: { ...(tool._meta as Record<string, unknown> | undefined), ui: { ...((tool._meta as { ui?: Record<string, unknown> } | undefined)?.ui), visibility: ["app"] } } } : {}) }));
   const candidates = tools.map((tool, index) => ({ tool, index })).filter(({ tool }) => !appOnlyTool(tool) && tool.name !== "get_capabilities" && !HOST_DEFERRED.has(tool.name))
     .sort((a, b) => rank(a.tool.name) - rank(b.tool.name) || a.index - b.index);

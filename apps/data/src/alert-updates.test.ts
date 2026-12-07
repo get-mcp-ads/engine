@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { URL as NodeURL } from "node:url";
 import {
   alertConfigSchema,
+  metricAlertSchema,
   evaluateAlert,
   type AlertConfig,
   type AlertRule,
@@ -34,7 +35,7 @@ describe.skipIf(!local)("Alert edits against PostgreSQL", () => {
         values,
       )
     ).rows as T[];
-  const config = alertConfigSchema.parse({
+  const config = metricAlertSchema.parse({
     name: "Spend",
     account_id: "act_1",
     campaign_id: "10",
@@ -446,11 +447,11 @@ describe.skipIf(!local)("Alert edits against PostgreSQL", () => {
       const options = (await alertOperation(sql, env, await principal(), "get_alert_options", { source: "meta_ads" })) as { members: string[] };
       expect(options.members).toContain("mate@example.test");
       expect(options.members).not.toContain("edit@example.test");
-      await expect(alertOperation(sql, env, await principal(), "prepare_alert", { request_id: crypto.randomUUID(), config: alertConfigSchema.parse({ ...config, recipients: ["someone@outside.test"] }) }))
+      await expect(alertOperation(sql, env, await principal(), "prepare_alert", { request_id: crypto.randomUUID(), config: metricAlertSchema.parse({ ...config, recipients: ["someone@outside.test"] }) }))
         .rejects.toMatchObject({ code: "RECIPIENT_NOT_MEMBER" });
       const id = await fixture("draft");
       const reads = alertRead.mock.calls.length;
-      const changed = await edit({ ...input(id, 100), config: alertConfigSchema.parse({ ...config, recipients: ["MATE@example.test"] }) });
+      const changed = await edit({ ...input(id, 100), config: metricAlertSchema.parse({ ...config, recipients: ["MATE@example.test"] }) });
       expect(changed).toMatchObject({ applied_revision: 2 });
       expect((await rule(id)).config.recipients).toEqual(["mate@example.test"]);
       expect(alertRead.mock.calls.length).toBe(reads);

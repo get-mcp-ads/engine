@@ -3,7 +3,7 @@ import {
   alertLevel,
   alertEntityId,
   PINTEREST_ALERT_TARGETS,
-  type AlertConfig,
+  type MetricAlertConfig as AlertConfig,
   type Window,
 } from "@get-mcp-ads/data/alerts";
 import { NATIVE_ALERT_FIELDS } from "@get-mcp-ads/data/catalog";

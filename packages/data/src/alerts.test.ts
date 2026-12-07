@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
 import {
   alertConfigSchema,
+  metricAlertSchema,
   alertToolSchemas,
   alertWindows,
   evaluateAlert,
   type AlertObservation,
 } from "./alerts";
-const config = alertConfigSchema.parse({
+const config = metricAlertSchema.parse({
   name: "ROAS drop",
   account_id: "act_1",
   campaign_id: "10",

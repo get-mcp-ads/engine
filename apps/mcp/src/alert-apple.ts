@@ -1,7 +1,7 @@
 import { DataError } from "@get-mcp-ads/data";
 import {
   alertLevel,
-  type AlertConfig,
+  type MetricAlertConfig as AlertConfig,
   type Window,
 } from "@get-mcp-ads/data/alerts";
 import { finiteNumber } from "@get-mcp-ads/data/meta-values";

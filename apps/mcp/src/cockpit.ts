@@ -1,4 +1,4 @@
-import { alertSummary, type AlertConfig, type AlertResult } from "@get-mcp-ads/data/alerts";
+import { alertSubject, alertSummary, type AlertConfig, type AlertResult } from "@get-mcp-ads/data/alerts";
 import { appUrl, mcpOrigin } from "./urls";
 import type { Env } from "./types";
 import { sourceScope } from "./plugin-account";
@@ -212,7 +212,7 @@ async function recentAlerts(sql: Sql, account: BoundAccount, scope: string[], se
       platform: text(config.source, 40),
       platformLabel: PLATFORM_LABELS[String(config.source)] ?? text(config.source, 40),
       accountId: text(config.account_id, 120),
-      metric: text(config.metric, 60),
+      metric: text(alertSubject(config), 60),
       condition: condition.slice(0, 400),
       firing: row.incident_open === true,
       nextCheckAt: iso(row.next_run_at),
@@ -242,7 +242,7 @@ async function recentAlerts(sql: Sql, account: BoundAccount, scope: string[], se
         platform: text(config.source, 40),
         platformLabel: PLATFORM_LABELS[String(config.source)] ?? text(config.source, 40),
         accountId: text(config.account_id, 120),
-        metric: text(config.metric, 60),
+        metric: text(alertSubject(config), 60),
         condition: condition.slice(0, 400),
         value: typeof result?.value === "number" ? result.value : null,
         threshold: typeof result?.threshold === "number" ? result.threshold : null,
