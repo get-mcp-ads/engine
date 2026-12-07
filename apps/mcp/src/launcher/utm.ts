@@ -40,14 +40,16 @@ export function withParams(url: string, params: [string, string][]) {
   return `${head}${join}${missing.map(([k, v]) => `${encode(k)}=${encode(v)}`).join("&")}${frag}`;
 }
 
-function rewrite(node: unknown, apply: (url: string) => string, found: string[]): unknown {
-  if (Array.isArray(node)) return node.map((v) => rewrite(v, apply, found));
+const pointer = (parts: (string | number)[]) => parts.map((p) => "/" + String(p).replace(/~/g, "~0").replace(/\//g, "~1")).join("");
+
+function rewrite(node: unknown, apply: (url: string, at: string) => string, found: string[], changed: string[], at: (string | number)[] = []): unknown {
+  if (Array.isArray(node)) return node.map((v, i) => rewrite(v, apply, found, changed, [...at, i]));
   if (!node || typeof node !== "object") return node;
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
-    if (URL_KEYS.has(key) && typeof value === "string" && /^https?:\/\//i.test(value)) { const next = apply(value); found.push(next); out[key] = next; }
-    else if (URL_KEYS.has(key) && Array.isArray(value) && value.every((v) => typeof v === "string")) out[key] = (value as string[]).map((v) => { if (!/^https?:\/\//i.test(v)) return v; const next = apply(v); found.push(next); return next; });
-    else out[key] = rewrite(value, apply, found);
+    if (URL_KEYS.has(key) && typeof value === "string" && /^https?:\/\//i.test(value)) { const here = pointer([...at, key]), next = apply(value, here); found.push(next); if (next !== value) changed.push(here); out[key] = next; }
+    else if (URL_KEYS.has(key) && Array.isArray(value) && value.every((v) => typeof v === "string")) out[key] = (value as string[]).map((v, i) => { if (!/^https?:\/\//i.test(v)) return v; const here = pointer([...at, key, i]), next = apply(v, here); found.push(next); if (next !== v) changed.push(here); return next; });
+    else out[key] = rewrite(value, apply, found, changed, [...at, key]);
   }
   return out;
 }
@@ -55,6 +57,7 @@ function rewrite(node: unknown, apply: (url: string) => string, found: string[])
 export function withClientUtm(plan: LaunchPlan, lookup: UtmLookup | null, keep: (target: Target, step: Step) => boolean = () => false) {
   const out = structuredClone(plan);
   const notes: string[] = [], urls: string[] = [];
+  const bound = new Set((out.requirements?.fields ?? []).map((f) => `${f.targetId}/${f.stepId}${f.path}`)), exact = new Set<string>();
   const provenance = { ...(out.provenance ?? {}) };
   for (const target of out.targets) {
     let saved: ReturnType<UtmLookup> = null;
@@ -62,17 +65,21 @@ export function withClientUtm(plan: LaunchPlan, lookup: UtmLookup | null, keep: 
     const { params, skipped } = saved ? renderUtm(target.platform, saved.utm) : { params: [], skipped: [] };
     let changed = 0;
     for (const step of target.steps) {
-      const found: string[] = [];
-      let here = 0;
-      const apply = (url: string) => { const next = keep(target, step) || !params.length ? url : withParams(url, params); if (next !== url) here++; return next; };
-      step.arguments = rewrite(step.arguments, apply, found) as Step["arguments"];
+      const found: string[] = [], touched: string[] = [];
+      const apply = (url: string, at: string) => {
+        if (keep(target, step) || !params.length) return url;
+        if (bound.has(`${target.id}/${step.id}${at}`)) { if (withParams(url, params) !== url) exact.add(`${target.id}/${step.id}${at}`); return url; }
+        return withParams(url, params);
+      };
+      step.arguments = rewrite(step.arguments, apply, found, touched) as Step["arguments"];
       urls.push(...found);
-      changed += here;
-      if (saved && here) provenance[`${target.id}/${step.id}/utm`] = { source: "client_settings", reference: `UTM parameters of ${saved.clientKey}: ${params.map(([k]) => k).join(", ")}`.slice(0, 300) };
+      changed += touched.length;
+      if (saved) for (const at of touched) provenance[`${target.id}/${step.id}${at}`] = { source: "client_settings", reference: `UTM parameters of ${saved.clientKey}: ${params.map(([k]) => k).join(", ")}`.slice(0, 300) };
     }
     if (saved && changed) notes.push(`${target.platform}: the UTM parameters of ${saved.clientKey} were added to ${changed} destination URL${changed > 1 ? "s" : ""}, without replacing a parameter already there.`);
     if (saved && skipped.length) notes.push(`${target.platform}: ${skipped.join(", ")} not added: the template names a value this platform cannot fill in the URL. Write it in the ad's URL.`);
   }
+  if (exact.size) notes.push(`${[...exact].join(", ")}: the client's UTM parameters were not added, because the request requires this exact URL. Add them to the URL in the request if they should be there.`);
   if (Object.keys(provenance).length) out.provenance = provenance;
   return { plan: out, notes, urls: [...new Set(urls)] };
 }
