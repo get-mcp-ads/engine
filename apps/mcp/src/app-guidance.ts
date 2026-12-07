@@ -55,6 +55,9 @@ export function followGuidance(name: string): string | null {
   return CARD_FOLLOW_UPS.has(name) ? FOLLOW_GUIDANCE[name] ?? FOLLOWED : null;
 }
 
+const AD_PREVIEW_CARD =
+  "The person sees this ad in the card, placement by placement. Answer in one or two sentences with what stands out; do not describe each placement or repeat its links. " +
+  "When the card shows no preview, say why from preview.warnings.";
 const DONE_IN_CARD = " Actions the person already took in the card are in its context; do not repeat them.";
 
 const GUIDANCE: Record<string, string> = {
@@ -62,6 +65,7 @@ const GUIDANCE: Record<string, string> = {
   open_sheet_export: SHEET_CARD,
   prepare_campaign_launch: LAUNCH_CARD,
   open_campaign_launch: LAUNCH_CARD,
+  open_ad_preview: AD_PREVIEW_CARD,
   open_daily_trends: FIGURES_CARD,
   get_creative_gallery: FIGURES_CARD,
   get_creative_performance: FIGURES_CARD,

@@ -191,6 +191,26 @@ function otherPreviewHost(m,reply){
   const respond=()=>reply({structuredContent:{result:body}});
   if(window.holdGoogle>0){window.holdGoogle--;(window.heldGoogle=window.heldGoogle||[]).push(respond);}else respond();
 }
+const SOLO_WS={id:'ws_solo',name:'Northwind Store',permission:'write'};
+const FB_PIC=(n,w,h)=>({url:'https://scontent.xx.fbcdn.net/v/'+n+'.jpg',width:w,height:h});
+const SOLO_META_RENDER={kind:'meta',mediaType:'image',page:{name:'Northwind Store'},instagram:{username:'northwind'},primaryText:'Browse our holiday selection.',headline:'Holidays at Northwind Store',link:'https://www.example.com/h/holidays',domain:'example.com',callToAction:'Shop now',feed:{kind:'image',image:FB_PIC('holiday-feed',1080,1080)},vertical:{kind:'image',image:FB_PIC('holiday-story',1080,1920)},cards:[],variants:{primaryTexts:['Browse our holiday selection.','Explore the best gift ideas.'],headlines:['Holidays at Northwind Store','Holiday gift ideas'],descriptions:[],media:2}};
+const SOLO_TT_RENDER={kind:'tiktok',mediaType:'video',identity:{displayName:'NorthwindStore',username:'northwind'},text:'Black Friday early access, up to 50% off.',texts:['Black Friday early access, up to 50% off.','Find the brands you love.'],link:'https://www.example.com/t/black-friday',domain:'example.com',cover:{url:'https://p16-sign.tiktokcdn.com/cover-solo.jpeg',width:1080,height:1920},video:{url:'https://v16.tiktokcdn.com/video/solo-expired.mp4',durationSeconds:33},images:[],variants:{texts:2,media:5}};
+const META_SOLO='120200000000002',TT_SOLO='1880000000000003',BF_MISSING='719271199999';
+const metaPreview=formats=>({ad:{id:META_SOLO,name:'prosp_link-ad_static_holiday_tree',effectiveStatus:'ACTIVE'},adAccountId:'act_100000000000003',render:SOLO_META_RENDER,
+  previews:formats.map(f=>({format:f,label:{MOBILE_FEED_STANDARD:'Facebook Feed',INSTAGRAM_STANDARD:'Instagram Feed',INSTAGRAM_STORY:'Instagram Stories'}[f],url:'https://www.facebook.com/ads/api/preview_iframe.php?d='+META_SOLO+'&f='+f+'&t=0',width:335,height:450})),count:formats.length,warnings:[],limitations:[]});
+const solo=(platform,accountId,ad,tool,args,preview)=>({adPreview:{platform,accountId,workspaceId:SOLO_WS.id,ad,previewTool:{name:tool,arguments:args},preview},workspace:SOLO_WS});
+const SOLO_G=GOOGLE_FIXTURES[BF.pmax],SOLO_P=PINTEREST_FIXTURES[PIN.image],inDays=d=>new Date(Date.now()+d*86400000).toISOString();
+Object.assign(SCENARIOS,{
+  'solo-google':solo('google_ads','2223334445',{id:BF.pmax,kind:'assetGroup',name:'Black Friday_November_2026_Top',campaignName:'North - PMAX - Main - Top',status:'ENABLED'},'google_ads_get_ad_preview',{customerId:'2223334445',assetGroupId:BF.pmax},
+    {assetGroup:{id:BF.pmax,name:SOLO_G.render.name},adAccountId:'2223334445',render:SOLO_G.render,previews:[{format:'GOOGLE_PMAX',label:'Google surfaces',url:'https://ads.google.com/aw_cm/ExternalPreview?ocid=1&pt='+BF.pmax+'x0',frameable:false,expiresAt:inDays(14)}],count:1,warnings:[],limitations:[]}),
+  'solo-meta':solo('meta_ads','act_100000000000003',{id:META_SOLO,kind:'ad',name:'prosp_link-ad_static_holiday_tree',campaignName:'ASC_WEB&APP_Holiday',status:'ACTIVE'},'meta_get_ad_preview',{adAccountId:'act_100000000000003',adId:META_SOLO,formats:['MOBILE_FEED_STANDARD']},metaPreview(['MOBILE_FEED_STANDARD'])),
+  'solo-tiktok':solo('tiktok_ads','7990000000000000002',{id:TT_SOLO,kind:'ad',name:'video_ugc_creator_early-blackfriday',campaignName:'Prospecting_Video',status:'ENABLE'},'tiktok_get_ad_preview',{advertiserId:'7990000000000000002',adId:TT_SOLO},
+    {ad:{id:TT_SOLO,kind:'smart_plus'},adAccountId:'7990000000000000002',render:SOLO_TT_RENDER,previews:[{format:'TIKTOK_FEED',label:'TikTok feed',url:'https://ads.tiktok.com/ad_preview_tool?ad_preview_id='+TT_SOLO+'x0',frameable:true,expiresAt:inDays(30)}],count:1,tips:[],warnings:[],limitations:[]}),
+  'solo-pinterest':solo('pinterest_ads','549700000002',{id:PIN.image,kind:'ad',name:'prosp_link-ad_static_look-women-second-skin',campaignName:'Prospecting_NewSeason',status:'PAUSED'},'pinterest_get_ad_preview',{adAccountId:'549700000002',adId:PIN.image},
+    {ad:{id:PIN.image,creativeType:'REGULAR',status:'PAUSED'},adAccountId:'549700000002',render:SOLO_P.render,previews:[{format:'PINTEREST_FEED',label:'Pinterest feed',url:'https://ads.pinterest.com/ad-preview/'+PIN.image+'x0/',frameable:true,expiresAt:inDays(7)}],count:1,warnings:[],limitations:[]}),
+  'solo-missing':solo('google_ads','2223334445',{id:BF_MISSING,kind:'ad'},'google_ads_get_ad_preview',{customerId:'2223334445',adId:BF_MISSING},
+    {previews:[],count:0,warnings:[{area:'ad_preview',message:'This ad was not found in this account.',suggestion:'Pass the account that owns the ad.'}]}),
+});
 const scriptJSON = x => JSON.stringify(x).replaceAll('<','\\u003c');
 const server = createServer((req,res)=>{const q=new URL(req.url,'http://x').searchParams,pick=SCENARIOS[q.get('s')||'base'],theme=q.get('theme')==='dark'?'dark':'light',opener=q.get('tool');
 const hostName=q.get('host')==='copilot'?'Microsoft 365 Copilot':'test-host',max=Number(q.get('max'))||0,display=q.get('display')==='fullscreen'?'fullscreen':'inline';
@@ -791,6 +811,97 @@ try {
         await p.waitForTimeout(300);await p.screenshot({path:resolve(output,`pinterest-${view}-${fmt==='PINTEREST_FEED'?'feed':'closeup'}-${tag}.png`),fullPage:true});
       }
     }
+    await p.close();}
+  const openSolo=async(s,{width=390,theme='dark',frames=false,init}={})=>{
+    const p=await browser.newPage({viewport:{width,height:900}});p.on('pageerror',e=>errors.push('solo: '+e.message));
+    if(init)await p.addInitScript(init);
+    await p.route(/fbcdn\.net|tiktokcdn\.com\/cover/,r=>r.fulfill({contentType:'image/svg+xml',body:LINEN}));
+    await p.route(/tiktokcdn\.com\/video/,r=>r.fulfill({status:403,body:'expired'}));
+    await p.route(/facebook\.com/,r=>{const u=new URL(r.request().url());fbHits.push(u.href);return u.pathname==='/ads/api/preview_iframe.php'?r.fulfill({contentType:'text/html',body:STUB(u.searchParams.get('f'),u.searchParams.get('d'),false)}):r.abort();});
+    await p.route(/ads\.tiktok\.com/,r=>{ttHits.push(r.request().url());return r.abort();});
+    await p.route(/ads\.pinterest\.com/,r=>{pinHits.push(r.request().url());return r.abort();});
+    await p.route(/ads\.google\.com/,r=>{googleHits.push(r.request().url());return r.abort();});
+    await p.goto(`${url}/?s=${s}&theme=${theme}&tool=open_ad_preview${frames?'':'&noframes=1'}`);const f=p.frameLocator('iframe');await f.locator('#pv-title').waitFor();await p.waitForTimeout(300);return {p,f};};
+  const soloChrome=async(f,title,meta,mark)=>{
+    assert.equal(await f.locator('#pv-title').innerText(),title);
+    assert.equal((await f.locator('#pv-meta').innerText()).replace(/\s+/g,' ').trim(),meta+mark);assert.equal(await f.locator('#pv-meta .mark').innerText(),mark);
+    assert.match(await f.locator('#brand').innerText(),/Ad preview/);
+    for(const id of ['#pv-back','#pv-step','#title','#approval','#targets'])assert.equal(await f.locator(id).isVisible(),false,id+' is launch chrome');
+    assert.equal(await f.locator('#pv-revise').innerText(),'Discuss in chat');
+    assert.equal(await f.locator('body').evaluate(e=>e.scrollWidth<=e.clientWidth),true,'No sideways scroll');};
+  {const {p,f}=await openSolo('solo-google');await drawnReady(f);
+    await soloChrome(f,'Black Friday_November_2026_Top','Google Ads · Asset group · North - PMAX - Main - Top · ID '+BF.pmax,'Enabled');
+    assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[],'The delivered preview is drawn, nothing is read again');
+    assert.deepEqual(await drawnBroken(f),[]);
+    assert.equal(await f.locator('#pv-pick').innerText(),'Discover');
+    await f.locator('#pv-title').focus();await p.keyboard.press('Escape');assert.equal(await f.locator('#pv-title').isVisible(),true,'Escape never leaves the only view');
+    await p.waitForTimeout(250);await p.screenshot({path:resolve(output,'solo-google-dark-390.png'),fullPage:true});
+    await choose(f,p,'GOOGLE_YOUTUBE',390);await drawnReady(f);assert.equal(await f.locator('.gx[data-surface="GOOGLE_YOUTUBE"]').count(),1);
+    await p.evaluate(()=>window.holdGoogle=1);await f.locator('#pv-refresh').click();
+    assert.equal(await f.locator('#pv-refresh').getAttribute('class'),'btn ghost icon pv-refresh spin');
+    assert.equal(await f.locator('#pv-foot').innerText(),'Reading this asset group again from Google');
+    assert.equal(await f.locator('.gx').count(),1,'The drawing stays while it is read again');
+    await p.evaluate(()=>heldGoogle.shift()());await f.locator('#pv-foot').filter({hasText:/^Updated from Google at /}).waitFor();
+    assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[{customerId:'2223334445',assetGroupId:BF.pmax,workspace_id:'ws_solo'}],'Refresh calls the delivered tool with its arguments');
+    await f.locator('#pv-revise').click();await f.locator('#pv-say').filter({hasText:'Sent to the conversation.'}).waitFor();
+    const said=await p.evaluate(()=>received.filter(x=>x.method==='ui/message').map(x=>x.params.content[0].text));
+    assert.equal(said.length,1);assert.match(said[0],/^I am looking at the preview of the Google Ads asset group “Black Friday_November_2026_Top” \(ID 6700000001, account 2223334445, campaign “North - PMAX - Main - Top”\) in YouTube in-stream\. .*Do not change anything unless I ask\. Use workspace_id=ws_solo\.$/);
+    assert.doesNotMatch(said[0],/\u2014/);
+    await p.close();}
+  {const {p,f}=await openSolo('solo-meta');await f.locator('.mt-fb .mt-media[data-loaded]').waitFor();
+    await soloChrome(f,'prosp_link-ad_static_holiday_tree','Meta · Ad · ASC_WEB&APP_Holiday · ID '+META_SOLO,'Active');
+    assert.equal(await f.locator('.mt-fb .mt-who b').innerText(),'Northwind Store');
+    await p.waitForTimeout(250);await p.screenshot({path:resolve(output,'solo-meta-dark-390.png'),fullPage:true});
+    await choose(f,p,'INSTAGRAM_STORY',390);await f.locator('.mt-story .mt-media[data-loaded]').waitFor();
+    assert.deepEqual(await previews(p),[],'Drawn placements need no new call when frames are refused');
+    await p.waitForTimeout(250);await p.screenshot({path:resolve(output,'solo-meta-story-dark-390.png'),fullPage:true});
+    await p.close();}
+  {const {p,f}=await openSolo('solo-tiktok',{init:()=>{window.ttRender={kind:'tiktok',mediaType:'video',identity:{displayName:'NorthwindStore'},text:'Black Friday early access.',texts:['Black Friday early access.'],cover:{url:'https://p16-sign.tiktokcdn.com/cover-fresh.jpeg',width:1080,height:1920},video:{url:'https://v16.tiktokcdn.com/video/still-expired.mp4',durationSeconds:33},images:[],variants:{texts:1,media:5}};}});
+    await f.locator('.mt-tt').waitFor();
+    await soloChrome(f,'video_ugc_creator_early-blackfriday','TikTok · Ad · Prospecting_Video · ID '+TT_SOLO,'Active');
+    await p.waitForFunction(()=>received.filter(x=>x.method==='tools/call'&&x.params.name==='tiktok_get_ad_preview').length===1);
+    await f.locator('.mt-gone').waitFor();await p.waitForTimeout(800);
+    assert.deepEqual(await toolCalls(p,'tiktok_get_ad_preview'),[{advertiserId:'7990000000000000002',adId:TT_SOLO,workspace_id:'ws_solo'}],'An expired video reads the ad once again, never in a loop');
+    assert.match(await f.locator('.mt-tt .mt-media img').getAttribute('src'),/cover-fresh\.jpeg$/,'The cover read again is the one shown');
+    await p.waitForTimeout(250);await p.screenshot({path:resolve(output,'solo-tiktok-dark-390.png'),fullPage:true});
+    await p.close();}
+  {const {p,f}=await openSolo('solo-pinterest');await f.locator('.pn-media[data-loaded]').waitFor();
+    await soloChrome(f,'prosp_link-ad_static_look-women-second-skin','Pinterest · Ad · Prospecting_NewSeason · ID '+PIN.image,'Paused');
+    assert.deepEqual(await toolCalls(p,'pinterest_get_ad_preview'),[]);
+    await p.waitForTimeout(250);await p.screenshot({path:resolve(output,'solo-pinterest-dark-390.png'),fullPage:true});
+    await p.close();}
+  {const {p,f}=await openSolo('solo-google',{width:1280,theme:'light'});await drawnReady(f);
+    assert.deepEqual(await f.locator('#pv-tabs [role="tab"]').allInnerTexts(),['Discover','YouTube in-stream','Display','Search']);
+    assert.equal(await f.locator('#pv-out').innerText(),"Open Google's preview");
+    await p.waitForTimeout(250);await p.screenshot({path:resolve(output,'solo-google-light-1280.png'),fullPage:true});
+    await f.locator('#pv-out').click();await p.waitForFunction(()=>received.some(x=>x.method==='ui/open-link'));
+    assert.match((await links(p))[0],/^https:\/\/ads\.google\.com\/aw_cm\/ExternalPreview\?ocid=1&pt=6700000001x/);
+    await p.close();}
+  {const {p,f}=await openSolo('solo-meta',{width:820,theme:'light',frames:true,init:()=>{window.metaRender=null;}});
+    await f.locator('.pv-frame[data-loaded="true"]:not([hidden]) iframe').waitFor();
+    assert.match(await f.locator('.pv-frame:not([hidden]) iframe').getAttribute('src'),/f=MOBILE_FEED_STANDARD&t=0$/,'The delivered link is framed as is');
+    assert.deepEqual(await previews(p),[]);
+    await f.locator('#pv-tab-INSTAGRAM_STANDARD').click();await f.locator('.pv-frame[data-format="INSTAGRAM_STANDARD"][data-loaded="true"]').waitFor();
+    assert.deepEqual(await previews(p),[{adAccountId:'act_100000000000003',adId:META_SOLO,formats:['MOBILE_FEED_STANDARD','INSTAGRAM_STANDARD','INSTAGRAM_STORY'],workspace_id:'ws_solo'}],'A placement not asked for is read with every placement');
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'solo-meta-frames-light-820.png'),fullPage:true});
+    await p.close();}
+  {const {p,f}=await openSolo('solo-missing');await f.locator('.pv-note').waitFor();
+    assert.equal(await f.locator('#pv-title').innerText(),'Google Ads ad '+BF_MISSING);
+    assert.equal(await f.locator('.pv-note .pv-nt').innerText(),'Google could not show this ad.');
+    assert.equal(await f.locator('.pv-note .pv-nb').innerText(),'This ad was not found in this account.');
+    assert.equal(await f.locator('.pv-note .dot').count(),0,'Said calmly');
+    assert.equal(await f.locator('.pv-bar').isVisible(),false,'No placements to pick for an ad that could not be read');
+    await p.waitForTimeout(250);await p.screenshot({path:resolve(output,'solo-error-dark-390.png'),fullPage:true});
+    await f.locator('.pv-note .btn').filter({hasText:'Try again'}).click();
+    await p.waitForFunction(()=>received.some(x=>x.method==='tools/call'&&x.params.name==='google_ads_get_ad_preview'));
+    assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[{customerId:'2223334445',adId:BF_MISSING,workspace_id:'ws_solo'}]);
+    await f.locator('.pv-note .pv-nb').filter({hasText:'This ad was not found in this account.'}).waitFor();
+    await p.close();}
+  {const {p,f}=await openSolo('solo-pinterest',{init:()=>{window.noTools=true;}});await f.locator('.pn-media[data-loaded]').waitFor();
+    assert.equal(await f.locator('#pv-refresh').isVisible(),false);assert.equal(await f.locator('#pv-dock').isVisible(),false);
+    assert.equal(await f.locator('#pv-foot').innerText(),'To refresh it, ask the assistant to show this preview again.');
+    assert.deepEqual(await toolCalls(p,'pinterest_get_ad_preview'),[]);
+    await p.waitForTimeout(250);await p.screenshot({path:resolve(output,'solo-no-server-tools-dark-390.png'),fullPage:true});
     await p.close();}
   assert.equal(googleHits.length,0,'ads.google.com is never requested by the card');
   assert.ok(ttHits.length&&ttHits.every(h=>h.startsWith('https://ads.tiktok.com/ad_preview_tool?')),'Only the local stub of TikTok\'s preview page');

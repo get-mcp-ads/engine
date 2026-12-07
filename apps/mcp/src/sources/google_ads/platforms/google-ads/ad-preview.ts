@@ -155,7 +155,7 @@ export function assetGroupRender(rows: Row[], group: Row | undefined): GoogleRen
 }
 
 const AD_FIELDS = [
-  "ad_group_ad.ad.id", "ad_group_ad.ad.type", "ad_group_ad.ad.name", "ad_group_ad.ad.final_urls", "campaign.advertising_channel_type",
+  "ad_group_ad.ad.id", "ad_group_ad.ad.type", "ad_group_ad.ad.name", "ad_group_ad.ad.final_urls", "ad_group_ad.status", "campaign.name", "campaign.advertising_channel_type",
   "ad_group_ad.ad.responsive_search_ad.headlines", "ad_group_ad.ad.responsive_search_ad.descriptions", "ad_group_ad.ad.responsive_search_ad.path1", "ad_group_ad.ad.responsive_search_ad.path2",
   "ad_group_ad.ad.responsive_display_ad.marketing_images", "ad_group_ad.ad.responsive_display_ad.square_marketing_images", "ad_group_ad.ad.responsive_display_ad.logo_images",
   "ad_group_ad.ad.responsive_display_ad.headlines", "ad_group_ad.ad.responsive_display_ad.long_headline", "ad_group_ad.ad.responsive_display_ad.descriptions",
@@ -312,7 +312,7 @@ export function registerGoogleAdsAdPreviewTool(server: McpServer, client: Google
         const warnings: Array<{ area: string; message: string; suggestion?: string }> = [];
         if (assetGroupId) {
           const [groups, rows, shareable] = await Promise.all([
-            client.searchStream(customer, `SELECT asset_group.id, asset_group.name, asset_group.final_urls, asset_group.path1, asset_group.path2, asset_group.status FROM asset_group WHERE asset_group.id = ${assetGroupId}`),
+            client.searchStream(customer, `SELECT asset_group.id, asset_group.name, asset_group.final_urls, asset_group.path1, asset_group.path2, asset_group.status, campaign.name FROM asset_group WHERE asset_group.id = ${assetGroupId}`),
             client.searchStream(customer, `SELECT asset_group_asset.field_type, asset_group_asset.status, asset.id, asset.type, asset.text_asset.text, asset.image_asset.full_size.url, asset.image_asset.full_size.width_pixels, asset.image_asset.full_size.height_pixels, asset.youtube_video_asset.youtube_video_id, asset.call_to_action_asset.call_to_action FROM asset_group_asset WHERE asset_group.id = ${assetGroupId} AND asset_group_asset.status != 'REMOVED'`),
             client.runReadOnlyService(`customers/${customer}:generateShareablePreviews`, "POST", {
               operation: { shareablePreviews: [{ assetGroup: `customers/${customer}/assetGroups/${assetGroupId}`, previewType: "UI_PREVIEW" }] },
@@ -327,7 +327,7 @@ export function registerGoogleAdsAdPreviewTool(server: McpServer, client: Google
           const render = assetGroupRender(rows as Row[], groups[0] as Row);
           const previews = shareable ? [{ format: "GOOGLE_PMAX", label: "Google surfaces", url: shareable.url, frameable: false, expiresAt: shareable.expiresAt }] : [];
           return ok({
-            assetGroup: { id: assetGroupId, name: render.name },
+            assetGroup: { id: assetGroupId, name: render.name, campaignName: text(record(record(groups[0])?.campaign)?.name), status: text(record(record(groups[0])?.assetGroup)?.status) },
             adAccountId: customer,
             render,
             previews,
@@ -345,6 +345,7 @@ export function registerGoogleAdsAdPreviewTool(server: McpServer, client: Google
         }
         const ad = record(record(rows[0].adGroupAd)?.ad) ?? {};
         const type = text(ad.type) ?? "";
+        const facts = { campaignName: text(record(rows[0].campaign)?.name), status: text(record(rows[0].adGroupAd)?.status) };
         const names = adAssetNames(ad);
         const assets = new Map<string, Row>();
         if (names.length) {
@@ -358,10 +359,10 @@ export function registerGoogleAdsAdPreviewTool(server: McpServer, client: Google
         }
         const render = adRender(rows[0], assets);
         if (!render) {
-          return ok({ ad: { id: adId, type }, adAccountId: customer, previews: [], count: 0, warnings: [{ area: "ad_preview", message: UNPREVIEWABLE[type] ?? `Google ad type ${type || "unknown"} has no creative to draw here.` }] });
+          return ok({ ad: { id: adId, type, ...facts }, adAccountId: customer, previews: [], count: 0, warnings: [{ area: "ad_preview", message: UNPREVIEWABLE[type] ?? `Google ad type ${type || "unknown"} has no creative to draw here.` }] });
         }
         return ok({
-          ad: { id: adId, type, name: render.name },
+          ad: { id: adId, type, name: render.name, ...facts },
           adAccountId: customer,
           render,
           previews: [],
