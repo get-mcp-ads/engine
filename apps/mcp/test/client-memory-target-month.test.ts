@@ -31,7 +31,7 @@ describe("a monthly budget planned by period", () => {
     };
     expect(refused({ month: undefined })).toMatch(/pass month/);
     expect(refused({ month: "2026-13" })).toMatch(/YYYY-MM/);
-    expect(refused({ metric: "cpa", phasing: undefined })).toMatch(/Only a monthly budget can be dated/);
+    expect(refused({ metric: "cpa", phasing: undefined })).toMatch(/Only a monthly budget or a revenue target can be dated/);
     expect(refused({ phasing: [{ ...DECEMBER[0], to: "2026-12-32" }, ...DECEMBER.slice(1)] })).toMatch(/does not exist/);
     expect(refused({ phasing: [{ ...DECEMBER[0], from: "2026-11-30" }, ...DECEMBER.slice(1)] })).toMatch(/outside 2026-12/);
     expect(refused({ phasing: [{ ...DECEMBER[0], from: "2026-12-06", to: "2026-12-01" }, ...DECEMBER.slice(1)] })).toMatch(/before it starts/);
@@ -89,5 +89,16 @@ describe("the plan's shares", () => {
 
   it("is accepted by remember", () => {
     expect(memorySchemas.remember.safeParse({ action: "add", target: plan() }).success).toBe(true);
+  });
+});
+
+describe("a revenue target planned by month", () => {
+  it("may be dated and planned by period, like a monthly budget; other metrics may not", () => {
+    const t = memoryTarget.parse({ metric: "revenue", value: 1000000, direction: "min", currency: "EUR", month: "2026-12", phasing: DECEMBER });
+    expect(targetText(t)).toBe("Target Revenue in 2026-12: at least 1000000 EUR, planned over 5 periods");
+    const amounts = memoryTarget.safeParse({ metric: "revenue", value: 1000000, direction: "min", currency: "EUR", month: "2026-12", phasing: [{ from: "2026-12-01", to: "2026-12-31", amount: 900000 }] });
+    expect(amounts.success ? "" : amounts.error.issues[0].message).toMatch(/not the monthly revenue of 1000000/);
+    expect(memoryTarget.safeParse({ metric: "roas", value: 4, direction: "min", month: "2026-12" }).success).toBe(false);
+    expect(() => memoryTarget.parse({ metric: "revenue", value: 1, direction: "min", group: { field: "market", value: "UK" } })).toThrow(/group of campaigns/);
   });
 });

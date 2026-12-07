@@ -93,6 +93,21 @@ describe.skipIf(!local)("client memory targets on PostgreSQL", () => {
     expect(await ensureClientMemorySchema(sql as unknown as WorkspaceSql)).toBe(true);
   });
 
+  it("keeps a revenue target dated and planned by period for the whole client, beside the recurring one", async () => {
+    const revenue = (value: number, extra: Record<string, unknown> = {}) =>
+      callTool("remember", { action: "add", target: { metric: "revenue", value, direction: "min", currency: "EUR", ...extra } }, account, sql, env);
+    const phasing = [{ from: "2026-12-01", to: "2026-12-15", amount: 600000 }, { from: "2026-12-16", to: "2026-12-31", amount: 400000 }];
+    expect((await revenue(800000)).isError).not.toBe(true);
+    const december = await revenue(1000000, { month: "2026-12", phasing });
+    expect(december.isError).not.toBe(true);
+    expect(json(december).line).toMatchObject({ text: "Target Revenue in 2026-12: at least 1000000 EUR, planned over 2 periods", target: { metric: "revenue", month: "2026-12", phasing } });
+    const wrong = await revenue(1000000, { month: "2026-11", phasing: [{ from: "2026-11-01", to: "2026-11-30", amount: 900000 }] });
+    expect(JSON.stringify(wrong)).toMatch(/not the monthly revenue of 1000000/);
+    const memory = json(await callTool("get_client_memory", { include_journal: false }, account, sql, env));
+    expect(memory.targets.filter((t: Payload) => t.metric === "revenue").map((t: Payload) => [t.value, t.month ?? null]).sort()).toEqual([[1000000, "2026-12"], [800000, null]]);
+    await sql`DELETE FROM client_memory_entries WHERE org_id=${org} AND target->>'metric' = 'revenue'`;
+  });
+
   it("keeps a monthly budget dated to one month beside the recurring one, and refuses a second for that month", async () => {
     const budget = (value: number, extra: Record<string, unknown> = {}) =>
       callTool("remember", { action: "add", platform: "meta_ads", account_id: "act_123", target: { metric: "budget_month", value, direction: "max", currency: "EUR", ...extra } }, account, sql, env);
