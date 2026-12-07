@@ -88,7 +88,7 @@ const CODE_TOKENS: Record<string, string> = { platformCode: "platform", objectiv
 const ALWAYS = new Set(["market", "country", "platformCode", "objectiveCode"]);
 
 type Slot = { pattern: string; required: boolean };
-export type Reading = { ok: boolean; name: string; problems: string[]; aliases: string[] };
+export type Reading = { ok: boolean; name: string; problems: string[]; aliases: string[]; values?: Record<string, string> };
 
 export function readName(naming: PlanNaming, platform: string, level: NameLevel, name: string): Reading {
   const template = naming.byPlatform?.[platform as never]?.[level] ?? naming[level];
@@ -133,9 +133,11 @@ export function readName(naming: PlanNaming, platform: string, level: NameLevel,
   const limit = Math.min(naming.maxLength ?? Infinity, PLATFORM_LIMITS[platform]?.[level] ?? Infinity);
   const match = name.match(new RegExp(`^${body}$`, naming.case === "keep" ? "d" : "di"));
   let written = name;
+  let found: Record<string, string> | undefined;
   if (!match) problems.push(`"${name}" does not follow the template ${template}`);
   else {
     const values: Record<string, string> = {};
+    found = values;
     groups.forEach((key, i) => { const v = match.groups?.[`g${i}`]; if (v !== undefined) values[key] = v; });
     const spans = groups.map((key, i) => ({ key, span: match.indices?.groups?.[`g${i}`] })).filter(x => x.span && fields[x.key]?.aliases?.[values[x.key]]);
     for (const { key, span } of spans.reverse()) {
@@ -156,7 +158,7 @@ export function readName(naming: PlanNaming, platform: string, level: NameLevel,
     }
   }
   if (written.length > limit) problems.push(`"${written}" has ${written.length} characters, at most ${limit}`);
-  return { ok: !problems.length, name: written, problems, aliases };
+  return { ok: !problems.length, name: written, problems, aliases, ...(found ? { values: found } : {}) };
 }
 
 const setAt = (root: Record<string, unknown>, pointer: string[], value: string) => {
