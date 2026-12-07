@@ -3,7 +3,7 @@ import type {ToolShape} from './registry';
 
 type Row=Record<string,any>;
 type Method='GET'|'POST'|'DELETE';
-type Plan={path:string,payload:Row,method?:'POST'|'DELETE',scope?:()=>Promise<unknown>,readback?:string,readbackPath?:string,validate?:boolean,async?:boolean};
+type Plan={path:string,payload:Row,method?:'POST'|'DELETE',scope?:()=>Promise<unknown>,checkInPreview?:boolean,readback?:string,readbackPath?:string,validate?:boolean,async?:boolean};
 export type MetaNativeHelpers={
  graph:(path:string,method:Method,data?:Row)=>Promise<Row>,
  read:(name:string,description:string,shape:ToolShape,fn:(a:Row)=>Promise<unknown>)=>void,
@@ -457,6 +457,24 @@ export function registerMetaNativeWrites(h:MetaNativeHelpers):void{
   const [business,pixel]=await Promise.all([businessOf(adAccountId),graph(pixelId,'GET',{fields:'id,owner_business{id}'})]);
   if(String(obj(pixel.owner_business).id??'')!==business)throw new Error('This pixel is not connected to the selected ad account nor owned by its Business. Nothing was changed.');
  }
+ async function eventSourceOwned(sourceId:string,adAccountId:string):Promise<'pixel'|'app'>{
+  const own=await graph(`act_${act(adAccountId)}/adspixels`,'GET',{fields:'id',limit:100});
+  if(list(own).some(p=>String(p.id)===sourceId))return 'pixel';
+  const business=obj((await account(adAccountId,true)).business).id;
+  const type=String(obj((await graph(sourceId,'GET',{fields:'id',metadata:1}).catch(()=>({} as Row))).metadata).type??'').toLowerCase();
+  if(!type.includes('application')){
+   const pixel=await graph(sourceId,'GET',{fields:'id,owner_business{id}'}).catch(()=>undefined);
+   if(pixel){
+    if(business&&String(obj(pixel.owner_business).id??'')===String(business))return 'pixel';
+    throw new Error(`Pixel ${sourceId} is not connected to the selected ad account nor owned by its Business. Nothing was changed.`);
+   }
+  }
+  const edges=[`act_${act(adAccountId)}/advertisable_applications`,...(business?[`${business}/owned_apps`,`${business}/client_apps`]:[])];
+  const apps=await Promise.all(edges.map(e=>graph(e,'GET',{fields:'id',limit:200}).catch(()=>({} as Row))));
+  if(apps.some(r=>list(r).some(a=>String(a.id)===sourceId)))return 'app';
+  if(type.includes('application'))throw new Error(`App ${sourceId} is neither advertisable by the selected ad account nor owned by or shared with its Business. Nothing was changed.`);
+  throw new Error(`Event source ${sourceId} is neither a pixel nor an app that the selected ad account or its Business can use. Nothing was changed.`);
+ }
  const schedule=z.object({
   url:z.string().url().refine(u=>u.startsWith('https://')||u.startsWith('http://')||u.startsWith('ftp://')||u.startsWith('sftp://'),'Use an http(s) or (s)ftp feed URL').describe('Location of the feed file Meta fetches.'),
   interval:z.enum(['HOURLY','DAILY','WEEKLY','MONTHLY']),hour:z.number().int().min(0).max(23).optional(),minute:z.number().int().min(0).max(59).optional(),
@@ -534,10 +552,10 @@ export function registerMetaNativeWrites(h:MetaNativeHelpers):void{
   catalogId:id,feedId:id,attribute:z.string().min(1).max(100),ruleType:z.enum(['mapping_rule','value_mapping_rule','letter_case_rule','fallback_rule','regex_replace_rule']),
   params:z.record(z.string(), z.string()).describe('Native rule parameters, for example {"map_from":"product_name"} for a mapping_rule.'),
  },a=>({path:`${a.feedId}/rules`,payload:{attribute:a.attribute,rule_type:a.ruleType,params:a.params},scope:async()=>{await catalog(a.catalogId,a.adAccountId);await feedOf(a.catalogId,a.feedId);}}));
- register('meta_connect_catalog_event_sources','Connect pixels or apps to a catalog so their events match its products, as Advantage+ catalog ads require. Each pixel must be connected to the selected ad account or owned by its Business.',{
+ register('meta_connect_catalog_event_sources','Connect pixels or apps to a catalog so their events match its products, as Advantage+ catalog ads require. Each pixel must be connected to the selected ad account or owned by its Business; each app must be advertisable by the ad account or owned by or shared with its Business. The preview already checks this.',{
   catalogId:id,eventSourceIds:z.array(id).min(1).max(10),
- },a=>({path:`${a.catalogId}/external_event_sources`,payload:{external_event_sources:a.eventSourceIds},scope:async()=>{
-  await catalog(a.catalogId,a.adAccountId);for(const p of a.eventSourceIds)await pixelOwned(p,a.adAccountId);
+ },a=>({path:`${a.catalogId}/external_event_sources`,payload:{external_event_sources:a.eventSourceIds},checkInPreview:true,scope:async()=>{
+  await catalog(a.catalogId,a.adAccountId);for(const s of a.eventSourceIds)await eventSourceOwned(s,a.adAccountId);
  },readbackPath:`${a.catalogId}/external_event_sources`,readback:'id,name'}));
 
  register('meta_update_dataset_settings','Change the settings of a pixel (dataset): automatic advanced matching and its fields, first-party cookie, data use setting, or its name. Sends no event and installs no code.',{

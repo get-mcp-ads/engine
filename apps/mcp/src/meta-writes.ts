@@ -625,7 +625,7 @@ export function registerMetaExtendedWrites(c:Collector,config:Record<string,stri
   registerMetaNativeReads({graph,read,register:()=>undefined,account,catalog});
   return;
  }
- type Plan={path:string,payload:Row,method?:'POST'|'DELETE',image?:string,token?:()=>Promise<string>,fallback?:(refusal:Error&Row)=>Promise<{path:string,payload:Row,omitted?:string[]}>,scope?:()=>Promise<unknown>,readback?:string,validate?:boolean,redact?:Row,async?:boolean,idKey?:string,file?:{base64:string,name:string,type?:string},
+ type Plan={path:string,payload:Row,method?:'POST'|'DELETE',checkInPreview?:boolean,image?:string,token?:()=>Promise<string>,fallback?:(refusal:Error&Row)=>Promise<{path:string,payload:Row,omitted?:string[]}>,scope?:()=>Promise<unknown>,readback?:string,validate?:boolean,redact?:Row,async?:boolean,idKey?:string,file?:{base64:string,name:string,type?:string},
   existing?:(token?:string)=>Promise<Row|undefined>,
   readbackPath?:string,
   run?:()=>Promise<{result:Row,verification:Row}>,
@@ -664,7 +664,10 @@ export function registerMetaExtendedWrites(c:Collector,config:Record<string,stri
     const times=await accountTimes(a);
     const p=await build(a);safeJson(p.payload);
     if(a.validateOnly&&!p.validate)throw new Error('This endpoint does not expose validate_only. Use the local preview, then confirm.');
-    if(!a.confirm&&!a.validateOnly)return out({applied:false,action:n,adAccountId:`act_${act(a.adAccountId)}`,endpoint:p.path,payload:p.redact??p.payload,...(times?{times}:{}),...(p.note?{note:p.note}:{}),validation:{local:true,meta:false,ownershipChecked:false},nextAction:META_VALIDATING_WRITES.has(n)?'Review these exact parameters. Use validateOnly to have Meta check them, or repeat with confirm:true to apply.':'Review these exact parameters, then repeat with confirm:true to apply.'});
+    if(!a.confirm&&!a.validateOnly){
+     if(p.checkInPreview)await p.scope?.();
+     return out({applied:false,action:n,adAccountId:`act_${act(a.adAccountId)}`,endpoint:p.path,payload:p.redact??p.payload,...(times?{times}:{}),...(p.note?{note:p.note}:{}),validation:{local:true,meta:false,ownershipChecked:p.checkInPreview===true&&!!p.scope},nextAction:META_VALIDATING_WRITES.has(n)?'Review these exact parameters. Use validateOnly to have Meta check them, or repeat with confirm:true to apply.':'Review these exact parameters, then repeat with confirm:true to apply.'});
+    }
     await p.scope?.();
     const token=await p.token?.();
     if(a.confirm&&p.existing){
