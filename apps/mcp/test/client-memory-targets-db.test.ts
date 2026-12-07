@@ -4,7 +4,7 @@ import type { Sql } from "../src/db";
 import type { BoundAccount } from "../src/types";
 import { callTool } from "../src/gateway";
 import { withReportMemory } from "../src/client-memory-tools";
-import { CLIENT_MEMORY_TARGET_STATEMENTS, ensureClientMemorySchema, resetClientMemorySchemaCache } from "@get-mcp-ads/db/client-memory";
+import { CLIENT_MEMORY_TARGET_INDEX_STATEMENTS, CLIENT_MEMORY_TARGET_STATEMENTS, ensureClientMemorySchema, resetClientMemorySchemaCache } from "@get-mcp-ads/db/client-memory";
 import type { WorkspaceSql } from "@get-mcp-ads/db/workspaces";
 
 const url = process.env.DATABASE_URL_TEST;
@@ -54,6 +54,29 @@ describe.skipIf(!local)("client memory targets on PostgreSQL", () => {
     for (let i = 0; i < 2; i++) for (const statement of CLIENT_MEMORY_TARGET_STATEMENTS) await run(statement);
     const [state] = (await sql`SELECT count(*)::int AS n FROM pg_constraint WHERE conrelid='client_memory_entries'::regclass AND pg_get_constraintdef(oid) LIKE '%target%'`) as { n: number }[];
     expect(state.n).toBe(1);
+  });
+
+  it("keeps the group-aware index when an older schema runs again", async () => {
+    const run = (statement: string) => sql(Object.assign([statement], { raw: [statement] }) as unknown as TemplateStringsArray);
+    const indexes = async () => (await sql`SELECT indexname, indexdef FROM pg_indexes WHERE indexname IN ('client_memory_entries_target_idx','client_memory_entries_target_group_idx') ORDER BY indexname`) as { indexname: string; indexdef: string }[];
+    await run("DROP INDEX IF EXISTS client_memory_entries_target_group_idx");
+    await run("DROP INDEX IF EXISTS client_memory_entries_target_idx");
+    for (const statement of CLIENT_MEMORY_TARGET_STATEMENTS) await run(statement);
+    expect((await indexes()).map((i) => i.indexdef.includes("group"))).toEqual([false]);
+
+    resetClientMemorySchemaCache(sql as unknown as WorkspaceSql);
+    expect(await ensureClientMemorySchema(sql as unknown as WorkspaceSql)).toBe(true);
+    for (let i = 0; i < 2; i++) for (const statement of [...CLIENT_MEMORY_TARGET_STATEMENTS, ...CLIENT_MEMORY_TARGET_INDEX_STATEMENTS]) await run(statement);
+    const after = await indexes();
+    expect(after.map((i) => i.indexname)).toEqual(["client_memory_entries_target_group_idx", "client_memory_entries_target_idx"]);
+    expect(after.every((i) => i.indexdef.includes("group"))).toBe(true);
+
+    const budget = (value: number, group?: { field: string; value: string }) =>
+      callTool("remember", { action: "add", platform: "meta_ads", account_id: "act_123", target: { metric: "budget_month", value, direction: "max", currency: "EUR", ...(group ? { group } : {}) } }, account, sql, env);
+    const saved = [await budget(3000), await budget(1200, { field: "market", value: "UK" }), await budget(800, { field: "market", value: "DE" })];
+    for (const result of saved) expect(result.isError).not.toBe(true);
+    expect((await budget(900, { field: "market", value: "uk" })).isError).toBe(true);
+    await sql`DELETE FROM client_memory_entries WHERE org_id=${org} AND target->>'metric' = 'budget_month'`;
   });
 
   it("saves targets at three scopes, each with its Objective line", async () => {
