@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sqlClient } from "./sql-client";
 import type { Sql } from "../src/db";
@@ -69,13 +71,48 @@ describe.skipIf(!local)("client memory targets on PostgreSQL", () => {
     for (let i = 0; i < 2; i++) for (const statement of [...CLIENT_MEMORY_TARGET_STATEMENTS, ...CLIENT_MEMORY_TARGET_INDEX_STATEMENTS]) await run(statement);
     const after = await indexes();
     expect(after.map((i) => i.indexname)).toEqual(["client_memory_entries_target_group_idx", "client_memory_entries_target_idx"]);
-    expect(after.every((i) => i.indexdef.includes("group"))).toBe(true);
+    expect(after.every((i) => i.indexdef.includes("group") && i.indexdef.includes("month"))).toBe(true);
 
     const budget = (value: number, group?: { field: string; value: string }) =>
       callTool("remember", { action: "add", platform: "meta_ads", account_id: "act_123", target: { metric: "budget_month", value, direction: "max", currency: "EUR", ...(group ? { group } : {}) } }, account, sql, env);
     const saved = [await budget(3000), await budget(1200, { field: "market", value: "UK" }), await budget(800, { field: "market", value: "DE" })];
     for (const result of saved) expect(result.isError).not.toBe(true);
     expect((await budget(900, { field: "market", value: "uk" })).isError).toBe(true);
+    await sql`DELETE FROM client_memory_entries WHERE org_id=${org} AND target->>'metric' = 'budget_month'`;
+  });
+
+  it("keeps the month-aware index when the group-aware schema runs again", async () => {
+    const run = (statement: string) => sql(Object.assign([statement], { raw: [statement] }) as unknown as TemplateStringsArray);
+    const before = readFileSync(join(__dirname, "..", "..", "..", "packages", "db", "drizzle", "0093_client_memory_target_index_lock.sql"), "utf8")
+      .split("\n").filter((l) => /^(DO|CREATE)/.test(l)).map((l) => l.replace(/;$/, ""));
+    expect(before).toHaveLength(3);
+    for (let i = 0; i < 2; i++) for (const statement of [...CLIENT_MEMORY_TARGET_STATEMENTS, ...before]) await run(statement);
+    const indexes = (await sql`SELECT indexdef FROM pg_indexes WHERE indexname IN ('client_memory_entries_target_idx','client_memory_entries_target_group_idx')`) as { indexdef: string }[];
+    expect(indexes.map((i) => i.indexdef.includes("month"))).toEqual([true, true]);
+    resetClientMemorySchemaCache(sql as unknown as WorkspaceSql);
+    expect(await ensureClientMemorySchema(sql as unknown as WorkspaceSql)).toBe(true);
+  });
+
+  it("keeps a monthly budget dated to one month beside the recurring one, and refuses a second for that month", async () => {
+    const budget = (value: number, extra: Record<string, unknown> = {}) =>
+      callTool("remember", { action: "add", platform: "meta_ads", account_id: "act_123", target: { metric: "budget_month", value, direction: "max", currency: "EUR", ...extra } }, account, sql, env);
+    const phasing = [
+      { from: "2026-12-01", to: "2026-12-06", share: 0.18 }, { from: "2026-12-07", to: "2026-12-13", share: 0.26 }, { from: "2026-12-14", to: "2026-12-20", share: 0.3 },
+      { from: "2026-12-21", to: "2026-12-27", share: 0.16 }, { from: "2026-12-28", to: "2026-12-31", share: 0.1 },
+    ];
+    expect((await budget(150000)).isError).not.toBe(true);
+    const december = await budget(200000, { month: "2026-12", phasing });
+    expect(december.isError).not.toBe(true);
+    expect(json(december).line).toMatchObject({ text: "Monthly budget in 2026-12: at most 200000 EUR, planned over 5 periods", target: { month: "2026-12", phasing } });
+    const again = await budget(210000, { month: "2026-12" });
+    expect(again.isError).toBe(true);
+    expect(json(again).error).toMatchObject({ code: "MEMORY_DUPLICATE", conflict: "target" });
+    const refused = await budget(200000, { month: "2026-12", phasing: phasing.slice(1) });
+    expect(refused.isError).toBe(true);
+    expect(JSON.stringify(refused)).toMatch(/must start on 2026-12-01/);
+
+    const memory = json(await callTool("get_client_memory", { platform: "meta_ads", account_id: "act_123", include_journal: false }, account, sql, env));
+    expect(memory.targets.filter((t: Payload) => t.metric === "budget_month").map((t: Payload) => [t.value, t.month ?? null]).sort()).toEqual([[150000, null], [200000, "2026-12"]]);
     await sql`DELETE FROM client_memory_entries WHERE org_id=${org} AND target->>'metric' = 'budget_month'`;
   });
 

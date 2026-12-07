@@ -44,6 +44,11 @@ const target = z
     currency: z.string().optional().describe("ISO code, money metrics only."),
     label: z.string().max(80).optional().describe("What it measures, e.g. the conversion that counts."),
     group: z.object({ field: z.string(), value: z.string() }).strict().optional().describe("budget_month only: the campaigns whose name carries this value of this naming field, e.g. phase BF."),
+    month: z.string().optional().describe("budget_month only, YYYY-MM: a budget for that month alone, used instead of the recurring one."),
+    phasing: z
+      .array(z.object({ from: calendarDate, to: calendarDate, share: z.number().optional(), amount: z.number().optional() }).strict())
+      .optional()
+      .describe("With month: the plan by period, day after day from the first to the last of the month, each with a share (adding up to 1) or an amount (adding up to value)."),
   })
   .strict()
   .nullable()
