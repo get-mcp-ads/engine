@@ -8,6 +8,7 @@ import { BUSINESS_TOOLS } from "./business-schema";
 import { REVIEW_TOOLS } from "./creative-review-schema";
 import { WORKSPACE_TOOLS } from "./creative-workspace-schema";
 import { CLIENT_MEMORY_TOOLS } from "./client-memory-tools";
+import { PLAN_SHEET_TOOL_NAMES } from "./plan-sheets/tools";
 
 export const DATA_TOOLS = new Set(SHEET_TOOLS.map(t=>t.name));
 
@@ -26,7 +27,7 @@ const MEMORY_TOOLS = new Set<string>([
   ...WORKSPACE_TOOLS.map((t) => t.name).filter((name) => !CREATIVE_TOOLS.has(name)),
 ]);
 
-const CLIENT_MEMORY_TOOL_SET = new Set<string>(CLIENT_MEMORY_TOOLS.map((t) => t.name));
+const CLIENT_MEMORY_TOOL_SET = new Set<string>([...CLIENT_MEMORY_TOOLS.map((t) => t.name), ...PLAN_SHEET_TOOL_NAMES]);
 
 export function featureFor(name: string): PlanFeature | null {
   if (CLIENT_MEMORY_TOOL_SET.has(name)) return "clientMemory";

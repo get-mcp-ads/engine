@@ -79,7 +79,7 @@ const planPeriod = z
     from: planDay,
     to: planDay,
     share: z.number().finite().gt(0).max(1).optional(),
-    amount: z.number().finite().gt(0).max(1e12).optional(),
+    amount: z.number().finite().min(0).max(1e12).optional(),
   })
   .strict();
 export type PlanPeriod = z.infer<typeof planPeriod>;
@@ -120,7 +120,8 @@ export function phasingIssues(month: string, periods: PlanPeriod[], value: numbe
     if (Math.abs(total - 1) > 0.005) issues.push(`The shares add up to ${Math.round(total * 1000) / 10}%: they must add up to 100%.`);
   } else {
     const total = periods.reduce((sum, p) => sum + (p.amount ?? 0), 0);
-    if (Math.abs(total - value) > Math.max(0.005 * value, 0.01)) issues.push(`The period amounts add up to ${formatNumber(total)}, not the monthly budget of ${formatNumber(value)}.`);
+    if (total <= 0 && value > 0) issues.push("Every period amount is 0: give at least one period an amount.");
+    else if (Math.abs(total - value) > Math.max(0.005 * value, 0.01)) issues.push(`The period amounts add up to ${formatNumber(total)}, not the monthly budget of ${formatNumber(value)}.`);
   }
   return issues;
 }
@@ -347,7 +348,7 @@ export function normalizeAccount(platform: string, accountId: string): string {
 
 export class MemoryError extends Error {
   constructor(
-    readonly code: "MEMORY_FULL" | "MEMORY_DUPLICATE" | "MEMORY_NOT_FOUND" | "MEMORY_INVALID",
+    readonly code: "MEMORY_FULL" | "MEMORY_DUPLICATE" | "MEMORY_NOT_FOUND" | "MEMORY_INVALID" | "MEMORY_FROM_SHEET",
     message: string,
     readonly detail: Record<string, unknown> = {},
   ) {
@@ -379,6 +380,7 @@ export type MemoryEntry = {
   author: string;
   created_at: string;
   updated_at: string;
+  plan_link_id?: string | null;
 };
 
 export type JournalItem = {
@@ -490,6 +492,47 @@ function raw(sql: WorkspaceSql, statement: string) {
 const ready = new WeakMap<object, Promise<boolean>>();
 let schemaKnown = false;
 
+export const CLIENT_MEMORY_PLAN_LINK_STATEMENTS: readonly string[] = [
+  `ALTER TABLE client_memory_entries ADD COLUMN IF NOT EXISTS plan_link_id uuid`,
+  `CREATE INDEX IF NOT EXISTS client_memory_entries_plan_link_idx ON client_memory_entries (plan_link_id) WHERE plan_link_id IS NOT NULL AND deleted_at IS NULL`,
+  `CREATE TABLE IF NOT EXISTS plan_sheet_links (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    org_id uuid NOT NULL,
+    workspace_id uuid NOT NULL,
+    provider text NOT NULL CHECK (provider IN ('google_drive','sharepoint')),
+    connection_id uuid NOT NULL,
+    url text NOT NULL,
+    file_id text NOT NULL,
+    namespace text,
+    resource_key text,
+    file_name text,
+    tab text,
+    mapping jsonb NOT NULL,
+    version text,
+    digest text,
+    status text NOT NULL DEFAULT 'ok' CHECK (status IN ('ok','failing')),
+    error_code text,
+    error_message text,
+    warnings jsonb NOT NULL DEFAULT '[]'::jsonb,
+    targets integer NOT NULL DEFAULT 0,
+    failures integer NOT NULL DEFAULT 0,
+    last_checked_at timestamptz,
+    last_read_at timestamptz,
+    last_changed_at timestamptz,
+    next_check_at timestamptz NOT NULL DEFAULT now(),
+    lease_until timestamptz,
+    created_by_user_id uuid,
+    created_by text NOT NULL,
+    client_label text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    deleted_at timestamptz,
+    FOREIGN KEY (org_id, workspace_id) REFERENCES workspaces(org_id, id) ON DELETE CASCADE
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS plan_sheet_links_file_idx ON plan_sheet_links (org_id, workspace_id, file_id, coalesce(tab,'')) WHERE deleted_at IS NULL`,
+  `CREATE INDEX IF NOT EXISTS plan_sheet_links_due_idx ON plan_sheet_links (next_check_at) WHERE deleted_at IS NULL`,
+];
+
 export function ensureClientMemorySchema(sql: WorkspaceSql): Promise<boolean> {
   if (schemaKnown) return Promise.resolve(true);
   const key = sql as unknown as object;
@@ -497,15 +540,16 @@ export function ensureClientMemorySchema(sql: WorkspaceSql): Promise<boolean> {
   if (known) return known;
   const pending = (async () => {
     try {
-      const [state] = await sql<{ tables: number; reason: boolean; target: boolean; target_index: boolean }>`
+      const [state] = await sql<{ tables: number; reason: boolean; target: boolean; target_index: boolean; plan_link: boolean }>`
         SELECT (SELECT count(*)::int FROM pg_class WHERE relname IN ('client_memory_entries','client_journal','client_journal_sync') AND relkind='r') AS tables,
           EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='audit_events' AND column_name='reason') AS reason,
           EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='client_memory_entries' AND column_name='target') AS target,
-          (SELECT count(*)::int FROM pg_indexes WHERE indexname IN ('client_memory_entries_target_idx','client_memory_entries_target_group_idx') AND indexdef LIKE '%month%') = 2 AS target_index`;
+          (SELECT count(*)::int FROM pg_indexes WHERE indexname IN ('client_memory_entries_target_idx','client_memory_entries_target_group_idx') AND indexdef LIKE '%month%') = 2 AS target_index,
+          (EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='client_memory_entries' AND column_name='plan_link_id') AND EXISTS(SELECT 1 FROM pg_class WHERE relname='plan_sheet_links' AND relkind='r')) AS plan_link`;
       const base = Boolean(state && Number(state.tables) === 3 && state.reason);
       const targets = Boolean(state?.target && state.target_index);
-      if (base && targets) return (schemaKnown = true);
-      for (const statement of [...(base ? [] : CLIENT_MEMORY_SCHEMA_STATEMENTS), ...(state?.target ? [] : CLIENT_MEMORY_TARGET_STATEMENTS), ...CLIENT_MEMORY_TARGET_INDEX_STATEMENTS]) {
+      if (base && targets && state?.plan_link) return (schemaKnown = true);
+      for (const statement of [...(base ? [] : CLIENT_MEMORY_SCHEMA_STATEMENTS), ...(state?.target ? [] : CLIENT_MEMORY_TARGET_STATEMENTS), ...(targets ? [] : CLIENT_MEMORY_TARGET_INDEX_STATEMENTS), ...(state?.plan_link ? [] : CLIENT_MEMORY_PLAN_LINK_STATEMENTS)]) {
         try {
           await raw(sql, statement);
         } catch {
@@ -530,7 +574,7 @@ export function resetClientMemorySchemaCache(sql: WorkspaceSql): void {
 }
 
 const ENTRY_COLUMNS = `e.id, e.platform, e.account_id, e.section, e.text, e.rule, e.target, e.source, e.client_label,
-  e.created_at::text AS created_at, e.updated_at::text AS updated_at,
+  e.created_at::text AS created_at, e.updated_at::text AS updated_at, e.plan_link_id::text AS plan_link_id,
   coalesce(nullif(u.name,''), split_part(u.email,'@',1), e.author) AS author`;
 
 export async function listEntries(
@@ -578,7 +622,7 @@ function compose(sql: WorkspaceSql): WorkspaceSql {
 async function scopeUsage(sql: WorkspaceSql, scope: MemoryScope, platform: string | null, account: string | null, except: string | null = null) {
   const [row] = await sql<{ chars: number }>`
     SELECT coalesce(sum(length(text)),0)::int AS chars FROM client_memory_entries
-    WHERE org_id = ${scope.orgId}::uuid AND workspace_id = ${scope.workspaceId}::uuid AND deleted_at IS NULL
+    WHERE org_id = ${scope.orgId}::uuid AND workspace_id = ${scope.workspaceId}::uuid AND deleted_at IS NULL AND plan_link_id IS NULL
       AND platform IS NOT DISTINCT FROM ${platform}::text AND account_id IS NOT DISTINCT FROM ${account}::text
       AND (${except}::uuid IS NULL OR id <> ${except}::uuid)`;
   return Number(row?.chars ?? 0);
@@ -601,19 +645,29 @@ function storedTarget(target: MemoryTarget | null | undefined, linePlatform: str
 }
 
 async function conflictingTarget(sql: WorkspaceSql, scope: MemoryScope, platform: string | null, account: string | null, target: MemoryTarget, except: string | null = null) {
-  const [row] = await sql<{ id: string; text: string }>`
-    SELECT id, text FROM client_memory_entries
+  const [row] = await sql<{ id: string; text: string; plan_link_id: string | null }>`
+    SELECT id, text, plan_link_id::text AS plan_link_id FROM client_memory_entries
     WHERE org_id = ${scope.orgId}::uuid AND workspace_id = ${scope.workspaceId}::uuid AND deleted_at IS NULL AND target IS NOT NULL
       AND platform IS NOT DISTINCT FROM ${platform}::text AND account_id IS NOT DISTINCT FROM ${account}::text
-      AND coalesce(target->>'platform','') = ${target.platform ?? ""} AND target->>'metric' = ${target.metric} AND target->>'direction' = ${target.direction}
+      AND coalesce(target->>'platform','') = ${target.platform ?? ""} AND target->>'metric' = ${target.metric}
+      AND (target->>'direction' = ${target.direction} OR (plan_link_id IS NOT NULL AND ${target.month ?? ""} <> ''))
       AND coalesce(target->'group'->>'field','') = ${target.group?.field ?? ""} AND lower(coalesce(target->'group'->>'value','')) = ${(target.group?.value ?? "").toLowerCase()}
       AND coalesce(target->>'month','') = ${target.month ?? ""}
       AND (${except}::uuid IS NULL OR id <> ${except}::uuid)
+    ORDER BY (plan_link_id IS NULL), id
     LIMIT 1`;
   return row ?? null;
 }
 
-function targetConflict(existing: { id: string; text: string }) {
+export const FROM_SHEET_MESSAGE =
+  "This target comes from a linked plan sheet, which refreshes it every hour: change it in the sheet, or unlink the sheet (unlink_plan_sheet) to edit it here.";
+
+function fromSheet(planLinkId: string) {
+  return new MemoryError("MEMORY_FROM_SHEET", FROM_SHEET_MESSAGE, { plan_link_id: planLinkId });
+}
+
+function targetConflict(existing: { id: string; text: string; plan_link_id?: string | null }) {
+  if (existing.plan_link_id) return fromSheet(existing.plan_link_id);
   return new MemoryError(
     "MEMORY_DUPLICATE",
     `This client already has this target on this scope ("${existing.text}"). Replace that line (action=replace with its id) instead of adding another.`,
@@ -662,7 +716,7 @@ function insertEntry(sql: WorkspaceSql, actor: MemoryActor, value: z.infer<typeo
     WHERE NOT EXISTS (
         SELECT 1 FROM client_memory_entries WHERE org_id = ${actor.orgId}::uuid AND workspace_id = ${actor.workspaceId}::uuid AND deleted_at IS NULL
           AND platform IS NOT DISTINCT FROM ${platform}::text AND account_id IS NOT DISTINCT FROM ${account}::text AND lower(text) = lower(${value.text}))
-      AND (SELECT coalesce(sum(length(text)),0) FROM client_memory_entries WHERE org_id = ${actor.orgId}::uuid AND workspace_id = ${actor.workspaceId}::uuid AND deleted_at IS NULL
+      AND (SELECT coalesce(sum(length(text)),0) FROM client_memory_entries WHERE org_id = ${actor.orgId}::uuid AND workspace_id = ${actor.workspaceId}::uuid AND deleted_at IS NULL AND plan_link_id IS NULL
           AND platform IS NOT DISTINCT FROM ${platform}::text AND account_id IS NOT DISTINCT FROM ${account}::text) + ${value.text.length} <= ${MEMORY_LIMITS.scope}
     RETURNING id`;
 }
@@ -678,6 +732,7 @@ export async function readEntry(sql: WorkspaceSql, scope: MemoryScope, id: strin
 export async function replaceEntry(sql: WorkspaceSql, actor: MemoryActor, input: ReplaceEntryInput): Promise<MemoryEntry> {
   const value = replaceEntryInput.parse(input);
   const current = await readEntry(sql, actor, value.id);
+  if (current.plan_link_id) throw fromSheet(current.plan_link_id);
   if (value.target && value.section && value.section !== "objective") throw new MemoryError("MEMORY_INVALID", "A target belongs to the objective section.");
   const section = value.target ? "objective" : value.section ?? current.section;
   const textChanged = value.text !== undefined && value.text !== current.text;
@@ -714,9 +769,13 @@ export async function replaceEntry(sql: WorkspaceSql, actor: MemoryActor, input:
 }
 
 export async function removeEntry(sql: WorkspaceSql, scope: MemoryScope, id: string): Promise<{ id: string; text: string }> {
+  const [owned] = await sql<{ plan_link_id: string }>`
+    SELECT plan_link_id::text AS plan_link_id FROM client_memory_entries
+    WHERE id = ${id}::uuid AND org_id = ${scope.orgId}::uuid AND workspace_id = ${scope.workspaceId}::uuid AND deleted_at IS NULL AND plan_link_id IS NOT NULL`;
+  if (owned) throw fromSheet(owned.plan_link_id);
   const [row] = await sql<{ id: string; text: string }>`
     UPDATE client_memory_entries SET deleted_at = now()
-    WHERE id = ${id}::uuid AND org_id = ${scope.orgId}::uuid AND workspace_id = ${scope.workspaceId}::uuid AND deleted_at IS NULL
+    WHERE id = ${id}::uuid AND org_id = ${scope.orgId}::uuid AND workspace_id = ${scope.workspaceId}::uuid AND deleted_at IS NULL AND plan_link_id IS NULL
     RETURNING id, text`;
   if (!row) throw new MemoryError("MEMORY_NOT_FOUND", "This line is not in this client's fiche. Read the fiche again for current IDs.");
   return row;
@@ -920,6 +979,7 @@ export type MemoryLine = {
   updated_on: string;
   age_days: number;
   stale: boolean;
+  plan_link_id?: string | null;
 };
 
 export type MemoryFiche = {
@@ -955,6 +1015,7 @@ export function memoryFiches(entries: MemoryEntry[], now = new Date()): MemoryFi
       updated_on: entry.updated_at.slice(0, 10),
       age_days: age,
       stale: age > MEMORY_LIMITS.staleDays,
+      ...(entry.plan_link_id ? { plan_link_id: entry.plan_link_id } : {}),
     });
     fiche.chars += entry.text.length;
   }
@@ -970,7 +1031,14 @@ function journalLine(item: JournalItem): string {
   return `${when}: ${item.summary}${uncertain}${where}${who}${why}`;
 }
 
-export function reportContext(entries: MemoryEntry[], journal: JournalItem[], period: { since?: string; until?: string } | null, scope?: { platform: string; accountId: string }) {
+export function withinMonths<T extends Pick<MemoryEntry, "target"> & { plan_link_id?: string | null }>(entries: T[], period: { since?: string; until?: string } | null, now = new Date()): T[] {
+  const first = period?.since?.slice(0, 7) ?? now.toISOString().slice(0, 7);
+  const last = (period?.until ?? period?.since)?.slice(0, 7) ?? first;
+  return entries.filter((e) => !e.plan_link_id || !e.target?.month || (e.target.month >= first && e.target.month <= last));
+}
+
+export function reportContext(all: MemoryEntry[], journal: JournalItem[], period: { since?: string; until?: string } | null, scope?: { platform: string; accountId: string }, now = new Date()) {
+  const entries = withinMonths(all, period, now);
   const key = entries.filter((e) => e.section === "objective" || e.section === "rules");
   const rank = { note: 0, change: 1, external: 2 } as const;
   const notes = [...journal].sort((a, b) => rank[a.kind] - rank[b.kind]).slice(0, MEMORY_LIMITS.contextJournal);

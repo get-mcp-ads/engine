@@ -103,6 +103,7 @@ import { COCKPIT_APP_RESOURCE, cockpitAppContents, isCockpitAppUri } from "./coc
 import { extractCampaigns, indexEntities, isMentionUri, readMention } from "./mentions";
 import { preferencesSummary, readPluginSettings } from "./plugin-settings";
 import { invocationMeta } from "./openai-ui";
+import { PLAN_SHEET_TOOLS, callPlanSheetTool, isPlanSheetTool } from "./plan-sheets/tools";
 import { CLIENT_MEMORY_TOOLS, CLIENT_MEMORY_TOOL_NAMES, MEMORY_INSTRUCTIONS, callClientMemoryTool, clientLabel, inventoryMemory, memoryAllowed, withoutUnannouncedFields, type MemoryToolName } from "./client-memory-tools";
 import { describeChange, entityName, evaluateRules, targetId, windowHours, type RuleRow } from "./client-rules";
 import { oneChangeTool } from "./campaign-actions";
@@ -428,6 +429,7 @@ export const ALWAYS = [
   DAILY_TRENDS_TOOL_DEFINITION,
   ...REVIEW_TOOLS,
   ...CLIENT_MEMORY_TOOLS,
+  ...PLAN_SHEET_TOOLS,
   {name: "list_workspaces", description: "List the workspaces explicitly authorized for this connection and their selected accounts, with live permissions. " + WORKSPACE_INSTRUCTIONS, inputSchema: {type:"object",properties:{}}},
   {
     name: "list_accounts",
@@ -935,6 +937,7 @@ const HOST_PRIORITY = [
 const HOST_DEFERRED = new Set(["prepare_campaign_duplicate", "import_launcher_media_from_link", "google_ads_get_customer_match_status", "open_media_plan", "import_media_plan", "get_media_plan", "update_media_plan", "prepare_media_plan_launch", "launch_media_plan", "disconnect_source", "prepare_ad_rotation", "apply_ad_rotation", "get_ad_rotation", "meta_archive_ad", "prepare_study_ads", "meta_create_ad_study"]);
 for (const tool of NAMING_SHEET_TOOLS) HOST_DEFERRED.add(tool);
 HOST_DEFERRED.add(AGENCY_BRAND_TOOL);
+for (const tool of PLAN_SHEET_TOOLS) HOST_DEFERRED.add(tool.name);
 
 export const HOST_INSTRUCTIONS =
   "Get MCP Ads: start with list_accounts. Apply a change only after the person confirms its preview.";
@@ -1126,7 +1129,7 @@ export function preflight(name: string, account: BoundAccount, args: Record<stri
     const nested = args.arguments;
     return preflight(target, account, nested && typeof nested === "object" && !Array.isArray(nested) ? nested as Record<string, unknown> : {}, env);
   }
-  const localMutation = [...WORKSPACE_TOOLS, ...REVIEW_TOOLS, ...BUSINESS_TOOLS, ...SHEET_TOOLS, ...ALERT_TOOLS, ...LAUNCHER_TOOLS, ...MEDIA_TOOLS, ...CLIENT_MEMORY_TOOLS, ...MEDIA_PLAN_TOOLS, ...ROTATION_TOOLS]
+  const localMutation = [...WORKSPACE_TOOLS, ...REVIEW_TOOLS, ...BUSINESS_TOOLS, ...SHEET_TOOLS, ...ALERT_TOOLS, ...LAUNCHER_TOOLS, ...MEDIA_TOOLS, ...CLIENT_MEMORY_TOOLS, ...PLAN_SHEET_TOOLS, ...MEDIA_PLAN_TOOLS, ...ROTATION_TOOLS]
     .some((tool) => tool.name === name && tool.annotations.readOnlyHint === false);
   if (account.permission === "read" && (allTools().find(t=>t.name===name)?.write || localMutation)) return refuse("This workspace is read only. Ask an administrator for Read + Write access.",{code:"READ_ONLY",recoverable:false,human_action_required:true,next_action:"Ask a workspace administrator to update your access."});
   if (
@@ -1158,6 +1161,7 @@ export function preflight(name: string, account: BoundAccount, args: Record<stri
     MEDIA_TOOLS.some(t => t.name === name) ||
     CHATGPT_TOOL_NAMES.has(name) ||
     CLIENT_MEMORY_TOOL_NAMES.has(name) ||
+    isPlanSheetTool(name) ||
     name === "show_creatives"
   ) {
     return null;
@@ -1382,6 +1386,18 @@ async function callToolInternal(
       return connections.some(c => c.platform === platform && !accountCheck(platform, c, {[PLATFORM_SPECS[platform].accountParam]: scope.account_id}));
     };
     const response = await callClientMemoryTool(name as MemoryToolName, args, {sql, account, env, accessible, ...(only ? {only} : {})});
+    if (!account.dev) await logToolCall(sql, account.orgId, name, !response.isError);
+    return response;
+  }
+  if (isPlanSheetTool(name)) {
+    if (!sql || account.dev) return fail("Linked plan sheets require an authenticated workspace and the database.");
+    const connections = await connectionsOf(sql, account.orgId, context, account.workspaceId);
+    const accessible = (scope: {platform: string; account_id: string}) => {
+      if (!Object.hasOwn(PLATFORM_SPECS, scope.platform)) return false;
+      const platform = scope.platform as PlatformKey;
+      return connections.some(c => c.platform === platform && !accountCheck(platform, c, {[PLATFORM_SPECS[platform].accountParam]: scope.account_id}));
+    };
+    const response = await callPlanSheetTool(name, args, {sql, env, account, accessible, ...(only ? {only} : {})});
     if (!account.dev) await logToolCall(sql, account.orgId, name, !response.isError);
     return response;
   }

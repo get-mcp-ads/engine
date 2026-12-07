@@ -32,6 +32,7 @@
     "./oauth": "./src/oauth.ts",
     "./rate-policy": "./src/rate-policy.ts",
     "./client-memory": "./src/client-memory.ts",
+    "./plan-sheet-links": "./src/plan-sheet-links.ts",
     "./report-brand": "./src/report-brand.ts",
     "./plugin-data": "./src/plugin-data.ts",
     "./openai-ads": "./src/openai-ads.ts",
