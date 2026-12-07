@@ -66,6 +66,7 @@ export const TARGET_DIRECTIONS = ["max", "min", "exact"] as const;
 export type TargetDirection = (typeof TARGET_DIRECTIONS)[number];
 
 export const MONEY_METRICS: ReadonlySet<TargetMetric> = new Set(["spend", "budget_month", "cpa", "cpc", "cpm", "revenue"]);
+export const PLANNED_METRICS: ReadonlySet<TargetMetric> = new Set(["budget_month", "revenue"]);
 export const PERCENT_METRICS: ReadonlySet<TargetMetric> = new Set(["ctr", "cvr"]);
 
 export const TARGET_LABELS: Record<TargetMetric, string> = {
@@ -95,7 +96,7 @@ export const monthBounds = (month: string) => {
   return { start, end, days: dayNumber(end) - dayNumber(start) + 1 };
 };
 
-export function phasingIssues(month: string, periods: PlanPeriod[], value: number): string[] {
+export function phasingIssues(month: string, periods: PlanPeriod[], value: number, totalOf = "monthly budget"): string[] {
   const issues: string[] = [];
   const { start, end } = monthBounds(month);
   const kinds = new Set(periods.map((p) => (p.share !== undefined && p.amount === undefined ? "share" : p.amount !== undefined && p.share === undefined ? "amount" : "both")));
@@ -121,7 +122,7 @@ export function phasingIssues(month: string, periods: PlanPeriod[], value: numbe
   } else {
     const total = periods.reduce((sum, p) => sum + (p.amount ?? 0), 0);
     if (total <= 0 && value > 0) issues.push("Every period amount is 0: give at least one period an amount.");
-    else if (Math.abs(total - value) > Math.max(0.005 * value, 0.01)) issues.push(`The period amounts add up to ${formatNumber(total)}, not the monthly budget of ${formatNumber(value)}.`);
+    else if (Math.abs(total - value) > Math.max(0.005 * value, 0.01)) issues.push(`The period amounts add up to ${formatNumber(total)}, not the ${totalOf} of ${formatNumber(value)}.`);
   }
   return issues;
 }
@@ -150,12 +151,12 @@ export const memoryTarget = z
   .superRefine((target, ctx) => {
     if (target.group && target.metric !== "budget_month")
       ctx.addIssue({ code: "custom", path: ["group"], message: "Only a monthly budget can be set for a group of campaigns." });
-    if ((target.month || target.phasing) && target.metric !== "budget_month")
-      ctx.addIssue({ code: "custom", path: ["month"], message: "Only a monthly budget can be dated to a month or planned by period." });
+    if ((target.month || target.phasing) && !PLANNED_METRICS.has(target.metric))
+      ctx.addIssue({ code: "custom", path: ["month"], message: "Only a monthly budget or a revenue target can be dated to a month or planned by period." });
     if (target.phasing && !target.month)
       ctx.addIssue({ code: "custom", path: ["phasing"], message: "A plan by period belongs to one month: pass month (YYYY-MM) with phasing." });
-    if (target.phasing && target.month && /^20\d{2}-(0[1-9]|1[0-2])$/.test(target.month) && target.metric === "budget_month")
-      for (const issue of phasingIssues(target.month, target.phasing, target.value)) ctx.addIssue({ code: "custom", path: ["phasing"], message: issue });
+    if (target.phasing && target.month && /^20\d{2}-(0[1-9]|1[0-2])$/.test(target.month) && PLANNED_METRICS.has(target.metric))
+      for (const issue of phasingIssues(target.month, target.phasing, target.value, target.metric === "revenue" ? "monthly revenue" : "monthly budget")) ctx.addIssue({ code: "custom", path: ["phasing"], message: issue });
     if (target.currency && !MONEY_METRICS.has(target.metric))
       ctx.addIssue({ code: "custom", path: ["currency"], message: `${target.metric} is not a money metric: omit currency.` });
     if (PERCENT_METRICS.has(target.metric) && target.value > 100)
