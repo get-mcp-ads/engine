@@ -104,7 +104,12 @@ async function drawableTikTokAd(client: TikTokClient, advertiserId: string, adId
     creative.identity ? quietly(client, "/identity/info/", { advertiser_id: advertiserId, identity_id: creative.identity.id, identity_type: creative.identity.type, identity_authorized_bc_id: creative.identity.bcId }) : Promise.resolve(undefined),
   ]);
   const video = Array.isArray(videoInfo?.list) ? record(videoInfo.list[0]) : undefined;
-  const images = Array.isArray(imageInfo?.list) ? imageInfo.list.map(record).filter((r): r is Record<string, unknown> => !!r) : [];
+  const listed = (info: Record<string, unknown> | undefined) => Array.isArray(info?.list) ? info.list.map(record).filter((r): r is Record<string, unknown> => !!r) : [];
+  let images = listed(imageInfo);
+  if (!images.length && !creative.videoId && creative.imageIds.length > 1) {
+    const one = await Promise.all(creative.imageIds.slice(0, 10).map((id) => quietly(client, "/file/image/ad/info/", { advertiser_id: advertiserId, image_ids: [id] })));
+    images = one.flatMap(listed);
+  }
   return { render: tiktokRender(creative, { video, images, identity: record(identityInfo?.identity_info) }), facts };
 }
 

@@ -653,6 +653,8 @@ textarea{display:block;width:100%;min-height:92px;margin-top:10px;padding:10px 1
 .mt-fb-acts span{display:inline-flex;align-items:center;gap:6px;min-height:32px}
 .mt-fb-acts .ico{width:18px;height:18px}
 .mt-cards{display:flex;gap:8px;padding:0 12px 12px;overflow:hidden}
+.mt-shelf{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;padding-top:2px;background:var(--mt-bg)}
+.mt-prod .mt-miss{padding:4px;font-size:11px;line-height:13px}
 .mt-card{flex:none;width:76%;border-radius:8px;box-shadow:inset 0 0 0 1px var(--mt-line);overflow:hidden}
 .mt-card .mt-fb-link{background:var(--mt-bg)}
 .mt-card .mt-lc b{font-size:15px}
@@ -2245,11 +2247,16 @@ function metaSketch(x) {
   x = obj(x); if (!x || x.kind !== "meta") return null;
   var media = function (m) { m = obj(m); var pic = m && mtImage(m.image); return pic ? { image: pic, video: m.kind === "video" } : null; };
   var page = obj(x.page) || {}, ig = obj(x.instagram) || {}, vr = obj(x.variants) || {}, link = httpsUrl(x.link);
-  var g = { kind: "meta", media: /^(image|video|carousel)$/.test(str(x.mediaType)) ? x.mediaType : "image", page: str(page.name, 80), pageAvatar: httpsUrl(page.avatar), ig: str(ig.username, 60), igAvatar: httpsUrl(ig.avatar),
+  var cardsOf = function (list) { return arr(list).map(function (c) { c = obj(c); var m = c && media(c.media); return m ? { media: m, head: str(c.headline, 200), desc: str(c.description, 200) } : null; }).filter(Boolean).slice(0, 10); };
+  var g = { kind: "meta", media: /^(image|video|carousel|collection)$/.test(str(x.mediaType)) ? x.mediaType : "image", catalog: x.catalog === true, page: str(page.name, 80), pageAvatar: httpsUrl(page.avatar), ig: str(ig.username, 60), igAvatar: httpsUrl(ig.avatar),
     texts: mtTexts(vr.primaryTexts, x.primaryText, 5), heads: mtTexts(vr.headlines, x.headline, 5), descs: mtTexts(vr.descriptions, x.description, 5), pool: pvNum(vr.media, 0, 999, 0),
     link: link, domain: str(x.domain, 80) || mtHost(link), cta: str(x.callToAction, 30), feed: media(x.feed), vertical: media(x.vertical),
-    cards: arr(x.cards).map(function (c) { c = obj(c); var m = c && media(c.media); return m ? { media: m, head: str(c.headline, 200), desc: str(c.description, 200) } : null; }).filter(Boolean).slice(0, 10) };
+    cards: cardsOf(x.cards), vcards: cardsOf(x.verticalCards),
+    products: arr(x.products).map(function (p) { p = obj(p); var pic = p && mtImage(p.image); return pic ? { image: pic, name: str(p.name, 120), price: str(p.price, 40) } : null; }).filter(Boolean).slice(0, 4) };
+  if (g.media !== "collection") g.products = [];
+  if (g.vcards.length < 2) g.vcards = [];
   if (g.media === "carousel" && !g.cards.length) g.media = g.feed && g.feed.video ? "video" : "image";
+  if (g.media !== "carousel") g.vcards = [];
   if (!g.feed && g.cards.length) g.feed = g.cards[0].media;
   return g.feed || g.vertical ? g : null;
 }
@@ -2684,6 +2691,16 @@ function mtFold(p, cls, cut, label) {
   b.addEventListener("click", function () { var open = !p.hasAttribute("data-open"); p.toggleAttribute("data-open", open); b.textContent = open ? "See less" : label; b.setAttribute("aria-expanded", String(open)); });
   box.appendChild(b); return box;
 }
+function mtShelf(list, slots) {
+  var row = el("div", "mt-shelf");
+  row.style.setProperty("--n", slots);
+  list.slice(0, slots).forEach(function (p, n) {
+    var say = (p.name || "Product " + (n + 1)) + (p.price ? ", " + p.price : ""), tile = mtPic({ image: p.image }, "1", "mt-prod", "Product image not available"), img = tile.querySelector("img");
+    if (img) img.alt = say;
+    tile.title = say; row.appendChild(tile);
+  });
+  return row;
+}
 function mtChrome(cls, paths) { var row = el("div", cls); row.setAttribute("aria-hidden", "true"); paths.forEach(function (d) { row.appendChild(d ? icon(d[0], d[1]) : el("span", "mt-gap")); }); return row; }
 function mtDraw(f, g, r, label) {
   var i = PV.mix, box = g.kind === "tiktok" ? ttDraw(g, i) : f === "INSTAGRAM_STORY" ? mtStory(g, i) : f === "INSTAGRAM_STANDARD" ? mtInsta(g, i) : mtFacebook(g, i);
@@ -2706,7 +2723,8 @@ function mtFacebook(g, i) {
     });
     box.appendChild(track);
   } else {
-    box.appendChild(mtPic(g.feed, mtRatio(g.feed, 0.5236, 1.25)));
+    box.appendChild(mtPic(g.feed, g.media === "collection" ? mtRatio(g.feed, 0.5236, 1) : mtRatio(g.feed, 0.5236, 1.25)));
+    if (g.products.length) box.appendChild(mtShelf(g.products, 4));
     var bar = el("div", "mt-fb-link"), lc = el("span", "mt-lc"), hl = gxPick(g.heads, i), ds = gxPick(g.descs, i);
     if (g.domain) lc.appendChild(el("small", "gx-one", g.domain.toUpperCase()));
     if (hl) lc.appendChild(el("b", "gx-clamp", hl));
@@ -2724,7 +2742,8 @@ function mtInsta(g, i) {
   who.append(el("b", null, name), el("small", null, "Sponsored"));
   head.append(mtAv(g.igAvatar || g.pageAvatar, name, 32), who, mtChrome("mt-tools", [[ICONS.kebab, "solid"]])); box.appendChild(head);
   var cards = g.media === "carousel" ? g.cards : [], card = cards.length ? cards[i % cards.length] : null, m = card ? card.media : g.feed, wrap = el("div", "mt-igm");
-  wrap.appendChild(mtPic(m, card ? "1" : mtRatio(m, 0.5236, 1.25)));
+  wrap.appendChild(mtPic(m, card ? "1" : g.media === "collection" ? mtRatio(m, 0.5236, 1) : mtRatio(m, 0.5236, 1.25)));
+  if (g.products.length) wrap.appendChild(mtShelf(g.products, 3));
   if (cards.length > 1) wrap.appendChild(el("span", "mt-count", (i % cards.length + 1) + "/" + cards.length));
   box.appendChild(wrap);
   if (g.cta) { var cta = el("div", "mt-ig-cta"); cta.append(el("span", null, g.cta), icon(ICONS.next)); box.appendChild(cta); }
@@ -2735,10 +2754,11 @@ function mtInsta(g, i) {
   if (text || hl) { var cap = el("p", "mt-cap"); cap.append(el("b", null, name), " ", text || hl); box.appendChild(mtFold(cap, "mt-copy", 90, "more")); }
   return box;
 }
+function mtCards(g, story) { return g.media !== "carousel" ? [] : story && g.vcards.length ? g.vcards : g.cards; }
 function mtStory(g, i) {
-  var box = el("div", "mt mt-story mt-dark"), name = g.ig || g.page || g.domain || "Advertiser", cards = g.media === "carousel" ? g.cards : [], card = cards.length ? cards[i % cards.length] : null;
+  var box = el("div", "mt mt-story mt-dark"), name = g.ig || g.page || g.domain || "Advertiser", cards = mtCards(g, true), card = cards.length ? cards[i % cards.length] : null;
   var vert = card ? null : g.vertical, m = card ? card.media : vert || g.feed, stage = el("div", "mt-sstage");
-  if (vert) stage.appendChild(mtPic(vert, "", "mt-fill"));
+  if (vert || card && g.vcards.length) stage.appendChild(mtPic(m, "", "mt-fill"));
   else { var back = mtPic(m, "", "mt-fill mt-blur"); back.setAttribute("aria-hidden", "true"); stage.append(back, mtPic(m, card ? "1" : mtRatio(m, 0.5236, 1.25), "mt-mid")); }
   box.appendChild(stage);
   var top = el("div", "mt-stop"), bars = el("div", "mt-bars"), row = el("div", "mt-head"), who = el("span", "mt-who");
@@ -2747,7 +2767,7 @@ function mtStory(g, i) {
   who.append(el("b", null, name), el("small", null, "Sponsored"));
   row.append(mtAv(g.igAvatar || g.pageAvatar, name, 32), who, mtChrome("mt-tools", [[ICONS.kebab, "solid"], [ICONS.close, ""]]));
   top.append(bars, row); box.appendChild(top);
-  var bot = el("div", "mt-sbot"), text = vert ? "" : card && card.head || gxPick(g.texts, i);
+  var bot = el("div", "mt-sbot"), text = vert || card && g.vcards.length ? "" : card && card.head || gxPick(g.texts, i);
   if (text) bot.appendChild(el("p", "mt-stext", text));
   if (g.cta) { var up = icon(MT.up, "mt-up"), pill = el("span", "mt-spill"); pill.append(icon(MT.link), el("span", null, g.cta)); bot.append(up, pill); }
   if (bot.childNodes.length) box.appendChild(bot);
@@ -2794,10 +2814,11 @@ function ttVideo(g, box, media) {
 function mtList(parts) { return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0] || ""; }
 function mtMixDraw(g, k, v) {
   var i = PV.mix, info = v.formats[PV.format], label = pvLabel(PV.format), story = PV.format === "INSTAGRAM_STORY", btn = $("pv-mix-next"), name = $("pv-mix-next").querySelector("span"), says = [];
-  var from = g.kind === "tiktok" ? (g.video ? "video" : g.media === "carousel" ? "images" : "image") + ", text and account" : (g.media === "carousel" ? "cards" : g.feed && g.feed.video ? "video cover" : "image") + ", texts and link";
-  if (g.kind !== "tiktok" && story && g.vertical && g.media !== "carousel") from = "story image and link";
+  var from = g.kind === "tiktok" ? (g.video ? "video" : g.media === "carousel" ? "images" : "image") + ", text and account" : g.media === "collection" ? (g.feed && g.feed.video ? "video cover" : "cover image") + (g.products.length && !story ? ", products" : "") + " and texts" : g.catalog ? "catalog products, texts and link" : (g.media === "carousel" ? "cards" : g.feed && g.feed.video ? "video cover" : "image") + ", texts and link";
+  if (g.kind !== "tiktok" && story && g.vertical && g.media !== "carousel") from = "story image" + (g.link ? " and link" : "");
+  if (g.kind !== "tiktok" && story && g.vcards.length) from = "story cards" + (g.link ? " and link" : "");
   says.push(info ? k.name + "'s preview cannot load inside the card here, so this is drawn from the ad's own " + from + "." : k.name + " returned no " + label + " preview, so this is drawn from the ad's own " + from + ".");
-  var carousel = g.kind === "tiktok" ? !g.video && g.images.length > 1 : g.media === "carousel" && g.cards.length > 1, turn = [];
+  var carousel = g.kind === "tiktok" ? !g.video && g.images.length > 1 : mtCards(g, story).length > 1, turn = [];
   if (g.kind === "tiktok") {
     var count = Math.max(g.textCount, g.texts.length), many = [];
     if (count > 1) many.push(count + " texts");
@@ -2810,6 +2831,7 @@ function mtMixDraw(g, k, v) {
     var rot = lists.map(function (x) { return x[0].length + " " + x[1] + "s"; });
     if (g.media !== "carousel" && g.pool > placed) rot.push(g.pool + " images or videos");
     var shown = story ? (g.vertical || g.media === "carousel" ? [] : lists.filter(function (x) { return x[0] === g.texts; })) : PV.format === "INSTAGRAM_STANDARD" ? lists.filter(function (x) { return x[0] === (g.texts.length ? g.texts : g.heads); }) : lists;
+    if (g.catalog) turn.push(k.name + " picks which catalog products each person sees, so these are examples.");
     if (rot.length) turn.push(k.name + " rotates " + mtList(rot) + " for each person." + (shown.length ? " Shown: " + shown.map(function (x) { return x[1] + " " + (i % x[0].length + 1) + " of " + x[0].length; }).join(", ") + "." : " This placement shows none of them."));
     name.textContent = carousel ? "Next card" : "Another combination"; btn.hidden = !carousel && !shown.length;
   }

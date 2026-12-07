@@ -108,7 +108,8 @@ export type TikTokLookups = { video?: Row; images: Row[]; identity?: Row };
 
 export function tiktokRender(creative: TikTokCreative, look: TikTokLookups): TikTokRender | null {
   const video = obj(look.video), identity = obj(look.identity);
-  const images = look.images.map((i) => tiktokMedia(i.image_url ?? i.url, i.width, i.height)).filter((i): i is TikTokRenderImage => !!i).slice(0, 10);
+  const rank = (i: Row) => { const at = creative.imageIds.indexOf(str(i.image_id, i.web_uri) ?? ""); return at < 0 ? creative.imageIds.length : at; };
+  const images = [...look.images].sort((a, b) => rank(a) - rank(b)).map((i) => tiktokMedia(i.image_url ?? i.url, i.width, i.height)).filter((i): i is TikTokRenderImage => !!i).slice(0, 10);
   const cover = tiktokMedia(video.video_cover_url, video.width, video.height) ?? images[0];
   const file = creative.videoId ? tiktokMedia(video.preview_url, video.width, video.height) : undefined;
   if (!cover && !file) return null;
