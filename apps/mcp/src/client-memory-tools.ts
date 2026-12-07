@@ -43,6 +43,7 @@ const target = z
     direction: z.enum(TARGET_DIRECTIONS).describe("max: lower is better (CPA). min: higher is better (ROAS)."),
     currency: z.string().optional().describe("ISO code, money metrics only."),
     label: z.string().max(80).optional().describe("What it measures, e.g. the conversion that counts."),
+    group: z.object({ field: z.string(), value: z.string() }).strict().optional().describe("budget_month only: the campaigns whose name carries this value of this naming field, e.g. phase BF."),
   })
   .strict()
   .nullable()

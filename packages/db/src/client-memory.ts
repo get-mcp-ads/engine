@@ -81,9 +81,12 @@ export const memoryTarget = z
     currency: z.string().trim().regex(/^[A-Za-z]{3}$/, "Use an ISO currency code such as EUR.").transform((s) => s.toUpperCase()).optional(),
     platform: platformKey.optional(),
     label: line(80).optional(),
+    group: z.object({ field: z.string().trim().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/, "Use the naming field's name, such as phase or market."), value: line(80) }).strict().optional(),
   })
   .strict()
   .superRefine((target, ctx) => {
+    if (target.group && target.metric !== "budget_month")
+      ctx.addIssue({ code: "custom", path: ["group"], message: "Only a monthly budget can be set for a group of campaigns." });
     if (target.currency && !MONEY_METRICS.has(target.metric))
       ctx.addIssue({ code: "custom", path: ["currency"], message: `${target.metric} is not a money metric: omit currency.` });
     if (PERCENT_METRICS.has(target.metric) && target.value > 100)
@@ -103,6 +106,7 @@ export type ResolvedTarget = {
   platform: string | null;
   account_id: string | null;
   scope: "client" | "platform" | "account";
+  group?: { field: string; value: string };
   text: string;
   updated_on: string;
   stale: boolean;
@@ -121,7 +125,7 @@ function formatNumber(value: number): string {
 export function targetText(target: MemoryTarget): string {
   const name = target.metric === "budget_month" || target.metric === "spend" ? TARGET_LABELS[target.metric] : `Target ${TARGET_LABELS[target.metric]}`;
   const where = target.platform ? ` on ${PLATFORM_NAMES[target.platform] ?? target.platform}` : "";
-  const what = target.label ? ` (${target.label})` : "";
+  const what = `${target.label ? ` (${target.label})` : ""}${target.group ? ` for ${target.group.field} ${target.group.value}` : ""}`;
   const how = target.direction === "max" ? "at most " : target.direction === "min" ? "at least " : "";
   const unit = PERCENT_METRICS.has(target.metric) ? "%" : target.metric === "roas" ? "x" : target.currency ? ` ${target.currency}` : "";
   return `${name}${where}${what}: ${how}${formatNumber(target.value)}${unit}`;
@@ -165,16 +169,18 @@ export function applicableTargets(
       platform: entry.platform ?? target.platform ?? null,
       account_id: entry.account_id ?? null,
       scope: level,
+      ...(target.group ? { group: target.group } : {}),
       text: entry.text,
       updated_on: entry.updated_at.slice(0, 10),
       stale: age > MEMORY_LIMITS.staleDays,
     });
   }
-  const best = new Map<TargetMetric, number>();
-  for (const t of found) best.set(t.metric, Math.max(best.get(t.metric) ?? 0, rank[t.scope]));
+  const key = (t: ResolvedTarget) => `${t.metric}|${t.group ? `${t.group.field}=${t.group.value.toLowerCase()}` : ""}`;
+  const best = new Map<string, number>();
+  for (const t of found) best.set(key(t), Math.max(best.get(key(t)) ?? 0, rank[t.scope]));
   const order = (m: TargetMetric) => TARGET_METRICS.indexOf(m);
   const dir = (d: TargetDirection) => TARGET_DIRECTIONS.indexOf(d);
-  return found.filter((t) => rank[t.scope] === best.get(t.metric)).sort((a, b) => order(a.metric) - order(b.metric) || dir(a.direction) - dir(b.direction));
+  return found.filter((t) => rank[t.scope] === best.get(key(t))).sort((a, b) => order(a.metric) - order(b.metric) || dir(a.direction) - dir(b.direction));
 }
 
 export function ficheTargets(entries: Pick<MemoryEntry, "id" | "platform" | "account_id" | "section" | "text" | "target" | "updated_at">[], now = new Date()): ResolvedTarget[] {
@@ -188,6 +194,7 @@ export function ficheTargets(entries: Pick<MemoryEntry, "id" | "platform" | "acc
         currency: target.currency ?? null, label: target.label ?? null,
         platform: e.platform ?? target.platform ?? null, account_id: e.account_id ?? null,
         scope: e.platform ? "account" : target.platform ? "platform" : "client",
+        ...(target.group ? { group: target.group } : {}),
         text: e.text, updated_on: e.updated_at.slice(0, 10), stale: age > MEMORY_LIMITS.staleDays,
       } satisfies ResolvedTarget;
     });
@@ -390,6 +397,11 @@ export const CLIENT_MEMORY_TARGET_STATEMENTS: readonly string[] = [
   `CREATE UNIQUE INDEX IF NOT EXISTS client_memory_entries_target_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction')) WHERE deleted_at IS NULL AND target IS NOT NULL`,
 ];
 
+export const CLIENT_MEMORY_TARGET_GROUP_STATEMENTS: readonly string[] = [
+  `CREATE UNIQUE INDEX IF NOT EXISTS client_memory_entries_target_group_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction'), coalesce(target->'group'->>'field',''), lower(coalesce(target->'group'->>'value',''))) WHERE deleted_at IS NULL AND target IS NOT NULL`,
+  `DROP INDEX IF EXISTS client_memory_entries_target_idx`,
+];
+
 function raw(sql: WorkspaceSql, statement: string) {
   return sql(Object.assign([statement], { raw: [statement] }) as unknown as TemplateStringsArray);
 }
@@ -408,11 +420,11 @@ export function ensureClientMemorySchema(sql: WorkspaceSql): Promise<boolean> {
         SELECT (SELECT count(*)::int FROM pg_class WHERE relname IN ('client_memory_entries','client_journal','client_journal_sync') AND relkind='r') AS tables,
           EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='audit_events' AND column_name='reason') AS reason,
           EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='client_memory_entries' AND column_name='target') AS target,
-          EXISTS(SELECT 1 FROM pg_class WHERE relname='client_memory_entries_target_idx' AND relkind='i') AS target_index`;
+          EXISTS(SELECT 1 FROM pg_class WHERE relname='client_memory_entries_target_group_idx' AND relkind='i') AS target_index`;
       const base = Boolean(state && Number(state.tables) === 3 && state.reason);
       const targets = Boolean(state?.target && state.target_index);
       if (base && targets) return (schemaKnown = true);
-      for (const statement of [...(base ? [] : CLIENT_MEMORY_SCHEMA_STATEMENTS), ...CLIENT_MEMORY_TARGET_STATEMENTS]) {
+      for (const statement of [...(base ? [] : CLIENT_MEMORY_SCHEMA_STATEMENTS), ...(state?.target ? [] : CLIENT_MEMORY_TARGET_STATEMENTS), ...CLIENT_MEMORY_TARGET_GROUP_STATEMENTS]) {
         try {
           await raw(sql, statement);
         } catch {
@@ -513,6 +525,7 @@ async function conflictingTarget(sql: WorkspaceSql, scope: MemoryScope, platform
     WHERE org_id = ${scope.orgId}::uuid AND workspace_id = ${scope.workspaceId}::uuid AND deleted_at IS NULL AND target IS NOT NULL
       AND platform IS NOT DISTINCT FROM ${platform}::text AND account_id IS NOT DISTINCT FROM ${account}::text
       AND coalesce(target->>'platform','') = ${target.platform ?? ""} AND target->>'metric' = ${target.metric} AND target->>'direction' = ${target.direction}
+      AND coalesce(target->'group'->>'field','') = ${target.group?.field ?? ""} AND lower(coalesce(target->'group'->>'value','')) = ${(target.group?.value ?? "").toLowerCase()}
       AND (${except}::uuid IS NULL OR id <> ${except}::uuid)
     LIMIT 1`;
   return row ?? null;
