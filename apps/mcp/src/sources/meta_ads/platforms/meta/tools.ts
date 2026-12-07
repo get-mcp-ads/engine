@@ -5,6 +5,7 @@ import { getBusinessAssets } from "./business-assets.js";
 import { instagramInsightMetrics } from "./organic-insights.js";
 import { metaCreativeMedia, metaImageFileUrl } from "./creative-media.js";
 import { AD_PREVIEW_FORMATS, AD_PREVIEW_LABELS, DEFAULT_AD_PREVIEW_FORMATS, adPreviewFrame } from "./ad-preview.js";
+import { META_RENDER_CREATIVE_FIELDS, metaImagesFrom, metaRender, metaRenderNeeds, metaVideoCover, type MetaRender, type MetaRenderImage } from "./ad-render.js";
 import { accountIsSelected } from "../../../../account-scope.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { MetaApiException, MetaClient } from "./client.js";
@@ -220,6 +221,22 @@ async function fetchGraph(
     warnings.push(warningFromError(area, error, suggestion));
     return null;
   }
+}
+
+async function drawableMetaAd(client: MetaClient, account: string, creativeId: string): Promise<MetaRender | null> {
+  const quiet: MetaWarning[] = [];
+  const get = (path: string, params: Record<string, string | number>) => fetchGraph(client, "ad_render", graphUrl(client, path, params), quiet, "");
+  const creative = await get(`/${creativeId}`, { fields: META_RENDER_CREATIVE_FIELDS, thumbnail_width: 1080, thumbnail_height: 1080 });
+  if (!creative) return null;
+  const needs = metaRenderNeeds(creative);
+  const [images, videos, page, instagram] = await Promise.all([
+    needs.hashes.length ? get(`/${account}/adimages`, { hashes: JSON.stringify(needs.hashes), fields: "hash,url,permalink_url,width,height" }).then(metaImagesFrom) : Promise.resolve(new Map<string, MetaRenderImage>()),
+    Promise.all(needs.videoIds.map(async (id) => [id, metaVideoCover(await get(`/${id}`, { fields: "picture,thumbnails{uri,width,height,is_preferred}" }))] as const))
+      .then((list) => new Map(list.filter((e): e is readonly [string, MetaRenderImage] => !!e[1]))),
+    needs.pageId ? get(`/${needs.pageId}`, { fields: "name,picture.width(120).height(120){url}" }) : Promise.resolve(null),
+    needs.instagramId ? get(`/${needs.instagramId}`, { fields: "username,profile_pic" }) : Promise.resolve(null),
+  ]);
+  return metaRender(creative, { images, videos, page, instagram });
 }
 
 async function withObjectiveResults(client: MetaClient, objectives: Record<string, unknown>[], warnings: MetaWarning[]) {
@@ -3377,7 +3394,7 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
   );
   server.tool(
     "meta_get_ad_preview",
-    "Render how an existing Meta ad, or an ad creative, looks in up to four placements (Facebook Feed, Instagram Feed, Stories, Reels...). Read-only. Returns one signed preview URL per placement, a page served by Facebook that opens without a login. Use it to check ads created paused before activating them.",
+    "Render how an existing Meta ad, or an ad creative, looks in up to four placements (Facebook Feed, Instagram Feed, Stories, Reels...). Read-only. Returns the ad's own media, texts, link and Page ready to draw, plus one signed preview URL per placement, a page served by Facebook that opens without a login. Use it to check ads created paused before activating them.",
     {
       adAccountId: adAccountIdSchema.describe("Ad account that owns the ad or the creative"),
       adId: z.string().regex(/^\d+$/).optional().describe("Ad ID to preview. Provide this or creativeId."),
@@ -3395,26 +3412,31 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
       }
       const objectId = (adId ?? creativeId)!;
       const kind = adId ? "ad" : "creative";
-      const owner = await fetchGraph(client, `${kind}_owner`, graphUrl(client, `/${objectId}`, { fields: adId ? "id,name,account_id,effective_status" : "id,name,account_id" }), warnings, `Verify the ${kind} ID and that the token has ads_read on its ad account.`);
+      const owner = await fetchGraph(client, `${kind}_owner`, graphUrl(client, `/${objectId}`, { fields: adId ? "id,name,account_id,effective_status,creative{id}" : "id,name,account_id" }), warnings, `Verify the ${kind} ID and that the token has ads_read on its ad account.`);
       if (!owner) return ok({ previews: [], count: 0, warnings });
       if (typeof owner.account_id !== "string" || formatAdAccountId(owner.account_id) !== account) {
         return ok({ previews: [], count: 0, warnings: [{ area: "ad_preview", message: `This ${kind} does not belong to ${account}.`, suggestion: "Pass the ad account that owns it." }] });
       }
       const requested = [...new Set(formats?.length ? formats : DEFAULT_AD_PREVIEW_FORMATS)];
       const previews: Array<Record<string, unknown>> = [];
+      const renderCreative = adId ? (isRecord(owner.creative) && typeof owner.creative.id === "string" ? owner.creative.id : undefined) : objectId;
+      const renderTask = renderCreative ? drawableMetaAd(client, account, renderCreative) : Promise.resolve(null);
       for (const format of requested) {
         const result = await fetchGraph(client, `ad_preview_${format}`, graphUrl(client, `/${objectId}/previews`, { ad_format: format }), warnings, "Meta could not render this placement for this ad. Its creative may not support it.");
         const frame = adPreviewFrame(dataArray(result)[0]?.body);
         if (frame) previews.push({ format, label: AD_PREVIEW_LABELS[format], ...frame });
         else if (result) warnings.push({ area: `ad_preview_${format}`, message: `Meta returned no preview for ${AD_PREVIEW_LABELS[format]}.`, suggestion: "Try another placement supported by this creative." });
       }
+      const render = await renderTask;
       return ok({
         [kind]: { id: objectId, name: typeof owner.name === "string" ? owner.name : undefined, effectiveStatus: typeof owner.effective_status === "string" ? owner.effective_status : undefined },
         adAccountId: account,
+        ...(render ? { render } : {}),
         previews,
         count: previews.length,
         warnings,
         limitations: [
+          "render holds the ad's own media, texts, link and Page, ready to draw where Meta's preview page cannot be framed; image links are signed and expire.",
           "Preview URLs are signed by Meta and expire after a short time: re-call this tool for fresh ones, never store them.",
           "A preview shows the ad as Meta renders it for the placement; delivery can still differ with Advantage+ creative enhancements.",
         ],

@@ -378,6 +378,8 @@ export const CREATIVE_IMAGE_HOSTS = [
   "https://*.fbcdn.net",
   "https://*.facebook.com",
   "https://*.tiktokcdn.com",
+  "https://*.tiktokcdn-eu.com",
+  "https://*.tiktokcdn-us.com",
   "https://*.ibyteimg.com",
   "https://*.byteimg.com",
   "https://tpc.googlesyndication.com",
