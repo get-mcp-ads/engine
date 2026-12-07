@@ -69,7 +69,7 @@ type Source = { kind: "saved"; clientKey: string } | { kind: "inline" };
 
 export type ConventionLookup = (platform: NamesPlatform, accountId: string) => Promise<{ clientKey: string; naming: PlanNaming } | null>;
 
-export async function checkNames(call: ToolCall, args: NamesArgs, saved: ConventionLookup) {
+export async function checkNames(call: ToolCall, args: NamesArgs, saved: ConventionLookup, limits: { rows: number; chars: number } = { rows: NAMES_MAX_ROWS, chars: NAMES_MAX_CHARS }) {
   const drill = isDrill(args.platform);
   if (drill && (!args.since || !args.until)) throw new NamesError("Give since and until: Meta, Google Ads and TikTok names are read from the objects that delivered over a period.");
   if (args.since && args.until && args.since > args.until) throw new NamesError("since must be on or before until.");
@@ -141,9 +141,9 @@ export async function checkNames(call: ToolCall, args: NamesArgs, saved: Convent
       : `Names of every ${levels.map((l) => LEVEL_LABEL[l]).join(", ")} of the account, active or paused; no spend is read. Deleted, archived and canceled objects are left out.`,
     next: "Renaming goes through a preview and the person's confirmation; never rename from this result alone.",
   };
-  let kept = rows.slice(0, NAMES_MAX_ROWS);
+  let kept = rows.slice(0, limits.rows);
   const size = (list: NameRow[]) => JSON.stringify({ ...base, rows: list }).length;
-  while (kept.length && size(kept) > NAMES_MAX_CHARS) kept = kept.slice(0, Math.floor(kept.length * 0.85));
+  while (kept.length && size(kept) > limits.chars) kept = kept.slice(0, Math.floor(kept.length * 0.85));
   const left = rows.length - kept.length;
   return { ...base, rows: kept, coverage: { names: rows.length, shown: kept.length, leftOut: left }, warnings: [...new Set(warnings)] };
 }

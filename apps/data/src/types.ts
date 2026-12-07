@@ -1,7 +1,7 @@
 import type { SourceSegment, SourceReply } from "../../mcp/src/data-internal";
 import type { Env as SourceEnv } from "../../mcp/src/types";
 import type { AlertReadInput } from '../../mcp/src/alert-internal';
-import type { AlertResult } from '@get-mcp-ads/data/alerts';
+import type { AnyAlertResult } from '@get-mcp-ads/data/alerts';
 import type { AlertQueueMessage } from './alerts';
 import type {
   Column,
@@ -11,7 +11,7 @@ import type {
   Sql,
 } from "@get-mcp-ads/data";
 export type Env = SourceEnv & {
-  SOURCE_GATEWAY?: { extract(input: SourceSegment): Promise<SourceReply>; alertRead?(input:AlertReadInput):Promise<{result:AlertResult;source_calls:number}> };
+  SOURCE_GATEWAY?: { extract(input: SourceSegment): Promise<SourceReply>; alertRead?(input:AlertReadInput):Promise<{result:AnyAlertResult;source_calls:number}> };
   DATA_PUBLIC_URL?: string;
   DATA_INTERNAL_SECRET?: string;
   EMAIL_DELIVERY_ENABLED?: string;

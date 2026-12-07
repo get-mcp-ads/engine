@@ -3,7 +3,7 @@ import { readDashboardToken } from "@get-mcp-ads/data/crypto";
 import {
   requireAlertAccess,
   type AlertConfig,
-  type AlertResult,
+  type AnyAlertResult,
 } from "@get-mcp-ads/data/alerts";
 import {
   dashboardPrincipal,
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     const [incident] = await dataSql<{
       rule_id: string;
       kind: "triggered" | "resolved";
-      evidence: { config: AlertConfig; result: AlertResult };
+      evidence: { config: AlertConfig; result: AnyAlertResult };
       email: string;
       workspace_name: string;
     }>`SELECT i.rule_id,i.kind,i.evidence,u.email,w.name AS workspace_name

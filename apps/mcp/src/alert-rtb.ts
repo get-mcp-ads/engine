@@ -3,7 +3,7 @@ import {
   alertLevel,
   RTB_ALERT_ALIASES,
   RTB_CONVERSION_METRICS,
-  type AlertConfig,
+  type MetricAlertConfig as AlertConfig,
   type Window,
 } from "@get-mcp-ads/data/alerts";
 import { finiteNumber } from "@get-mcp-ads/data/meta-values";

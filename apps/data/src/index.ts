@@ -11,7 +11,7 @@ import { DataError } from "@get-mcp-ads/data";
 import { z } from "zod";
 import { sheetOperation } from "./sheet-exports";
 import { namingSheetCall, type NamingSheetInput } from "./naming-sheet";
-import { alertOperation, dispatchAlerts, processAlertRun, processAlertEmail, type AlertQueueMessage } from './alerts';
+import { alertOperation, dispatchAlerts, processAlertRun, processAlertEmail, processAlertChat, type AlertQueueMessage } from './alerts';
 import { handleDataRequest } from "./http";
 import { dispatch, processJob } from "./pipeline";
 import type { Env } from "./types";
@@ -168,10 +168,10 @@ export default {
     const sql = database(env);
     for (const message of batch.messages) {
       try {
-        if('alertRunId' in message.body || 'alertEmailId' in message.body){
-          const id='alertRunId' in message.body?message.body.alertRunId:message.body.alertEmailId;
+        if('alertRunId' in message.body || 'alertEmailId' in message.body || 'alertChatId' in message.body){
+          const id='alertRunId' in message.body?message.body.alertRunId:'alertEmailId' in message.body?message.body.alertEmailId:message.body.alertChatId;
           if(z.string().guid().safeParse(id).success){
-            if('alertRunId' in message.body)await processAlertRun(sql,env,id);else await processAlertEmail(sql,env,id);
+            if('alertRunId' in message.body)await processAlertRun(sql,env,id);else if('alertEmailId' in message.body)await processAlertEmail(sql,env,id);else await processAlertChat(sql,env,id);
           }
           message.ack();continue;
         }

@@ -24,16 +24,36 @@ import {
   alertChanges,
   requireAlertAccess,
   workspaceRecipients,
+  isKindResult,
+  keepOpenFindings,
+  COHORT_KINDS,
+  ALERT_KINDS,
+  ALERT_KIND_CADENCE,
+  NAMING_ALERT_SOURCES,
+  CHAT_CHANNELS,
   type AlertRule,
-  type AlertResult,
+  type AnyAlertResult,
   type AlertConfig,
+  type ChatChannel,
 } from "@get-mcp-ads/data/alerts";
+import {
+  CHAT_CHANNEL_NAMES,
+  CHAT_MAX_ATTEMPTS,
+  ChannelError,
+  maskWebhook,
+  openWebhook,
+  postChat,
+  requireChannelUrl,
+  sealWebhook,
+} from "@get-mcp-ads/data/alert-channels";
+import { alertChatMessage, alertDashboardUrl } from "@get-mcp-ads/data/alert-messages";
 import type { Env } from "./types";
 import { dashboardToken } from "@get-mcp-ads/data/crypto";
 
 export type AlertQueueMessage =
   | { alertRunId: string }
-  | { alertEmailId: string };
+  | { alertEmailId: string }
+  | { alertChatId: string };
 export const ALERT_EMAIL_SETUP =
   "Alert emails are not configured on this deployment. Configure SMTP on the dashboard (SMTP_URL, or SMTP_HOST with SMTP_USER and SMTP_PASSWORD, plus EMAIL_FROM), then set EMAIL_DELIVERY_ENABLED=true on the data worker.";
 export function alertEmailEnabled(env: Env) {
@@ -251,6 +271,9 @@ async function executeAlertOperation(
               "Account, campaign, adsquad/ad_group and ad. Curated additive counts/currency metrics plus calculated CPC (per swipe), CPM, purchase CPA/ROAS, swipe CTR and video completion rate. One native audience/geographic/device/interest breakdown. Account spend is native; other account totals/ratios use the complete campaign breakdown. No reach/frequency summation. Historic delivery data must be finalized when the provider returns a watermark; pending/partial/split reports do not trigger or resolve alerts. Not product/SKU or feed-health monitoring.",
           }
         : {}),
+      kinds: ALERT_KIND_OPTIONS,
+      cadence_by_kind: ALERT_KIND_CADENCE,
+      channels: await listChannels(sql, p),
       max_entities_per_rule: 1000,
       quota_unit:
         "One active rule, including all_active monitoring, uses one active-alert slot.",
@@ -267,12 +290,13 @@ async function executeAlertOperation(
       units:
         "Spend, cpc/cpm/cpa aliases and calculated currency metrics use account currency. Google native metrics retain native units (micros or fractional rates); e.g. costMicros is micros, ctr is a fraction, costDollars/averageCpcDollars are account currency despite their legacy names. TikTok retains native metric units. Calculated percentage metrics use 0–100. Pinterest currency values in micros are converted to account currency when the catalogue declares currency; explicit Micro metrics retain micros. Pinterest native rate columns retain native numeric units. Microsoft native percentages retain percentage points; bounded or missing values are unavailable. X billed_charge_local_micro retains micros; calculated costs use account currency, calculated rates use percentage points. Apple spend/costs use account currency, ttr/tapInstallRate/totalInstallRate retain fractions; explicitly named percentage metrics and ctr use percentage points. Apple account ratios are recomputed from sums, never summed. RTB currency metrics use account currency; native rates retain fractions. Reddit native units are preserved (SPEND in micros); named currency aliases convert once. Snapchat money is converted from micros into account currency; calculated rates use percentage points.",
       instructions:
-        "Select source first, then account/campaign/ad or adset (Meta) / ad_group (non-Meta sources). ad_group_id filters non-Meta sources groups. Use one entity ID, or scope=all_active to evaluate every active entity with spend separately in one rule and one quota slot. Parent campaign_id/adset_id can narrow all_active. Recheck membership each run; new ads are included automatically. min_spend is a per-entity guard, never the sum of all ads. Optional breakdowns evaluate each entity/segment separately. Read source catalogs for metric/dimension compatibility; structured action arrays are not scalar alert thresholds. Use the selected source entity tools to resolve IDs. A field in one source does not imply availability in another. Google campaign reporting includes Performance Max; its asset groups are not ad groups and require a separate reporting resource. Ask only for missing thresholds or ambiguous purchase definitions. Spend/cost are synonymous; Meta CPA is spend/purchases; Google cpa is spend/native conversions (not necessarily purchases). For TikTok select an explicit app, website or Shop metric. Percentage changes compare the selected complete-day window with the preceding window of the same duration. Today supports delivery metrics only. One digest email reports newly breached entities; repeated breaches do not resend. Unknown data never resolves an existing incident. No advertising mutations. The creator always gets the alert email; when members lists other people of this workspace, name them and ask once which of them should also get it, then pass their emails as recipients; never add anyone the person did not choose. For creation, prepare, show the exact summary and preview, then start the reviewed revision when requested. To modify an existing alert, use update_alert with its current ID/revision and full config, preserving unchanged fields. Never create a replacement unless explicitly asked to duplicate. A precise edit request authorizes preview_only=false; ask only about ambiguity.",
+        "Select source first, then account/campaign/ad or adset (Meta) / ad_group (non-Meta sources). ad_group_id filters non-Meta sources groups. Use one entity ID, or scope=all_active to evaluate every active entity with spend separately in one rule and one quota slot. Parent campaign_id/adset_id can narrow all_active. Recheck membership each run; new ads are included automatically. min_spend is a per-entity guard, never the sum of all ads. Optional breakdowns evaluate each entity/segment separately. Read source catalogs for metric/dimension compatibility; structured action arrays are not scalar alert thresholds. Use the selected source entity tools to resolve IDs. A field in one source does not imply availability in another. Google campaign reporting includes Performance Max; its asset groups are not ad groups and require a separate reporting resource. Ask only for missing thresholds or ambiguous purchase definitions. Spend/cost are synonymous; Meta CPA is spend/purchases; Google cpa is spend/native conversions (not necessarily purchases). For TikTok select an explicit app, website or Shop metric. Percentage changes compare the selected complete-day window with the preceding window of the same duration. Today supports delivery metrics only. One digest email reports newly breached entities; repeated breaches do not resend. Unknown data never resolves an existing incident. No advertising mutations. The creator always gets the alert email; when members lists other people of this workspace, name them and ask once which of them should also get it, then pass their emails as recipients; never add anyone the person did not choose. For creation, prepare, show the exact summary and preview, then start the reviewed revision when requested. To modify an existing alert, use update_alert with its current ID/revision and full config, preserving unchanged fields. Never create a replacement unless explicitly asked to duplicate. A precise edit request authorizes preview_only=false; ask only about ambiguity. Other kinds (kinds): naming; set config.kind and only that kind's fields, and say its cadence. The naming audit needs a naming convention saved in the Launcher settings; without one it has insufficient data. To post alerts to Slack or Microsoft Teams, a workspace administrator sets the channel once with manage_alert_channel (confirm=true), then the rule lists channels, e.g. [\"email\",\"slack\"]; email always goes.",
       dashboard_url: env.APP_BASE_URL ? `${env.APP_BASE_URL.replace(/\/+$/, "")}/dashboard` : null,
       email_configured: alertEmailEnabled(env),
       ...(alertEmailEnabled(env) ? {} : { email_setup: ALERT_EMAIL_SETUP }),
     };
   }
+  if (name === "manage_alert_channel") return manageChannel(sql, env, p, args);
   if (name === "list_alerts") {
     const rules =
       await sql<AlertRule>`SELECT * FROM alert_rules WHERE org_id=${p.orgId} AND workspace_id=${p.workspaceId} AND user_id=${p.userId} AND state<>'archived' ORDER BY created_at DESC LIMIT 100`;
@@ -328,11 +352,12 @@ async function executeAlertOperation(
         "Retry the same request to reopen its draft.",
         409,
       );
+    const missing = await missingChannels(sql, p, args.config);
     return {
       alert: publicRule(saved),
       preview: observation.result,
       notice:
-        "Draft only. No monitoring or email until activation. Purchase data may change as the source updates attribution.",
+        "Draft only. No monitoring or email until activation. Purchase data may change as the source updates attribution." + missing,
     };
   }
   const rule = await ruleFor(sql, p, args.id);
@@ -384,7 +409,7 @@ async function executeAlertOperation(
         409,
       );
     const changes = alertChanges(rule.config, args.config);
-    const semanticChange = changes.some((change) => change.field !== "name" && change.field !== "recipients");
+    const semanticChange = changes.some((change) => !["name", "recipients", "channels"].includes(change.field));
     const observation = semanticChange
       ? (await preview(sql, env, p, args.config)).result
       : rule.last_result;
@@ -516,6 +541,83 @@ async function executeAlertOperation(
   }
 }
 
+const ALERT_KIND_OPTIONS = {
+  metric: { fields: "metric, period, comparison, threshold, level, scope, breakdowns (no kind)", sources: ALERT_SOURCES, cadence: ALERT_KIND_CADENCE.metric },
+  naming: {
+    sources: NAMING_ALERT_SOURCES,
+    cadence: ALERT_KIND_CADENCE.naming,
+    fields: { cadence: "daily or weekly (default)", levels: "campaign, adset, ad (default all)", include_rewrite: "also old writings, default false" },
+    behaviour: "Active objects (Meta, Google Ads, TikTok: those that delivered in the last 7 complete days) checked against the saved naming convention. Only new findings reopen an incident.",
+    example: { kind: "naming", name: "Naming audit", source: "google_ads", account_id: "1234567890", cadence: "weekly" },
+  },
+  kinds: ALERT_KINDS,
+};
+
+async function missingChannels(sql: Sql, p: Principal, config: AlertConfig) {
+  const wanted = (config.channels ?? []).filter((c): c is ChatChannel => c !== "email");
+  if (!wanted.length) return "";
+  const set = await listChannels(sql, p);
+  const absent = wanted.filter((c) => !(set as Record<string, { configured: boolean }>)[c]?.configured);
+  return absent.length ? ` No ${absent.map((c) => CHAT_CHANNEL_NAMES[c]).join(" or ")} channel is set for this workspace yet: until an administrator sets it, this alert only emails.` : "";
+}
+
+type ChannelRow = { kind: ChatChannel; masked_url: string; updated_at: string; last_test_at: string | null; last_test_ok: boolean | null; last_error: string | null };
+async function listChannels(sql: Sql, p: Principal) {
+  const empty = Object.fromEntries(CHAT_CHANNELS.map((c) => [c, { configured: false }]));
+  if (!p.workspaceId) return empty;
+  const rows = await sql<ChannelRow>`SELECT kind,masked_url,updated_at,last_test_at,last_test_ok,last_error FROM alert_channels WHERE org_id=${p.orgId} AND workspace_id=${p.workspaceId}`;
+  return { ...empty, ...Object.fromEntries(rows.map((r) => [r.kind, publicChannel(r)])) };
+}
+const publicChannel = (r: ChannelRow) => ({
+  configured: true,
+  webhook: r.masked_url,
+  updated_at: r.updated_at,
+  last_test: r.last_test_at ? { at: r.last_test_at, ok: r.last_test_ok, error: r.last_error } : null,
+});
+
+async function manageChannel(sql: Sql, env: Env, p: Principal, args: { channel: ChatChannel; action: "set" | "test" | "remove"; webhook_url?: string; request_id: string }) {
+  if (!p.workspaceId) throw new DataError("WORKSPACE_REQUIRED", "Choose the client workspace whose alerts this channel receives.", 400);
+  const key = env.TOKEN_ENCRYPTION_KEY;
+  if (args.action !== "remove" && !key) throw new DataError("CHANNELS_UNAVAILABLE", "Alert channels need TOKEN_ENCRYPTION_KEY on the data worker.", 503);
+  const name = CHAT_CHANNEL_NAMES[args.channel];
+  if (args.action === "remove") {
+    const removed = await sql<{ kind: string }>`DELETE FROM alert_channels WHERE org_id=${p.orgId} AND workspace_id=${p.workspaceId} AND kind=${args.channel} RETURNING kind`;
+    await sql`UPDATE alert_chat_deliveries d SET state='cancelled',error='The channel was removed.',lease_token=NULL FROM alert_incidents i JOIN alert_rules a ON a.id=i.rule_id
+      WHERE d.incident_id=i.id AND d.kind=${args.channel} AND d.state IN ('pending','sending') AND a.org_id=${p.orgId} AND a.workspace_id=${p.workspaceId}`;
+    return { channel: args.channel, configured: false, removed: removed.length > 0, notice: removed.length ? `${name} channel removed. Rules that list it keep sending email.` : `No ${name} channel was set for this workspace.` };
+  }
+  if (args.action === "set") {
+    let url: string;
+    try { url = requireChannelUrl(args.channel, args.webhook_url ?? ""); } catch (error) {
+      throw new DataError("INVALID_WEBHOOK", error instanceof ChannelError ? error.message : "The webhook URL is not valid.", 422);
+    }
+    const [same] = await sql<ChannelRow>`SELECT kind,masked_url,updated_at,last_test_at,last_test_ok,last_error FROM alert_channels WHERE org_id=${p.orgId} AND workspace_id=${p.workspaceId} AND kind=${args.channel} AND request_id=${args.request_id}`;
+    if (same) return { channel: args.channel, ...publicChannel(same), replayed: true, notice: `This ${name} channel was already set.` };
+    const [saved] = await sql<ChannelRow>`INSERT INTO alert_channels(org_id,workspace_id,kind,encrypted_url,masked_url,request_id,created_by)
+      VALUES(${p.orgId},${p.workspaceId},${args.channel},${sealWebhook(url, key!)},${maskWebhook(url)},${args.request_id},${p.userId})
+      ON CONFLICT(org_id,workspace_id,kind) DO UPDATE SET encrypted_url=EXCLUDED.encrypted_url,masked_url=EXCLUDED.masked_url,request_id=EXCLUDED.request_id,
+        created_by=EXCLUDED.created_by,updated_at=now(),last_test_request_id=NULL,last_test_at=NULL,last_test_ok=NULL,last_error=NULL
+      RETURNING kind,masked_url,updated_at,last_test_at,last_test_ok,last_error`;
+    await sql`INSERT INTO audit_events(org_id,workspace_id,user_id,actor,action,resource_id,after_state,outcome)
+      VALUES(${p.orgId}::uuid,${p.workspaceId}::uuid,${p.userId}::uuid,${p.userId},'alert.channel_set',${args.channel},jsonb_build_object('webhook',${saved.masked_url}::text),'succeeded')`;
+    return { channel: args.channel, ...publicChannel(saved), notice: `${name} channel saved for this workspace. Test it, then add "${args.channel}" to a rule's channels.` };
+  }
+  const [row] = await sql<ChannelRow & { encrypted_url: string; last_test_request_id: string | null }>`SELECT kind,masked_url,updated_at,last_test_at,last_test_ok,last_error,encrypted_url,last_test_request_id
+    FROM alert_channels WHERE org_id=${p.orgId} AND workspace_id=${p.workspaceId} AND kind=${args.channel}`;
+  if (!row) throw new DataError("CHANNEL_NOT_SET", `No ${name} channel is set for this workspace.`, 404);
+  if (row.last_test_request_id === args.request_id) return { channel: args.channel, ...publicChannel(row), sent: row.last_test_ok === true, replayed: true };
+  const [workspace] = await sql<{ name: string }>`SELECT name FROM workspaces WHERE id=${p.workspaceId} AND org_id=${p.orgId}`;
+  const outcome = await postChat(args.channel, openWebhook(row.encrypted_url, key!), {
+    title: "Get MCP Ads alerts will post here",
+    lines: [`Test message for workspace ${workspace?.name ?? "this workspace"}. Alerts that list ${name} in their channels post to this channel.`],
+    url: alertDashboardUrl(env.APP_BASE_URL),
+    label: "Open the dashboard",
+  });
+  const [tested] = await sql<ChannelRow>`UPDATE alert_channels SET last_test_request_id=${args.request_id},last_test_at=now(),last_test_ok=${outcome.ok},last_error=${outcome.error}
+    WHERE org_id=${p.orgId} AND workspace_id=${p.workspaceId} AND kind=${args.channel} RETURNING kind,masked_url,updated_at,last_test_at,last_test_ok,last_error`;
+  return { channel: args.channel, ...publicChannel(tested ?? row), sent: outcome.ok, ...(outcome.ok ? {} : { error: outcome.error }) };
+}
+
 export async function dispatchAlerts(sql: Sql, env: Env) {
   if (new Date().getUTCMinutes() === 0)
     await sql`DELETE FROM alert_runs WHERE created_at<now()-interval '30 days' AND state IN ('completed','failed','cancelled') AND NOT EXISTS(SELECT 1 FROM alert_incidents i WHERE i.run_id=alert_runs.id)`;
@@ -533,7 +635,10 @@ export async function dispatchAlerts(sql: Sql, env: Env) {
     WHERE a.state='active' AND a.next_run_at<=now() AND NOT EXISTS(SELECT 1 FROM alert_runs r WHERE r.rule_id=a.id AND r.state IN ('queued','running'))
     ORDER BY a.next_run_at LIMIT 25 FOR UPDATE OF a SKIP LOCKED
   ), advance AS (
-    UPDATE alert_rules a SET next_run_at=now()+interval '1 hour' FROM due WHERE a.id=due.id RETURNING a.id,a.revision
+    UPDATE alert_rules a SET next_run_at=now()+CASE a.config->>'kind'
+      WHEN 'naming' THEN CASE WHEN a.config->>'cadence'='daily' THEN interval '1 day' ELSE interval '7 days' END
+      ELSE interval '1 hour' END
+    FROM due WHERE a.id=due.id RETURNING a.id,a.revision
   ) INSERT INTO alert_runs(rule_id,revision,scheduled_at) SELECT id,revision,now() FROM advance ON CONFLICT DO NOTHING`;
   await sql`UPDATE alert_runs SET state='queued',lease_token=NULL,lease_until=NULL,dispatched_at=NULL WHERE state='running' AND lease_until<now() AND attempts<3`;
   await sql`UPDATE alert_runs SET state='failed',error='Execution could not complete after three attempts.',finished_at=now() WHERE (state='running' AND lease_until<now() OR state='queued') AND attempts>=3`;
@@ -548,6 +653,7 @@ export async function dispatchAlerts(sql: Sql, env: Env) {
     } catch {
       await sql`UPDATE alert_runs SET dispatched_at=NULL WHERE id=${run.id} AND state='queued'`;
     }
+  await dispatchChats(sql, env);
   await sql`UPDATE alert_incidents SET email_state='failed',email_error='Delivery retry window expired; inspect delivery before retrying.' WHERE email_state IN ('pending','sending') AND created_at<now()-interval '23 hours'`;
   await sql`UPDATE alert_incidents SET email_state='pending',email_lease_token=NULL WHERE email_state='sending' AND email_lease_until<now() AND email_attempts<5`;
   await sql`UPDATE alert_incidents SET email_state='failed',email_error='Email acceptance remains unknown after five attempts.' WHERE email_state='sending' AND email_lease_until<now() AND email_attempts>=5`;
@@ -596,6 +702,8 @@ export async function processAlertRun(sql: Sql, env: Env, id: string) {
       runId: id,
       leaseToken: token,
     });
+    if (isKindResult(result.result) && COHORT_KINDS.includes(result.result.kind))
+      result.result = keepOpenFindings(result.result, rule.incident_open ? (rule.last_result as { open_entity_keys?: unknown } | null) : null);
     const refreshed = await dashboardPrincipal(
       sql,
       rule.org_id,
@@ -632,7 +740,7 @@ export async function processAlertEmail(
   const [incident] = await sql<{
     rule_id: string;
     kind: string;
-    evidence: { config: AlertConfig; revision: number; result: AlertResult };
+    evidence: { config: AlertConfig; revision: number; result: AnyAlertResult };
     email_attempts: number;
   }>`UPDATE alert_incidents SET email_state='sending',email_lease_token=${token},email_lease_until=now()+interval '2 minutes',email_attempts=email_attempts+1
     WHERE id=${id} AND email_state='pending' AND email_retry_at<=now() AND email_attempts<5 RETURNING *`;
@@ -706,4 +814,62 @@ export async function requireRecipients(sql: Sql, p: Pick<Principal, "orgId" | "
       `Only members of this workspace receive its alerts: ${outside.join(", ")} ${outside.length > 1 ? "are" : "is"} not one. Invite them to the workspace first, or leave them out.`,
       422,
     );
+}
+
+export async function dispatchChats(sql: Sql, env: Env) {
+  const [table] = await sql<{ present: boolean }>`SELECT to_regclass('alert_channels') IS NOT NULL AS present`;
+  if (!table?.present) return;
+  const [configured] = await sql<{ any: boolean }>`SELECT EXISTS(SELECT 1 FROM alert_channels) AS any`;
+  if (!configured?.any) return;
+  await sql`INSERT INTO alert_chat_deliveries(incident_id,kind)
+    SELECT i.id,c.kind FROM alert_incidents i JOIN alert_rules a ON a.id=i.rule_id
+    JOIN alert_channels c ON c.org_id=a.org_id AND c.workspace_id=a.workspace_id
+    WHERE i.created_at>now()-interval '23 hours' AND a.state='active'
+      AND COALESCE(i.evidence->'config'->'channels','[]'::jsonb) ? c.kind
+    ON CONFLICT (incident_id,kind) DO NOTHING`;
+  await sql`UPDATE alert_chat_deliveries SET state='pending',lease_token=NULL WHERE state='sending' AND lease_until<now() AND attempts<${CHAT_MAX_ATTEMPTS}`;
+  await sql`UPDATE alert_chat_deliveries SET state='failed',error=COALESCE(error,'The message was not confirmed after three attempts.'),lease_token=NULL
+    WHERE (state='sending' AND lease_until<now() OR state='pending') AND attempts>=${CHAT_MAX_ATTEMPTS}`;
+  await sql`UPDATE alert_chat_deliveries SET state='cancelled',error='Too old to post.' WHERE state='pending' AND created_at<now()-interval '23 hours'`;
+  const due = await sql<{ id: string }>`WITH pending AS (SELECT id FROM alert_chat_deliveries WHERE state='pending' AND retry_at<=now() AND (dispatched_at IS NULL OR dispatched_at<now()-interval '5 minutes') ORDER BY created_at LIMIT 10 FOR UPDATE SKIP LOCKED)
+    UPDATE alert_chat_deliveries d SET dispatched_at=now() FROM pending WHERE d.id=pending.id RETURNING d.id`;
+  for (const row of due)
+    try {
+      await env.DATA_QUEUE.send({ alertChatId: row.id });
+    } catch {
+      await sql`UPDATE alert_chat_deliveries SET dispatched_at=NULL WHERE id=${row.id} AND state='pending'`;
+    }
+}
+
+export async function processAlertChat(sql: Sql, env: Env, id: string, send: typeof fetch = fetch) {
+  const token = crypto.randomUUID();
+  const [delivery] = await sql<{ incident_id: string; kind: ChatChannel; attempts: number }>`UPDATE alert_chat_deliveries
+    SET state='sending',lease_token=${token},lease_until=now()+interval '1 minute',attempts=attempts+1
+    WHERE id=${id} AND state='pending' AND retry_at<=now() AND attempts<${CHAT_MAX_ATTEMPTS} RETURNING incident_id,kind,attempts`;
+  if (!delivery) return;
+  const finish = (state: string, error: string | null, status: number | null = null) =>
+    sql`UPDATE alert_chat_deliveries SET state=${state},error=${error},status_code=${status},lease_token=NULL,lease_until=NULL,
+      retry_at=now()+interval '10 minutes',sent_at=CASE WHEN ${state}='sent' THEN now() ELSE sent_at END WHERE id=${id} AND lease_token=${token}`;
+  try {
+    const [row] = await sql<{ rule_id: string; kind: "triggered" | "resolved"; evidence: { config: AlertConfig; revision: number; result: AnyAlertResult }; encrypted_url: string; workspace_name: string }>`
+      SELECT i.rule_id,i.kind,i.evidence,c.encrypted_url,w.name AS workspace_name FROM alert_incidents i JOIN alert_rules a ON a.id=i.rule_id
+      JOIN alert_channels c ON c.org_id=a.org_id AND c.workspace_id=a.workspace_id AND c.kind=${delivery.kind}
+      JOIN workspaces w ON w.id=a.workspace_id AND w.org_id=a.org_id
+      WHERE i.id=${delivery.incident_id} AND a.state='active' AND i.created_at>now()-interval '23 hours'
+        AND (a.revision=(i.evidence->>'revision')::integer OR a.config-'name'=(i.evidence->'config')-'name')`;
+    if (!row) return void (await finish("cancelled", "The alert or its channel is no longer active."));
+    const [rule] = await sql<AlertRule>`SELECT * FROM alert_rules WHERE id=${row.rule_id}`;
+    const p = await dashboardPrincipal(sql, rule.org_id, rule.user_id, rule.workspace_id);
+    await principal(sql, p);
+    requireAccounts(p, [{ source: rule.config.source, account_id: rule.config.account_id }]);
+    if (!env.TOKEN_ENCRYPTION_KEY) throw new Error("CHANNELS_UNAVAILABLE");
+    const message = alertChatMessage({ kind: row.kind, config: row.evidence.config, result: row.evidence.result, ruleId: row.rule_id, workspaceName: row.workspace_name, appUrl: env.APP_BASE_URL });
+    const outcome = await postChat(delivery.kind, openWebhook(row.encrypted_url, env.TOKEN_ENCRYPTION_KEY), message, send);
+    if (outcome.ok) return void (await finish("sent", null, outcome.status));
+    console.error("Alert chat delivery failed", { deliveryId: id, channel: delivery.kind, status: outcome.status });
+    await finish(delivery.attempts >= CHAT_MAX_ATTEMPTS ? "failed" : "pending", outcome.error, outcome.status);
+  } catch (error) {
+    const cancel = error instanceof DataError && [401, 403, 404, 409].includes(error.status);
+    await finish(cancel ? "cancelled" : delivery.attempts >= CHAT_MAX_ATTEMPTS ? "failed" : "pending", cancel ? "Delivery no longer authorized." : "The message could not be prepared.");
+  }
 }

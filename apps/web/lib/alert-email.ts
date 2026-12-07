@@ -7,15 +7,19 @@ import {
   alertMetricFormat,
   alertMetricLabel,
   alertSourceName,
+  isKindResult,
+  isMetricAlert,
   type AlertConfig,
   type AlertResult,
+  type AnyAlertResult,
 } from "@get-mcp-ads/data/alerts";
+import { factLine, kindPresentation } from "@get-mcp-ads/data/alert-messages";
 import { appUrl } from "./app-url";
 
 export type AlertEmailInput = {
   kind: "triggered" | "resolved";
   config: AlertConfig;
-  result: AlertResult;
+  result: AnyAlertResult;
   ruleId: string;
   workspaceName: string;
 };
@@ -23,8 +27,90 @@ export type AlertEmailInput = {
 const escape = (value: string) =>
   value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+function alertFooter(config: AlertConfig, workspaceName: string) {
+  return config.recipients?.length
+    ? `You receive this email because you activated this alert in ${workspaceName}, or the person who activated it added you. To pause or change it, ask your assistant to manage the alert with the ID above. Your campaigns have not been modified.`
+    : "You receive this email because you activated this alert. To pause or change it, ask your assistant to manage the alert with the ID above. Your campaigns have not been modified.";
+}
+
+const dashboardUrl = () => `${(process.env.APP_BASE_URL || appUrl()).replace(/\/+$/, "")}/dashboard`;
+
+function page(input: { subject: string; title: string; context: string; rows: { label: string; value: string }[]; sections: string[]; url: string; small: string[] }) {
+  const rows = input.rows
+    .map(
+      (f) =>
+        `<tr><td style="padding:6px 12px 6px 0;color:#555;vertical-align:top">${escape(f.label)}</td><td style="padding:6px 0;color:#111;font-weight:600;vertical-align:top">${escape(f.value)}</td></tr>`,
+    )
+    .join("");
+  return `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(input.subject)}</title></head>
+<body style="margin:0;padding:24px;background:#f6f6f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e5e5e5;border-radius:8px">
+<tr><td style="padding:24px">
+<h1 style="margin:0 0 4px;font-size:18px;line-height:1.3">${escape(input.title)}</h1>
+<p style="margin:0 0 16px;color:#555">${escape(input.context)}</p>
+${rows ? `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #eee;border-bottom:1px solid #eee;margin:0 0 16px">${rows}</table>` : ""}
+${input.sections.join("\n")}
+<p style="margin:0 0 16px"><a href="${escape(input.url)}" style="color:#111;font-weight:600">Open the dashboard</a></p>
+${input.small.map((line) => `<p style="margin:0 0 8px;color:#555;font-size:12px">${escape(line)}</p>`).join("\n")}
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+function kindEmailContent(input: AlertEmailInput) {
+  if (isMetricAlert(input.config) || !isKindResult(input.result)) throw new Error("Not a kind alert.");
+  const p = kindPresentation({ kind: input.kind, config: input.config, result: input.result, workspaceName: input.workspaceName });
+  const url = dashboardUrl();
+  const footer = alertFooter(input.config, input.workspaceName);
+  const details = `Alert "${input.config.name}" on ${alertSourceName(input.config.source)} account ${input.config.account_id}. Alert ID: ${input.ruleId}.`;
+  const itemText = (i: (typeof p.items)[number]) => [
+    i.title,
+    `  ${i.level}: ${i.detail}`,
+    ...(i.note ? [`  ${i.note}${i.noteValue ? ` ${i.noteValue}` : ""}`] : []),
+    ...(i.href ? [`  ${i.linkLabel ?? "Open"}: ${i.href}`] : []),
+  ];
+  const text = [
+    [p.title, p.context],
+    p.facts.map(factLine),
+    p.items.length ? [...(p.itemsLabel ? [p.itemsLabel] : []), ...p.items.flatMap(itemText)] : [],
+    p.more ? [p.more] : [],
+    [p.status],
+    [`Dashboard: ${url}`],
+    [details],
+    [footer],
+  ]
+    .filter((block) => block.length)
+    .map((block) => block.join("\n"))
+    .join("\n\n");
+  const items = p.items.length
+    ? `${p.itemsLabel ? `<p style="margin:0 0 8px;font-weight:600">${escape(p.itemsLabel)}</p>` : ""}<ul style="margin:0 0 16px;padding-left:18px">${p.items
+        .map(
+          (i) =>
+            `<li style="margin:0 0 8px"><strong>${escape(i.title)}</strong><br><span style="color:#555">${escape(i.level)}: ${escape(i.detail)}</span>${
+              i.note ? `<br><span style="color:#555">${escape(i.note)}${i.noteValue ? ` ${escape(i.noteValue)}` : ""}</span>` : ""
+            }${i.href ? `<br><a href="${escape(i.href)}" style="color:#111">${escape(i.linkLabel ?? "Open")}</a>` : ""}</li>`,
+        )
+        .join("")}</ul>`
+    : "";
+  const html = page({
+    subject: p.subject,
+    title: p.title,
+    context: p.context,
+    rows: p.facts.map((f) => ({ label: f.label, value: f.note ? `${f.value} ${f.note}` : f.value })),
+    sections: [items, ...(p.more ? [`<p style="margin:0 0 16px;color:#555">${escape(p.more)}</p>`] : []), `<p style="margin:0 0 16px">${escape(p.status)}</p>`].filter(Boolean),
+    url,
+    small: [details, footer],
+  });
+  return { subject: p.subject, text, html };
+}
+
 export function alertEmailContent(input: AlertEmailInput) {
-  const { config, result, kind } = input;
+  if (!isMetricAlert(input.config)) return kindEmailContent(input);
+  const { config, kind } = input;
+  const result = input.result as AlertResult;
   const resolved = kind === "resolved";
   const label = config.metric === "roas" ? "ROAS" : alertMetricLabel(config.metric, config.source);
   const cohort = Boolean(result.entities);
@@ -104,9 +190,7 @@ export function alertEmailContent(input: AlertEmailInput) {
   const url = `${(process.env.APP_BASE_URL || appUrl()).replace(/\/+$/, "")}/dashboard`;
   const context = `${subjectEntity} in ${input.workspaceName}`;
   const details = `Alert "${config.name}" on ${alertSourceName(config.source)} account ${config.account_id}. Alert ID: ${input.ruleId}.`;
-  const footer = config.recipients?.length
-    ? `You receive this email because you activated this alert in ${input.workspaceName}, or the person who activated it added you. To pause or change it, ask your assistant to manage the alert with the ID above. Your campaigns have not been modified.`
-    : "You receive this email because you activated this alert. To pause or change it, ask your assistant to manage the alert with the ID above. Your campaigns have not been modified.";
+  const footer = alertFooter(config, input.workspaceName);
   const text = [
     title,
     context,

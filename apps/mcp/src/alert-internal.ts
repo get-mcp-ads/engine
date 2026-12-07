@@ -1,6 +1,7 @@
 import { alertReportJobs } from "./alert-report-jobs";
 import { z } from "zod";
 import { createAlertSourceReader } from "./alert-sources";
+import { readAlertKind } from "./alert-kinds";
 import { DataError, requireAccounts, type Sql } from "@get-mcp-ads/data";
 import {
   dashboardPrincipal,
@@ -16,7 +17,9 @@ import {
   alertWindows,
   evaluateAlert,
   requireAlertAccess,
-  type AlertConfig,
+  isMetricAlert,
+  metricConfig,
+  type MetricAlertConfig as AlertConfig,
   type AlertObservation,
   type AlertResult,
   type Window,
@@ -49,6 +52,7 @@ export const alertReadSchema = z
     "Run and lease must be supplied together.",
   );
 export type AlertReadInput = z.infer<typeof alertReadSchema>;
+const KIND_CALL_BUDGET = 80;
 
 function completeRows(body: Record<string, any>): Record<string, any>[] {
   if (
@@ -307,6 +311,36 @@ export async function readAlertMeta(sql: Sql, env: Env, raw: unknown) {
       );
   }
   let sourceCalls = 0;
+  if (!isMetricAlert(input.config)) {
+    const kindConfig = input.config;
+    const account = {
+      orgId: p.orgId,
+      workspaceId: p.workspaceId,
+      userId: p.userId,
+      clerkUserId: "alert_service",
+      permission: "read" as const,
+      plan: p.plan as any,
+      orgCreatedAt: p.orgCreatedAt,
+      extraAccounts: p.extraAccounts,
+      dev: false,
+    };
+    const kindCall = async (name: string, args: Record<string, unknown>) => {
+      if (sourceCalls >= KIND_CALL_BUDGET)
+        throw new DataError("ALERT_SCOPE_TOO_LARGE", "This alert exceeds the safe source-call budget.", 422);
+      if (platformOf(name) !== kindConfig.source)
+        throw new DataError("META_UNAVAILABLE", "The source reporting tool is unavailable.", 503);
+      sourceCalls++;
+      const response = await callTool(name, args, account, sql as GatewaySql, env, undefined, { ui: false });
+      const text = response.content.find((b) => b.type === "text");
+      let body: Record<string, any>;
+      try { body = JSON.parse(text?.type === "text" ? text.text : ""); } catch { throw new Error(text?.type === "text" ? text.text.slice(0, 300) : `${name} returned an unreadable report.`); }
+      if (response.isError || body?.error || body?.success === false) throw new Error(`${name}: ${JSON.stringify(body?.error ?? body).slice(0, 300)}`);
+      return body;
+    };
+    const read = await readAlertKind(kindConfig, { sql: sql as unknown as GatewaySql, account, call: kindCall, now: new Date(input.at) });
+    return { result: read.result, source_calls: sourceCalls };
+  }
+  const metricRule: AlertConfig = metricConfig(input.config);
   const call = async (name: string, args: Record<string, unknown>) => {
     if (sourceCalls >= 40)
       throw new DataError(
@@ -314,7 +348,7 @@ export async function readAlertMeta(sql: Sql, env: Env, raw: unknown) {
         "This alert exceeds the safe source-call budget. Narrow its scope.",
         422,
       );
-    if (platformOf(name) !== input.config.source)
+    if (platformOf(name) !== metricRule.source)
       throw new DataError(
         "META_UNAVAILABLE",
         "The source reporting tool is unavailable.",
@@ -359,10 +393,10 @@ export async function readAlertMeta(sql: Sql, env: Env, raw: unknown) {
       );
     return body;
   };
-  if (input.config.source !== "meta_ads") {
+  if (metricRule.source !== "meta_ads") {
     const reader = await createAlertSourceReader(
       call,
-      input.config,
+      metricRule,
       input.runId && input.leaseToken
         ? alertReportJobs(sql, input.runId, input.leaseToken)
         : undefined,
@@ -378,14 +412,14 @@ export async function readAlertMeta(sql: Sql, env: Env, raw: unknown) {
         "Source currency or timezone is unavailable.",
         502,
       );
-    const windows = alertWindows(input.config, timezone, new Date(input.at));
+    const windows = alertWindows(metricRule, timezone, new Date(input.at));
     const current = await reader.read(windows.current),
       previous = windows.previous
         ? await reader.read(windows.previous)
         : undefined;
     return {
       result: evaluateMetaScope(
-        input.config,
+        metricRule,
         current,
         previous,
         windows,
@@ -396,7 +430,7 @@ export async function readAlertMeta(sql: Sql, env: Env, raw: unknown) {
     };
   }
   const account = await call("meta_get_account_details", {
-    adAccountId: input.config.account_id,
+    adAccountId: metricRule.account_id,
   });
   const currency = account.currency,
     timezone = account.timezone_name;
@@ -406,24 +440,24 @@ export async function readAlertMeta(sql: Sql, env: Env, raw: unknown) {
       "Meta account currency or timezone is unavailable.",
       502,
     );
-  const windows = alertWindows(input.config, timezone, new Date(input.at));
-  const level = alertLevel(input.config);
+  const windows = alertWindows(metricRule, timezone, new Date(input.at));
+  const level = alertLevel(metricRule);
   const read = async (window: Window) => {
     const body = await call("meta_get_insights", {
-      adAccountId: input.config.account_id,
+      adAccountId: metricRule.account_id,
       level,
-      ...(input.config.campaign_id
-        ? { campaignIds: [input.config.campaign_id] }
+      ...(metricRule.campaign_id
+        ? { campaignIds: [metricRule.campaign_id] }
         : {}),
-      ...(input.config.adset_id ? { adsetIds: [input.config.adset_id] } : {}),
-      ...(input.config.ad_id ? { adIds: [input.config.ad_id] } : {}),
-      ...(input.config.scope === "all_active"
+      ...(metricRule.adset_id ? { adsetIds: [metricRule.adset_id] } : {}),
+      ...(metricRule.ad_id ? { adIds: [metricRule.ad_id] } : {}),
+      ...(metricRule.scope === "all_active"
         ? { effectiveStatus: "ACTIVE" }
         : {}),
       metrics: [
-        ...new Set(["spend", ...metaRequestedMetrics([input.config.metric])]),
+        ...new Set(["spend", ...metaRequestedMetrics([metricRule.metric])]),
       ],
-      breakdowns: input.config.breakdowns ?? [],
+      breakdowns: metricRule.breakdowns ?? [],
       timeRange: window,
       timeIncrement: "all_days",
       attributionMode: "account",
@@ -431,14 +465,14 @@ export async function readAlertMeta(sql: Sql, env: Env, raw: unknown) {
       includeAccountTotals: false,
       limit: 1000,
     });
-    requireMetaGranularity(body, input.config.breakdowns ?? []);
+    requireMetaGranularity(body, metricRule.breakdowns ?? []);
     return body;
   };
   const current = await read(windows.current),
     previous = windows.previous ? await read(windows.previous) : undefined;
   return {
     result: evaluateMetaScope(
-      input.config,
+      metricRule,
       current,
       previous,
       windows,

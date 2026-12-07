@@ -1,6 +1,6 @@
 import { appUrl } from "./urls";
 import { SELF_HOSTED_PLAN } from "@get-mcp-ads/db/plans";
-import { alertSummary, type AlertConfig, type AlertResult } from "@get-mcp-ads/data/alerts";
+import { alertSubject, alertSummary, type AlertConfig, type AlertResult } from "@get-mcp-ads/data/alerts";
 import { tokenWorkspaceAccess, type WorkspaceSql } from "@get-mcp-ads/db/workspaces";
 import { PLANS } from "@get-mcp-ads/db/plans";
 import { erasePluginData } from "@get-mcp-ads/db/plugin-data";
@@ -582,7 +582,7 @@ async function alertOccurrences(sql: Sql, sub: Subscription, owner: BoundAccount
     if (typeof args.platform === "string" && config.source !== args.platform) continue;
     if (typeof args.account_id === "string" && String(config.account_id ?? "") !== args.account_id) continue;
     let condition = "";
-    try { condition = alertSummary(config); } catch { condition = `${config.metric ?? "metric"} ${config.comparison ?? ""} ${config.threshold ?? ""}`.trim(); }
+    try { condition = alertSummary(config); } catch { condition = alertSubject(config) ?? "metric"; }
     const entities = (result?.entities ?? []).filter((e) => e.state === "breach").slice(0, 10)
       .map((e) => ({ id: String(e.id), name: String(e.name ?? e.id).slice(0, 300), value: typeof e.value === "number" ? e.value : null }));
     const data = {
@@ -592,7 +592,7 @@ async function alertOccurrences(sql: Sql, sub: Subscription, owner: BoundAccount
       workspace_id: String(row.workspace_id),
       platform: String(config.source ?? ""),
       account_id: String(config.account_id ?? ""),
-      metric: String(config.metric ?? ""),
+      metric: String(alertSubject(config) ?? ""),
       condition: condition.slice(0, 600),
       observed_value: typeof result?.value === "number" ? result.value : null,
       threshold: typeof result?.threshold === "number" ? result.threshold : null,
