@@ -30,6 +30,7 @@ const TIKTOK_TOOL_MANIFEST = [
   { name: "tiktok_get_spark_organic_joins", tier: "P2", scope: "read-only", purpose: "Join Spark Ads fields with paid page/post reporting and optional organic metadata endpoints." },
   { name: "tiktok_list_ad_videos", tier: "P1", scope: "read-only", purpose: "List the advertiser's video library with metadata and short-lived preview/cover URLs." },
   { name: "tiktok_list_ad_images", tier: "P1", scope: "read-only", purpose: "List the advertiser's image library with metadata and signed image URLs." },
+  { name: "tiktok_get_ad_preview", tier: "P1", scope: "read-only", purpose: "Render an existing regular or Smart+ ad as a 30-day shareable TikTok preview link." },
   { name: "tiktok_get_asset_urls", tier: "P1", scope: "read-only", purpose: "Re-sign fresh public URLs for specific library videos and images at display time." },
   { name: "tiktok_get_entities_raw", tier: "broad-read", scope: "read-only", purpose: "List campaigns, ad groups, or ads with native fields and filters." },
   { name: "tiktok_get_report_raw", tier: "broad-read", scope: "read-only", purpose: "Query newly released native report dimensions and metrics before catalog updates." },

@@ -39,6 +39,7 @@ const GOOGLE_ADS_TOOL_MANIFEST = {
     { name: "google_ads_generate_ad_group_themes", purpose: "Organize keyword ideas into existing ad groups with suggested normalized text and match types." },
     { name: "google_ads_suggest_geo_targets", purpose: "Resolve location names or criterion IDs to targetable Google Ads geo constants and approximate reach." },
     { name: "google_ads_search_fields", purpose: "Search Google's live, version-specific catalog of GAQL resources, fields, enums, and compatibility relationships." },
+    { name: "google_ads_get_ad_preview", purpose: "Render an existing Performance Max asset group as a shareable Google preview page that opens in a browser." },
     { name: "google_ads_run_readonly_rpc", purpose: "Call an allowlisted non-GAQL read service for Audience Insights, Reach Planner, benchmarks, suggestions, identity, invoices, or payments metadata." },
     { name: "google_ads_get_insights", purpose: "Generate validated performance GAQL using the metric and dimension catalogs." },
     { name: "google_ads_validate_query", purpose: "Validate metric/dimension/resource compatibility before querying." },
