@@ -397,9 +397,10 @@ export const CLIENT_MEMORY_TARGET_STATEMENTS: readonly string[] = [
   `CREATE UNIQUE INDEX IF NOT EXISTS client_memory_entries_target_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction')) WHERE deleted_at IS NULL AND target IS NOT NULL`,
 ];
 
-export const CLIENT_MEMORY_TARGET_GROUP_STATEMENTS: readonly string[] = [
+export const CLIENT_MEMORY_TARGET_INDEX_STATEMENTS: readonly string[] = [
+  `DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'client_memory_entries_target_idx' AND indexdef NOT LIKE '%group%') THEN DROP INDEX client_memory_entries_target_idx; END IF; END $$`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS client_memory_entries_target_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction'), coalesce(target->'group'->>'field',''), lower(coalesce(target->'group'->>'value',''))) WHERE deleted_at IS NULL AND target IS NOT NULL`,
   `CREATE UNIQUE INDEX IF NOT EXISTS client_memory_entries_target_group_idx ON client_memory_entries (org_id, workspace_id, coalesce(platform,''), coalesce(account_id,''), coalesce(target->>'platform',''), (target->>'metric'), (target->>'direction'), coalesce(target->'group'->>'field',''), lower(coalesce(target->'group'->>'value',''))) WHERE deleted_at IS NULL AND target IS NOT NULL`,
-  `DROP INDEX IF EXISTS client_memory_entries_target_idx`,
 ];
 
 function raw(sql: WorkspaceSql, statement: string) {
@@ -420,11 +421,11 @@ export function ensureClientMemorySchema(sql: WorkspaceSql): Promise<boolean> {
         SELECT (SELECT count(*)::int FROM pg_class WHERE relname IN ('client_memory_entries','client_journal','client_journal_sync') AND relkind='r') AS tables,
           EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='audit_events' AND column_name='reason') AS reason,
           EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='client_memory_entries' AND column_name='target') AS target,
-          EXISTS(SELECT 1 FROM pg_class WHERE relname='client_memory_entries_target_group_idx' AND relkind='i') AS target_index`;
+          (SELECT count(*)::int FROM pg_indexes WHERE indexname IN ('client_memory_entries_target_idx','client_memory_entries_target_group_idx') AND indexdef LIKE '%group%') = 2 AS target_index`;
       const base = Boolean(state && Number(state.tables) === 3 && state.reason);
       const targets = Boolean(state?.target && state.target_index);
       if (base && targets) return (schemaKnown = true);
-      for (const statement of [...(base ? [] : CLIENT_MEMORY_SCHEMA_STATEMENTS), ...(state?.target ? [] : CLIENT_MEMORY_TARGET_STATEMENTS), ...CLIENT_MEMORY_TARGET_GROUP_STATEMENTS]) {
+      for (const statement of [...(base ? [] : CLIENT_MEMORY_SCHEMA_STATEMENTS), ...(state?.target ? [] : CLIENT_MEMORY_TARGET_STATEMENTS), ...CLIENT_MEMORY_TARGET_INDEX_STATEMENTS]) {
         try {
           await raw(sql, statement);
         } catch {
