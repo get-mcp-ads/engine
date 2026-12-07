@@ -33,7 +33,7 @@ const SCENARIOS={base:result,
 const AD={dress:'120214587700233',shirts:'120214587700241',trousers:'120214587700249',white:'120214587700313',shorts:'120214587700321'};
 SCENARIOS.created=(()=>{
   const adset=(id,name,rid)=>({id,label:'Create ad set '+name,tool:'meta_create_adset',phase:'build',status:'succeeded',result:{id:rid},arguments:{name,campaign_id:{$ref:'campaign#/result/id',sample:'1'},status:'PAUSED',targeting:{geo_locations:{countries:['FR']},age_min:25,age_max:44}}});
-  const ad=(key,name,set,head,text,path)=>({id:key,label:'Create ad '+name,tool:'meta_create_ad',phase:'build',status:'succeeded',result:{id:AD[key]},arguments:{name,adset_id:{$ref:set+'#/result/id',sample:'1'},status:'PAUSED',creative:{object_story_spec:{page_id:'104',link_data:{name:head,message:text,link:'https://maisonlune.com/'+path,image_hash:{$asset:'hero'},call_to_action:{type:'SHOP_NOW'}}}}}});
+  const ad=(key,name,set,head,text,path)=>({id:key,label:'Create ad '+name,tool:'meta_create_ad',phase:'build',status:'succeeded',result:{id:AD[key]},arguments:{name,adset_id:{$ref:set+'#/result/id',sample:'1'},status:'PAUSED',creative:{object_story_spec:{page_id:'104',link_data:{name:head,message:text,link:'https://example.com/'+path,image_hash:{$asset:'hero'},call_to_action:{type:'SHOP_NOW'}}}}}});
   return {...structuredClone(result),id:'c826dbd5-cc98-4c96-8720-591fe840f152',revision:3,title:'Spring linen, France',approvedAt:new Date(Date.now()-600000).toISOString(),status:'created_paused',needsContinuation:false,activate:false,
     assets:[{id:'hero',name:'Spring linen.png',mimeType:'image/png'}],contract:{budgets:[{targetId:'meta',stepId:'campaign',amount:120,currency:'EUR',period:'day'}]},
     targets:[{id:'meta',platform:'meta_ads',accountId:'act_104822917734',currency:'EUR',formats:['image'],steps:[
@@ -45,6 +45,44 @@ SCENARIOS.created=(()=>{
       adset('men','Men 25-44','120214587700305'),
       ad('white','Linen shirt, white','men','The white linen shirt','Washed linen, cut a little long. Free returns for 30 days.','white'),
       ad('shorts','Linen shorts, sage','men','Shorts for the first warm days','Sage, sand and navy. Made in Portugal.','shorts')]}]};})();
+const MIX={metaA:'120214587700401',metaB:'120214587700409',ttA:'1854909110807906',ttB:'1854909110807914',pin:'549755885175',collection:'549755885183',assetGroup:'6512870443',dgAd:'712004558821'};
+SCENARIOS.mixed=(()=>{
+  const v=structuredClone(SCENARIOS.created);v.id='e826dbd5-cc98-4c96-8720-591fe840f152';v.title='Spring linen, four platforms';v.contract={budgets:[]};
+  const meta=v.targets[0];meta.steps=meta.steps.slice(0,2).concat([
+    {id:'dress',label:'Create ad Linen dress, sand',tool:'meta_create_ad',phase:'build',status:'succeeded',result:{id:MIX.metaA},arguments:{name:'Linen dress, sand',adset_id:{$ref:'women#/result/id',sample:'1'},status:'PAUSED',creative:{object_story_spec:{page_id:'104',link_data:{name:'Spring linen, 20% off',message:'Linen that breathes.',link:'https://example.com/spring',image_hash:{$asset:'hero'}}}}}},
+    {id:'shirts',label:'Create ad Linen shirts',tool:'meta_create_ad',phase:'build',status:'succeeded',result:{id:MIX.metaB},arguments:{name:'Linen shirts, sky',adset_id:{$ref:'women#/result/id',sample:'1'},status:'PAUSED',creative:{object_story_spec:{page_id:'104',link_data:{name:'Shirts cut for warm days',message:'One weight of linen.',link:'https://example.com/shirts',image_hash:{$asset:'hero'}}}}}}]);
+  const tt={id:'tiktok',platform:'tiktok_ads',accountId:'7990000000000000001',currency:'EUR',formats:['video'],steps:[
+    {id:'campaign',label:'Create TikTok campaign',tool:'tiktok_create_campaign_advanced',phase:'build',status:'succeeded',result:{result:{campaign_id:'1859330017'}},arguments:{configuration:{campaign_name:'FR_Linen_TT',objective_type:'TRAFFIC'}}},
+    {id:'group',label:'Create ad group',tool:'tiktok_create_adgroup',phase:'build',status:'succeeded',result:{result:{adgroup_id:'1859330101'}},arguments:{configuration:{campaign_id:{$ref:'campaign#/result/campaign_id',sample:'1'},adgroup_name:'FR_Linen_TT_25-44',location_ids:['3017382']}}},
+    {id:'ads',label:'2 ads in FR_Linen_TT_25-44',tool:'tiktok_create_ads',phase:'build',status:'succeeded',
+      result:{result:{ad_ids:[MIX.ttA,MIX.ttB]},verification:{confirmed:true,entities:[{ad_id:MIX.ttA,ad_name:'FR_Linen_TT_Dress'},{ad_id:MIX.ttB,ad_name:'FR_Linen_TT_Shirts'}]}},
+      arguments:{configuration:{adgroup_id:{$ref:'group#/result/adgroup_id',sample:'1'},creatives:[
+        {ad_name:'FR_Linen_TT_Dress',ad_format:'SINGLE_VIDEO',video_id:{$asset:'hero',field:'nativeId'},ad_text:'Linen that breathes.',landing_page_url:'https://example.com/spring',call_to_action:'SHOP_NOW'},
+        {ad_name:'FR_Linen_TT_Shirts',ad_format:'SINGLE_VIDEO',video_id:{$asset:'hero',field:'nativeId'},ad_text:'Shirts cut for warm days.',landing_page_url:'https://example.com/shirts',call_to_action:'SHOP_NOW'}]}}}]};
+  const pin=(id,tool,name,rid)=>({id,label:'Create '+name,tool,phase:'build',status:'succeeded',result:{result:{items:[{data:{id:rid}}]}},arguments:{ad_account_id:'549700000000',name,ad_group_id:{$ref:'pgroup#/result/items/0/data/id',sample:'1'},status:'PAUSED'}});
+  const pi={id:'pinterest',platform:'pinterest_ads',accountId:'549700000000',currency:'EUR',formats:['image'],steps:[
+    {id:'pcampaign',label:'Create campaign',tool:'pinterest_create_campaign',phase:'build',status:'succeeded',result:{result:{items:[{data:{id:'626741512345'}}]}},arguments:{name:'FR_Linen_PIN',objective_type:'CONSIDERATION'}},
+    {id:'pgroup',label:'Create ad group',tool:'pinterest_create_adgroup',phase:'build',status:'succeeded',result:{result:{items:[{data:{id:'2680071234567'}}]}},arguments:{name:'FR_Linen_PIN_Home',campaign_id:{$ref:'pcampaign#/result/items/0/data/id',sample:'1'}}},
+    pin('pad','pinterest_create_ad','Linen dress, Pin',MIX.pin),
+    pin('pcol','pinterest_create_collection_ad','Linen edit, collection',MIX.collection)]};
+  const op=(kind,create)=>({kind,create});
+  const go={id:'google',platform:'google_ads',accountId:'1112223334',currency:'EUR',formats:['image'],steps:[
+    {id:'plan',label:'Apply Google Ads plan',tool:'google_ads_apply_plan',phase:'build',status:'succeeded',
+      arguments:{operations:[
+        op('campaignBudgetOperation',{resourceName:'customers/1112223334/campaignBudgets/-1',amountMicros:20000000}),
+        op('campaignOperation',{resourceName:'customers/1112223334/campaigns/-2',name:'FR_Linen_PMax',advertisingChannelType:'PERFORMANCE_MAX',campaignBudget:'customers/1112223334/campaignBudgets/-1'}),
+        op('assetGroupOperation',{resourceName:'customers/1112223334/assetGroups/-3',name:'Linen, all products',campaign:'customers/1112223334/campaigns/-2',finalUrls:['https://example.com/spring']}),
+        op('campaignOperation',{resourceName:'customers/1112223334/campaigns/-4',name:'FR_Linen_DemandGen',advertisingChannelType:'DEMAND_GEN'}),
+        op('adGroupOperation',{resourceName:'customers/1112223334/adGroups/-5',name:'Linen, lookalikes',campaign:'customers/1112223334/campaigns/-4'}),
+        op('adGroupAdOperation',{adGroup:'customers/1112223334/adGroups/-5',ad:{name:'Linen dress, Demand Gen',finalUrls:['https://example.com/spring'],demandGenMultiAssetAd:{headlines:[{text:'Spring linen, 20% off'}]}}})]},
+      result:{result:{mutateOperationResponses:[
+        {campaignBudgetResult:{resourceName:'customers/1112223334/campaignBudgets/15861105573'}},
+        {campaignResult:{resourceName:'customers/1112223334/campaigns/24233967835'}},
+        {assetGroupResult:{resourceName:'customers/1112223334/assetGroups/'+MIX.assetGroup}},
+        {campaignResult:{resourceName:'customers/1112223334/campaigns/24233967901'}},
+        {adGroupResult:{resourceName:'customers/1112223334/adGroups/200298518775'}},
+        {adGroupAdResult:{resourceName:'customers/1112223334/adGroupAds/200298518775~'+MIX.dgAd}}]}}}]};
+  v.targets=[meta,tt,pi,go];return v;})();
 const STUB=(f,d,cookies)=>{const story=f==='INSTAGRAM_STORY',ig=f==='INSTAGRAM_STANDARD';
   const head='<div style="display:flex;align-items:center;gap:8px;padding:12px 12px 8px"><span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#2b2a27;color:#f1ebe2;font-weight:700;font-size:12px">ML</span><span style="flex:1"><b style="display:block;font-size:14px">'+(ig||story?'maisonlune':'Maison Lune')+'</b><span style="color:#65676b;font-size:12px">Sponsored</span></span></div>';
   const media='<div style="height:'+(story?'567px':ig?'320px':'175px')+';background:linear-gradient(150deg,#eee4d6,#d9c6ae 55%,#c2a888)"></div>';
@@ -52,6 +90,8 @@ const STUB=(f,d,cookies)=>{const story=f==='INSTAGRAM_STORY',ig=f==='INSTAGRAM_S
     :head+(ig?'':'<p style="margin:0 12px 10px;font-size:14px;line-height:19px">Linen that breathes. The spring collection is here, made in Portugal.</p>')+media+'<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:'+(ig?'#fff':'#f0f2f5')+'"><span style="flex:1;font-weight:700;font-size:15px">'+(ig?'Shop now':'Spring linen, 20% off')+'</span><span style="padding:9px 12px;border-radius:6px;background:#e2e5e9;font-weight:700;font-size:14px">'+(ig?'&#8250;':'Shop now')+'</span></div>'+(ig?'<p style="margin:0;padding:10px 12px 14px;font-size:14px"><b>maisonlune</b> Linen that breathes.</p>':'<div style="display:flex;justify-content:space-around;padding:10px 12px 12px;border-top:1px solid #e4e6eb;color:#65676b;font-weight:500;font-size:14px"><span>Like</span><span>Comment</span><span>Share</span></div>');
   const dialog=cookies?'<div id="cookies" style="position:fixed;inset:24px 12px auto;padding:20px 18px;background:#fff;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.25)"><h1 style="margin:0 0 10px;font-size:21px;line-height:1.15">Allow the use of cookies by Facebook on this browser?</h1><p style="margin:0 0 14px;font-size:14px;line-height:1.4">We use cookies and similar technologies to help provide and improve content on Meta Products.</p><button onclick="document.getElementById(\'cookies\').remove()" style="width:100%;padding:9px;border:0;border-radius:6px;background:#e4e6eb;font-weight:600">Decline optional cookies</button></div>':'';
   return '<!doctype html><html><body data-ad="'+d+'" style="margin:0;background:#fff;font-family:Helvetica Neue,Helvetica,Arial,sans-serif;color:#050505"><div style="background:#fff;overflow:hidden">'+body+'</div>'+dialog+'</body></html>';};
+const TT_STUB=d=>'<!doctype html><html><head><meta charset="utf-8"></head><body data-ad="'+d+'" style="margin:0;background:#fff;font-family:Helvetica Neue,Arial,sans-serif;color:#161823"><div style="display:flex;gap:6px;padding:10px 12px;font-size:12px"><span style="padding:5px 9px;border-radius:4px;background:#f1f1f2">Video 1</span><span style="padding:5px 9px;border-radius:4px;background:#f1f1f2">TikTok</span><span style="padding:5px 9px;border-radius:4px;background:#f1f1f2">In feed</span></div><div style="position:relative;width:300px;height:720px;margin:8px auto 0;border-radius:28px;background:linear-gradient(160deg,#d9c6ae,#8f7a62);overflow:hidden"><div style="position:absolute;left:14px;right:70px;bottom:28px;color:#fff;font-size:13px;line-height:18px"><b>maisonlune</b> · Sponsored<br>Linen that breathes.<div style="margin-top:10px;padding:8px;border-radius:4px;background:#fe2c55;text-align:center;font-weight:600">Shop now</div></div></div><div style="margin:20px 12px 0;font-size:12px">00:00 / 00:13</div></body></html>';
+const PIN_STUB=d=>'<!doctype html><html><head><meta charset="utf-8"></head><body data-ad="'+d+'" style="margin:0;background:#fff;font-family:Helvetica Neue,Arial,sans-serif;color:#111"><div style="width:250px;margin:16px auto"><div style="height:375px;border-radius:16px;background:linear-gradient(150deg,#eee4d6,#d9c6ae 55%,#c2a888)"></div><p style="margin:8px 4px 0;font-weight:600;font-size:14px">Spring linen, 20% off</p><p style="margin:4px;font-size:12px;color:#5f5f5f">Promoted by <b>Maison Lune</b></p></div></body></html>';
 const LINEN='<svg xmlns="http://www.w3.org/2000/svg" width="540" height="540"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eee4d6"/><stop offset=".55" stop-color="#d9c6ae"/><stop offset="1" stop-color="#c2a888"/></linearGradient></defs><rect width="540" height="540" fill="url(#g)"/></svg>';
 function previewHost(m,reply){
   const args=m.params.arguments,id=args.adId,labels={MOBILE_FEED_STANDARD:'Facebook Feed',INSTAGRAM_STANDARD:'Instagram Feed',INSTAGRAM_STORY:'Instagram Stories'},size={MOBILE_FEED_STANDARD:[335,450],INSTAGRAM_STANDARD:[320,525],INSTAGRAM_STORY:[320,567]};
@@ -63,6 +103,17 @@ function previewHost(m,reply){
     reply(n%2?{structuredContent:body}:{structuredContent:{result:body}});
   };
   if(window.holdPreview>0){window.holdPreview--;(window.heldPreviews=window.heldPreviews||[]).push(respond);}else respond();
+}
+function otherPreviewHost(m,reply){
+  const name=m.params.name,args=m.params.arguments;window.previewSeq=(window.previewSeq||0)+1;const n=window.previewSeq,days=d=>new Date(Date.now()+d*86400000).toISOString();
+  if(name==='tiktok_get_ad_preview'){const body={ad:{id:args.adId,kind:'regular'},adAccountId:args.advertiserId,previews:[{format:'TIKTOK_FEED',label:'TikTok feed',url:'https://ads.tiktok.com/ad_preview_tool?ad_preview_id='+args.adId+'x'+n,frameable:true,expiresAt:days(30)}],count:1,tips:['The resolution should be 1280*720 at least.'],warnings:[],limitations:[]};
+    reply({content:[{type:'text',text:JSON.stringify(body)}]});return;}
+  if(name==='pinterest_get_ad_preview'){const col=args.adId===window.collectionAd;
+    const body=col?{ad:{id:args.adId,creativeType:'COLLECTION',status:'PAUSED'},adAccountId:args.adAccountId,previews:[],count:0,warnings:[{area:'ad_preview',message:'Pinterest does not preview collection ads.',suggestion:'Check this ad in Pinterest Ads Manager.'}],limitations:[]}
+      :{ad:{id:args.adId,creativeType:'REGULAR',status:'PAUSED'},adAccountId:args.adAccountId,previews:[{format:'PINTEREST_FEED',label:'Pinterest feed',url:'https://ads.pinterest.com/ad-preview/'+args.adId+'x'+n+'/',frameable:true,expiresAt:days(7)}],count:1,warnings:[],limitations:[]};
+    reply({structuredContent:body});return;}
+  const body={assetGroup:{id:args.assetGroupId},adAccountId:args.customerId,previews:[{format:'GOOGLE_PMAX',label:'Google surfaces',url:'https://ads.google.com/aw_cm/ExternalPreview?ocid=1&pt='+args.assetGroupId+'x'+n,frameable:false,expiresAt:days(14)}],count:1,warnings:[],limitations:[]};
+  reply({structuredContent:{result:body}});
 }
 const scriptJSON = x => JSON.stringify(x).replaceAll('<','\\u003c');
 const server = createServer((req,res)=>{const q=new URL(req.url,'http://x').searchParams,pick=SCENARIOS[q.get('s')||'base'],theme=q.get('theme')==='dark'?'dark':'light',opener=q.get('tool');
@@ -76,6 +127,7 @@ if(m.method==='ui/notifications/initialized')deliver();
 if(m.method==='ui/notifications/size-changed')document.querySelector('iframe').style.height=m.params.height+'px';
 if(m.method==='ui/message'||m.method==='ui/update-model-context'||m.method==='ui/open-link')reply({});
 if(m.method==='tools/call'&&m.params.name==='meta_get_ad_preview'){previewHost(m,reply);return;}
+if(m.method==='tools/call'&&['tiktok_get_ad_preview','pinterest_get_ad_preview','google_ads_get_ad_preview'].includes(m.params.name)){otherPreviewHost(m,reply);return;}
 if(m.method==='tools/call'){
 const respond=()=>{if(window.fail){reply({isError:true,content:[{type:'text',text:'Account selection was revoked. No provider call was made.'}]});return;}
 const name=m.params.name,args=m.params.arguments;
@@ -83,7 +135,7 @@ if(name==='set_campaign_launch_activation'){saved.activate=args.activate;saved.r
 if(name==='set_campaign_launch_destination'){if(window.refuseDestination){reply({isError:true,content:[{type:'text',text:'Ad set step target0/adset: no advertisable app was found for this account. Choose the app and set its promoted_object.'}]});return;}saved.targets.find(t=>t.id===args.targetId).destination=args.destination;saved.revision++;saved.approvalHash='d'.repeat(64);}
 if(name==='publish_campaign_launch'){saved.approvedAt=new Date().toISOString();saved.status=saved.activate?'activation_submitted':'created_paused';saved.targets.forEach(t=>t.steps.forEach(s=>{if(saved.activate||s.phase!=='activate')s.status='succeeded';}));}
 reply({structuredContent:saved,content:[{type:'text',text:JSON.stringify(saved)}]});};if(window.hold)window.release=respond;else respond();}
-});${previewHost.toString()}</script><iframe title="Campaign Launcher" sandbox="allow-scripts allow-same-origin"></iframe><script>document.querySelector('iframe').srcdoc=${scriptJSON(doc)};</script>`);});
+});${previewHost.toString()}${otherPreviewHost.toString()}window.collectionAd=${JSON.stringify(MIX.collection)};</script><iframe title="Campaign Launcher" sandbox="allow-scripts allow-same-origin"></iframe><script>document.querySelector('iframe').srcdoc=${scriptJSON(doc)};</script>`);});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const HERO='<svg xmlns="http://www.w3.org/2000/svg" width="540" height="720"><rect width="540" height="720" fill="#d4d9c7"/><circle cx="385" cy="275" r="150" fill="#9ba888"/><path d="M130 260H370L400 580H100Z" fill="#455d47"/><text x="42" y="75" font-family="Georgia" font-size="48" fill="#263c28">Autumn edit</text><text x="42" y="680" font-family="Arial" font-size="19" fill="#263c28">DEMONSTRATION CREATIVE</text></svg>';
 const output=resolve(process.env.LAUNCHER_QA_OUTPUT||'/tmp/getmcpads-launcher-qa');mkdirSync(output,{recursive:true});
@@ -242,12 +294,16 @@ try {
     await p.close();
   }
   const fbHits=[];
-  const openCreated=async(query,{width=820,height=1050,theme='light',init,cookies=false}={})=>{
+  const ttHits=[],pinHits=[],googleHits=[];
+  const openCreated=async(query,{width=820,height=1050,theme='light',init,cookies=false,s='created'}={})=>{
     const p=await browser.newPage({viewport:{width,height}});p.on('pageerror',e=>errors.push('preview: '+e.message));
     if(init)await p.addInitScript(init);
     await p.route('https://fixtures.example/**',r=>r.fulfill({contentType:'image/svg+xml',body:LINEN}));
     await p.route(/facebook\.com/,r=>{const u=new URL(r.request().url());fbHits.push(u.href);return u.pathname==='/ads/api/preview_iframe.php'?r.fulfill({contentType:'text/html',body:STUB(u.searchParams.get('f'),u.searchParams.get('d'),cookies)}):r.abort();});
-    await p.goto(`${url}/?s=created&theme=${theme}&${query||''}`);const f=p.frameLocator('iframe');await f.locator('#title').waitFor();await p.waitForTimeout(300);return {p,f};};
+    await p.route(/ads\.tiktok\.com/,r=>{const u=new URL(r.request().url());ttHits.push(u.href);return u.pathname==='/ad_preview_tool'?r.fulfill({contentType:'text/html',body:TT_STUB(u.searchParams.get('ad_preview_id'))}):r.abort();});
+    await p.route(/ads\.pinterest\.com/,r=>{const u=new URL(r.request().url());pinHits.push(u.href);return u.pathname.startsWith('/ad-preview/')?r.fulfill({contentType:'text/html',body:PIN_STUB(u.pathname)}):r.abort();});
+    await p.route(/ads\.google\.com/,r=>{googleHits.push(r.request().url());return r.abort();});
+    await p.goto(`${url}/?s=${s}&theme=${theme}&${query||''}`);const f=p.frameLocator('iframe');await f.locator('#title').waitFor();await p.waitForTimeout(300);return {p,f};};
   const previews=p=>p.evaluate(()=>received.filter(x=>x.method==='tools/call'&&x.params.name==='meta_get_ad_preview').map(x=>x.params.arguments));
   const shown=f=>f.locator('.pv-frame:not([hidden]):not([data-wait]) iframe');
   const loaded=f=>f.locator('.pv-frame[data-loaded="true"]:not([hidden])').waitFor();
@@ -377,6 +433,123 @@ try {
     assert.deepEqual(await previews(p),[]);
     await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'state-no-server-tools-light-760.png'),fullPage:true});
     await p.close();}
+  const toolCalls=(p,name)=>p.evaluate(n=>received.filter(x=>x.method==='tools/call'&&x.params.name===n).map(x=>x.params.arguments),name);
+  const ttWhole=p=>p.frames().filter(x=>x.url().startsWith('https://ads.tiktok.com/')).at(-1).evaluate(()=>{const d=document.documentElement;return d.scrollHeight<=innerHeight&&d.scrollWidth<=innerWidth;});
+  const goTo=async(f,title)=>{for(let i=0;i<8;i++){if((await f.locator('#pv-title').innerText())===title)return;await f.locator('#pv-next').click();}assert.fail('Never reached '+title);};
+  {const {p,f}=await openCreated('ctx=1',{s:'mixed'});
+    assert.equal(await f.locator('button[data-preview]').count(),7,'2 Meta, 2 TikTok, 2 Pinterest, 1 asset group');
+    const dg=f.locator('.row').filter({hasText:'Linen dress, Demand Gen'});
+    assert.equal(await dg.count(),1);assert.equal(await dg.locator('button[data-preview]').count(),0,'No preview Google cannot give');
+    assert.equal(await f.locator('.row').filter({hasText:'Linen, all products'}).locator('button[data-preview]').count(),1);
+    assert.match(await f.locator('#sum').innerText(),/Check how each ad renders before activating/);
+    await p.screenshot({path:resolve(output,'mixed-list-light-820.png'),fullPage:true});
+    await f.locator('#preview-ads').click();await f.locator('#pv-title').filter({hasText:'Linen dress, sand'}).waitFor();await loaded(f);
+    assert.match(await f.locator('#pv-meta').innerText(),/^Meta · Ad · Women 25-44 · ID /,'A mixed launch names the platform');
+    assert.equal(await f.locator('#pv-count').innerText(),'1 of 7');
+    assert.equal(await f.locator('#pv-tabs').isVisible(),true);assert.equal(await f.locator('#pv-place').isVisible(),false);
+    await f.locator('#pv-tab-INSTAGRAM_STORY').click();await loaded(f);
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'Linen shirts, sky'}).waitFor();await loaded(f);
+    assert.match(await shown(f).getAttribute('src'),/f=INSTAGRAM_STORY/);
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'FR_Linen_TT_Dress'}).waitFor();await loaded(f);
+    assert.deepEqual(await toolCalls(p,'tiktok_get_ad_preview'),[{advertiserId:'7990000000000000001',adId:MIX.ttA}]);
+    assert.match(await f.locator('#pv-meta').innerText(),/^TikTok · Ad · FR_Linen_TT_25-44 · ID 1854909110807906$/);
+    assert.equal(await f.locator('#pv-tabs').isHidden(),true);assert.equal(await f.locator('#pv-pick').isHidden(),true);
+    assert.equal(await f.locator('#pv-place').innerText(),'TikTok feed');
+    assert.match(await shown(f).getAttribute('src'),new RegExp('^https://ads\\.tiktok\\.com/ad_preview_tool\\?ad_preview_id='+MIX.ttA));
+    assert.equal(await shown(f).evaluate(e=>Math.round(e.getBoundingClientRect().width)),380);
+    assert.equal(await shown(f).evaluate(e=>Math.round(e.getBoundingClientRect().height)),860);
+    assert.equal(await ttWhole(p),true,'The whole TikTok page shows without inner scroll');
+    assert.match(await f.locator('#pv-tips').innerText(),/^TikTok's advice for this ad\s+The resolution should be 1280\*720 at least\.$/);
+    assert.equal(await f.locator('#pv-foot').innerText(),'');
+    assert.equal(await f.locator('#pv-out').getAttribute('aria-label'),'Open TikTok feed in browser');
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'mixed-tiktok-light-820.png'),fullPage:true});
+    await f.locator('#pv-out').click();await p.waitForFunction(()=>received.some(x=>x.method==='ui/open-link'));
+    assert.equal((await toolCalls(p,'tiktok_get_ad_preview')).length,2,'A fresh link for Open in browser');
+    assert.match((await links(p))[0],/^https:\/\/ads\.tiktok\.com\/ad_preview_tool/);
+    await f.locator('#pv-revise').click();
+    await p.waitForFunction(()=>received.some(x=>x.method==='ui/update-model-context'&&x.params.structuredContent&&x.params.structuredContent.selection.length));
+    const ctx=await p.evaluate(()=>received.filter(x=>x.method==='ui/update-model-context').at(-1).params.structuredContent);
+    assert.deepEqual(ctx.selection.map(x=>[x.platform,x.createdId,x.preview]),[['tiktok_ads',MIX.ttA,{placement:'TikTok feed',format:'TIKTOK_FEED'}]]);
+    await f.locator('#pv-say').filter({hasText:'This ad and its TikTok feed preview are attached'}).waitFor();
+    await f.locator('#pv-prev').click();await f.locator('#pv-title').filter({hasText:'Linen shirts, sky'}).waitFor();
+    assert.equal(await f.locator('#pv-tab-INSTAGRAM_STORY').getAttribute('aria-selected'),'true');
+    await goTo(f,'Linen dress, Pin');await loaded(f);
+    assert.deepEqual((await toolCalls(p,'pinterest_get_ad_preview'))[0],{adAccountId:'549700000000',adId:MIX.pin});
+    assert.match(await f.locator('#pv-meta').innerText(),/^Pinterest · Ad · FR_Linen_PIN_Home · ID 549755885175\s*Paused$/);
+    assert.equal(await f.locator('#pv-place').innerText(),'Pinterest feed');
+    assert.match(await shown(f).getAttribute('src'),/^https:\/\/ads\.pinterest\.com\/ad-preview\//);
+    assert.equal(await f.locator('#pv-tips').innerText(),'');
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'mixed-pinterest-light-820.png'),fullPage:true});
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'Linen edit, collection'}).waitFor();
+    await f.locator('.pv-note .pv-nt').filter({hasText:'Pinterest does not preview collection ads.'}).waitFor();
+    assert.equal(await f.locator('.pv-note .pv-nb').innerText(),'Check how this ad looks in Pinterest Ads Manager before activating it.');
+    assert.equal(await f.locator('.pv-note button').count(),0);
+    assert.equal(await f.locator('#pv-out').isHidden(),true,'Nothing to open');
+    assert.equal(await f.locator('.pv-note .dot[data-level="warning"]').count(),1);
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'mixed-pinterest-collection-light-820.png'),fullPage:true});
+    await f.locator('#pv-next').click();await f.locator('#pv-title').filter({hasText:'Linen, all products'}).waitFor();
+    assert.match(await f.locator('#pv-meta').innerText(),/^Google Ads · Asset group · FR_Linen_PMax · ID 6512870443$/);
+    assert.equal(await f.locator('#pv-count').innerText(),'7 of 7');
+    assert.equal(await f.locator('#pv-place').innerText(),'Google surfaces');
+    assert.equal(await f.locator('.pv-note .pv-nt').innerText(),'Google does not allow its preview inside the card.');
+    assert.equal(await f.locator('#pv-out').isHidden(),true,'One way out, in the stage');
+    assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[]);
+    assert.equal(await f.locator('.pv-frame').count(),0);
+    assert.match(await f.locator('#pv-say').innerText(),/this asset group and its Google surfaces preview/);
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'mixed-google-light-820.png'),fullPage:true});
+    const before=(await links(p)).length;
+    await f.locator('.pv-note .btn.primary').filter({hasText:"Open Google's preview in browser"}).click();
+    await p.waitForFunction(n=>received.filter(x=>x.method==='ui/open-link').length>n,before);
+    assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[{customerId:'1112223334',assetGroupId:MIX.assetGroup}]);
+    assert.match((await links(p)).at(-1),/^https:\/\/ads\.google\.com\/aw_cm\/ExternalPreview\?ocid=1&pt=6512870443x/);
+    await f.locator('.pv-note .btn.primary').click();await p.waitForFunction(n=>received.filter(x=>x.method==='ui/open-link').length>n+1,before);
+    assert.equal((await toolCalls(p,'google_ads_get_ad_preview')).length,2,'Fetched again on every Open');
+    assert.equal(await f.locator('.pv-frame').count(),0,'Google is never framed');
+    await p.keyboard.press('Escape');await f.locator('#preview').waitFor({state:'hidden'});
+    assert.equal(await f.locator('.row.is-selected').count(),1);
+    await p.close();}
+  {const {p,f}=await openCreated('',{s:'mixed'});
+    await f.locator('.row').filter({hasText:'Linen, all products'}).locator('button[data-preview]').click();
+    await f.locator('#pv-title').filter({hasText:'Linen, all products'}).waitFor();
+    await f.locator('#pv-revise').click();await p.waitForFunction(()=>received.some(x=>x.method==='ui/message'));
+    const text=await p.evaluate(()=>received.find(x=>x.method==='ui/message').params.content[0].text);
+    assert.match(text,/Google Ads asset group “Linen, all products”.*created ID 6512870443, seen in its Google surfaces preview/);
+    await p.close();}
+  for(const theme of ['light','dark'])for(const width of [760,390]){
+    const {p,f}=await openCreated('',{s:'mixed',width,theme}),tag=`${theme}-${width}`;
+    await f.locator('#preview-ads').click();await loaded(f);
+    for(const [title,shot,framed] of [['FR_Linen_TT_Dress','tiktok',true],['Linen dress, Pin','pinterest',true],['Linen edit, collection','pinterest-collection',false],['Linen, all products','google',false]]){
+      await goTo(f,title);if(framed)await loaded(f);else await f.locator('.pv-note').waitFor();
+      assert.equal(await f.locator('body').evaluate(e=>e.scrollWidth<=e.clientWidth),true,'No sideways scroll at '+width+' on '+shot);
+      if(width<=520)assert.equal(await f.locator('#pv-pick').isHidden(),true,'No placement menu for one placement');
+      if(shot==='tiktok'){assert.equal(await shown(f).evaluate(e=>Math.round(e.getBoundingClientRect().height)),860);assert.equal(await ttWhole(p),true,'TikTok whole at '+width);}
+      await p.waitForTimeout(350);await p.screenshot({path:resolve(output,`mixed-${shot}-${tag}.png`),fullPage:true});
+    }
+    await p.close();}
+  {const hits=ttHits.length,{p,f}=await openCreated('noframes=1',{s:'mixed',width:760});
+    await f.locator('#preview-ads').click();await goTo(f,'FR_Linen_TT_Dress');
+    await f.locator('.pv-note .pv-nt').filter({hasText:"TikTok's preview cannot be shown inside the card here."}).waitFor();
+    assert.equal(await f.locator('.pv-note .pv-nb').innerText(),'It opens in your browser. The link works for 30 days; this button always fetches a fresh one.');
+    assert.equal(await f.locator('.pv-note .btn.primary').innerText(),'Open TikTok feed in browser');
+    assert.equal(ttHits.length,hits,'The blocked frame never reached the network');
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'mixed-tiktok-no-frames-light-760.png'),fullPage:true});
+    await p.close();}
+  {const {p,f}=await openCreated('host=copilot',{s:'mixed',width:760});
+    await f.locator('#preview-ads').click();await goTo(f,'Linen dress, Pin');
+    await f.locator('.pv-note .btn.primary').filter({hasText:'Open Pinterest feed in browser'}).waitFor();
+    assert.equal(await f.locator('.pv-frame iframe').count(),0,'Microsoft 365 Copilot: no frame is even tried');await p.close();}
+  {const {p,f}=await openCreated('',{s:'mixed',width:760,init:()=>{window.noTools=true;}});
+    await f.locator('#preview-ads').click();await goTo(f,'FR_Linen_TT_Dress');
+    await f.locator('.pv-note .pv-nt').filter({hasText:"This host cannot load TikTok's preview from the card."}).waitFor();
+    assert.equal(await f.locator('.pv-note textarea').inputValue(),'Call tiktok_get_ad_preview with {"advertiserId":"7990000000000000001","adId":"'+MIX.ttA+'"}');
+    await goTo(f,'Linen, all products');
+    assert.equal(await f.locator('.pv-note textarea').inputValue(),'Call google_ads_get_ad_preview with {"customerId":"1112223334","assetGroupId":"'+MIX.assetGroup+'"}');
+    await p.waitForTimeout(350);await p.screenshot({path:resolve(output,'mixed-google-no-server-tools-light-760.png'),fullPage:true});
+    assert.deepEqual(await toolCalls(p,'google_ads_get_ad_preview'),[]);await p.close();}
+  assert.equal(googleHits.length,0,'ads.google.com is never requested by the card');
+  assert.ok(ttHits.length&&ttHits.every(h=>h.startsWith('https://ads.tiktok.com/ad_preview_tool?')),'Only the local stub of TikTok\'s preview page');
+  assert.ok(pinHits.length&&pinHits.every(h=>h.startsWith('https://ads.pinterest.com/ad-preview/')),'Only the local stub of Pinterest\'s preview page');
+  console.log(`TikTok, Pinterest, Google previews: ${ttHits.length} TikTok and ${pinHits.length} Pinterest stub frames, ${googleHits.length} Google requests`);
   assert.ok(fbHits.length&&fbHits.every(h=>h.startsWith('https://www.facebook.com/ads/api/preview_iframe.php?')),'Only the local stub of Meta\'s preview page was requested');
   console.log(`Meta preview: ${fbHits.length} stub frames served, none from facebook.com`);
   assert.deepEqual(errors,[]);console.log(`Launcher browser checks passed. Screenshots: ${output}`);

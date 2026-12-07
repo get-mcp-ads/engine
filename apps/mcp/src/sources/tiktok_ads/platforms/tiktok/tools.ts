@@ -10,6 +10,7 @@ import { PARENT_ATTRIBUTES } from "./dimension-catalog.js";
 import { formatMcpToolError } from "../../core/errors.js";
 import type { TikTokConfig } from "../../config.js";
 import { registerTikTokBroadReadTools } from "./broad-read.js";
+import { registerTikTokAdPreviewTool } from "./ad-preview.js";
 
 const advertiserIdSchema = z.string().describe("TikTok advertiser ID");
 const limitSchema = z.number().int().min(1).max(1000).optional().default(100);
@@ -2600,4 +2601,5 @@ Age/gender dimensions route automatically to AUDIENCE reports via tiktok_get_aud
   );
 
   registerTikTokBroadReadTools(server, client, ok);
+  registerTikTokAdPreviewTool(server, client, ok);
 }

@@ -33,6 +33,7 @@ import { registerTikTokTools } from "./sources/tiktok_ads/platforms/tiktok/tools
 import { registerTikTokResources } from "./sources/tiktok_ads/platforms/tiktok/resources.js";
 import { registerPinterestTools } from "./sources/pinterest_ads/platforms/pinterest/tools.js";
 import { registerPinterestSurfaceTools } from "./sources/pinterest_ads/platforms/pinterest/surface-tools.js";
+import { registerPinterestAdPreviewTool } from "./sources/pinterest_ads/platforms/pinterest/ad-preview.js";
 import { registerPinterestResources } from "./sources/pinterest_ads/platforms/pinterest/resources.js";
 
 export type ToolShape = Record<string, z.ZodTypeAny>;
@@ -161,6 +162,7 @@ export const PLATFORM_SPECS: Record<PlatformKey, PlatformSpec> = {
       registerPinterestWrites(s, c, true);
       registerPinterestTools(s as never, c);
       registerPinterestSurfaceTools(s as never, c);
+      registerPinterestAdPreviewTool(s as never, c);
       registerPinterestResources(s as never);
     },
   },

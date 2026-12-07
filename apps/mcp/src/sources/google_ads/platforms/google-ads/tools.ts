@@ -12,6 +12,7 @@ import { GOOGLE_ADS_API_VERSION, stripCustomerId, type GoogleAdsRow } from "./ty
 import { registerGoogleAdsKeywordPlannerTools } from "./keyword-planner.js";
 import { registerGoogleAdsDiscoveryTools } from "./discovery-tools.js";
 import { registerGoogleAdsReadOnlyRpcTool } from "./read-rpc.js";
+import { registerGoogleAdsAdPreviewTool } from "./ad-preview.js";
 
 const customerIdSchema = z.string().describe("Google Ads customer ID (without dashes, e.g., 1234567890)");
 const loginCustomerIdSchema = z.string().optional().describe("MCC Manager account ID (required for sub-accounts managed by an MCC)");
@@ -2066,4 +2067,5 @@ Use google-ads://metrics for available metrics, google-ads://dimensions for dime
   registerGoogleAdsKeywordPlannerTools(server, client, ok);
   registerGoogleAdsDiscoveryTools(server, client, ok);
   registerGoogleAdsReadOnlyRpcTool(server, client, ok);
+  registerGoogleAdsAdPreviewTool(server, client, config.allowedAccountIds, ok);
 }

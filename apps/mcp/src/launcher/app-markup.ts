@@ -458,13 +458,15 @@ textarea{display:block;width:100%;min-height:92px;margin-top:10px;padding:10px 1
 .pv-head h2:focus{outline:none}
 .pv-meta{margin-top:3px;color:var(--muted);font-size:var(--t-sm);overflow-wrap:anywhere}
 .pv-meta .mark{margin-left:8px}
-.pv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
+.pv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;margin-top:16px}
 .pv-tabs .dot,.mopt .dot,.pv-pick .dot{width:6px;height:6px}
 .pv-pick{display:none}
 .pv-out{margin-right:-10px}
+.pv-place{margin-right:auto;color:var(--fg-2);font-size:var(--t-sm);font-weight:var(--w-medium)}
 .pv-out .ico{width:14px;height:14px}
 .pv-stage{display:flex;flex-direction:column;align-items:center;min-height:calc(var(--pv-h,560px) + 56px);margin-top:12px;padding:28px 16px;border-radius:var(--r-card);background:var(--soft)}
 .pv-stage:focus{outline:none}
+.pv-stage[data-fit]{min-height:0}
 #pv-frames{display:contents}
 .pv-frame{position:relative;flex:none;max-width:100%;border-radius:var(--r-ctl);overflow:hidden}
 .pv-frame iframe{position:relative;display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:light;opacity:0;transition:opacity var(--d-2) var(--e-out)}
@@ -481,6 +483,10 @@ textarea{display:block;width:100%;min-height:92px;margin-top:10px;padding:10px 1
 .pv-sk-foot .sk{width:70%;height:9px}
 .pv-foot{margin:12px 0 0;color:var(--muted);font-size:var(--t-xs);text-align:center}
 .pv-foot:empty{display:none}
+.pv-tips{width:100%;max-width:340px;margin-top:16px;color:var(--muted);font-size:var(--t-xs);line-height:1.55}
+.pv-tips:empty{display:none}
+.pv-tips-h{color:var(--fg-2);font-weight:var(--w-medium)}
+.pv-tips ul{margin:4px 0 0;padding-left:16px;list-style:disc}
 .pv-note{display:flex;flex-direction:column;align-items:center;max-width:340px;margin:auto;text-align:center}
 .pv-note .pv-nt{color:var(--fg);font-size:var(--t-sm);font-weight:var(--w-semibold);line-height:1.5}
 .pv-note .pv-nb{margin-top:4px;color:var(--muted);font-size:var(--t-sm);line-height:1.55}
@@ -924,7 +930,7 @@ function noteIcon() {
   return s;
 }
 function entity(target, step, role, args, path, extra) {
-  var e = { key: target.id + "/" + step.id + (path ? "#" + path : ""), targetId: target.id, platform: target.platform, accountId: target.accountId, currency: target.currency, stepId: step.id, stepIds: [step.id], path: path || "", tool: str(step.tool), role: role, word: roleWord(role, target.platform, (extra && extra.kind) || step.tool), steps: [step] };
+  var e = { key: target.id + "/" + step.id + (path ? "#" + path : ""), targetId: target.id, platform: target.platform, accountId: target.accountId, currency: target.currency, stepId: step.id, stepIds: [step.id], path: path || "", tool: str(step.tool), kind: str(extra && extra.kind), role: role, word: roleWord(role, target.platform, (extra && extra.kind) || step.tool), steps: [step] };
   e.exact = str(findKey(args, NAME, textOf)); e.name = str(e.exact, 200);
   var facts = [];
   if (role === "campaign") {
@@ -986,12 +992,13 @@ function worst(steps) {
 function createdId(e) {
   var step = e.steps[0], r = step.result; if (step.status !== "succeeded" || !r || typeof r !== "object") return "";
   var m = e.path.match(/^\/operations\/(\d+)/);
-  if (m) { var resp = obj(arr(r.mutateOperationResponses)[Number(m[1])]); if (resp) { var name = findKey(resp, /^resourceName$/, textOf); return name ? str(name).split("/").pop() : ""; } return ""; }
+  if (m) { var resp = obj(arr(findKey(r, /^mutateOperationResponses$/, function (v) { return Array.isArray(v) ? v : null; }))[Number(m[1])]); if (resp) { var name = findKey(resp, /^resourceName$/, textOf); return name ? str(name).split("/").pop().split("~").pop() : ""; } return ""; }
   if (/^\/configuration\/creatives\/\d+$/.test(e.path)) {
     var exact = e.exact || e.name, twins = batchCreatives(step).filter(function (c) { return str(findKey(obj(c) || {}, NAME, textOf)) === exact; }).length;
     var read = arr(findKey(r, /^entities$/, function (v) { return Array.isArray(v) ? v : null; })).filter(function (x) { return obj(x) && str(x.ad_name) === exact; });
     return twins <= 1 && read.length === 1 ? str(read[0].ad_id, 80) : "";
   }
+  if (e.tool === "tiktok_create_smart_plus_ad") { var plus = findKey(r, /^smart_plus_ad_id$/, textOf); if (plus) return str(plus, 80); }
   var id = findKey(r, /^(id|campaign_id|adgroup_id|adset_id|ad_id|creative_id|adsquad_id|pin_id|post_id)$/, textOf);
   return id ? str(id, 80) : "";
 }
@@ -1032,7 +1039,7 @@ function build() {
     var levels = unique(rows.map(function (r) { return has(LEVEL, r.role) ? LEVEL[r.role] : 0; })).sort();
     rows.forEach(function (r) {
       r.status = worst(r.steps); r.created = createdId(r);
-      r.previewable = target.platform === "meta_ads" && r.role === "ad" && !!r.created;
+      r.previewable = canPreview(target.platform, r);
       var made = r.role === "ad" || r.role === "creative" ? composition(r) : { pieces: [], words: [] }; r.pieces = made.pieces; r.shape = made.words;
       r.depth = Math.max(0, levels.indexOf(has(LEVEL, r.role) ? LEVEL[r.role] : 0));
       var reviewing = !state.approvedAt;
@@ -1857,9 +1864,26 @@ var PV_FORMATS = ["MOBILE_FEED_STANDARD", "INSTAGRAM_STANDARD", "INSTAGRAM_STORY
 var PV_LABELS = { MOBILE_FEED_STANDARD: "Facebook Feed", INSTAGRAM_STANDARD: "Instagram Feed", INSTAGRAM_STORY: "Instagram Stories" };
 var PV_SIZE = { MOBILE_FEED_STANDARD: [335, 450], INSTAGRAM_STANDARD: [320, 525], INSTAGRAM_STORY: [320, 567] };
 var PV_FRESH = 3 * 60000, PV_HOSTS = /^(www|business)\.facebook\.com$/;
+var PV_KINDS = {
+  meta_ads: { name: "Meta", tool: "meta_get_ad_preview", formats: PV_FORMATS, labels: PV_LABELS, size: PV_SIZE, hosts: PV_HOSTS, frame: /(^|\.|\/)facebook\.com$/, fresh: PV_FRESH, life: "a few minutes", load: true,
+    args: function (r) { return { adAccountId: r.accountId, adId: r.created, formats: PV_FORMATS.slice() }; },
+    copy: function (r) { return { adAccountId: r.accountId, adId: r.created }; },
+    ask: function (r) { return "Show me Meta's preview links for the ad " + quote(r.name) + " (ID " + r.created + ", account " + r.accountId + ") in Facebook Feed, Instagram Feed and Instagram Stories."; },
+    framed: "If Facebook asks about cookies, answer in the preview and the ad appears." },
+  tiktok_ads: { name: "TikTok", tool: "tiktok_get_ad_preview", formats: ["TIKTOK_FEED"], labels: { TIKTOK_FEED: "TikTok feed" }, size: { TIKTOK_FEED: [380, 860] }, hosts: /^ads\.tiktok\.com$/, frame: /(^|\.|\/)ads\.tiktok\.com$/, fresh: 10 * 60000, life: "30 days", load: true, tips: true,
+    args: function (r) { return { advertiserId: r.accountId, adId: r.created }; },
+    ask: function (r) { return "Show me TikTok's preview link for the ad " + quote(r.name) + " (ID " + r.created + ", advertiser " + r.accountId + ")."; } },
+  pinterest_ads: { name: "Pinterest", tool: "pinterest_get_ad_preview", formats: ["PINTEREST_FEED"], labels: { PINTEREST_FEED: "Pinterest feed" }, size: { PINTEREST_FEED: [320, 520] }, hosts: /^ads\.pinterest\.com$/, frame: /(^|\.|\/)ads\.pinterest\.com$/, fresh: 10 * 60000, life: "7 days", load: true, status: true,
+    args: function (r) { return { adAccountId: r.accountId, adId: r.created }; },
+    ask: function (r) { return "Show me Pinterest's preview link for the ad " + quote(r.name) + " (ID " + r.created + ", account " + r.accountId + ")."; } },
+  google_ads: { name: "Google", tool: "google_ads_get_ad_preview", formats: ["GOOGLE_PMAX"], labels: { GOOGLE_PMAX: "Google surfaces" }, size: { GOOGLE_PMAX: [340, 0] }, hosts: /^ads\.google\.com$/, frame: null, fresh: 10 * 60000, life: "about 14 days", load: false,
+    args: function (r) { return { customerId: r.accountId, assetGroupId: r.created }; },
+    ask: function (r) { return "Show me Google's preview link for the Performance Max asset group " + quote(r.name) + " (ID " + r.created + ", account " + r.accountId + ")."; },
+    open: "Open Google's preview in browser" }
+};
 var PV_STATUS = { ACTIVE: "Active", PAUSED: "Paused", CAMPAIGN_PAUSED: "Paused", ADSET_PAUSED: "Paused", PENDING_REVIEW: "In review", IN_PROCESS: "Processing", DISAPPROVED: "Disapproved", WITH_ISSUES: "With issues", ARCHIVED: "Archived", DELETED: "Deleted" };
 var ICONS = { back: "M10 3.5L5.5 8l4.5 4.5", next: "M6 3.5L10.5 8 6 12.5", out: "M6 3.5h6.5V10M12.5 3.5l-9 9", down: "M4 6l4 4 4-4", check: "M3.5 8.5l3 3 6-7", eye: "M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8s-2.4 4.5-6.5 4.5S1.5 8 1.5 8zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" };
-var PV = { built: false, open: false, key: "", keys: [], format: PV_FORMATS[0], cache: {}, seq: 0, out: 0, outBusy: false, frames: {}, framesFor: "", sig: "", noFrames: false, back: null, scroll: null, menu: null, place: new Map(), said: "", foot: "", link: "" };
+var PV = { built: false, open: false, key: "", keys: [], format: PV_FORMATS[0], formatBy: {}, cache: {}, seq: 0, out: 0, outBusy: false, frames: {}, framesFor: "", sig: "", blocked: {}, back: null, scroll: null, menu: null, place: new Map(), said: "", foot: "", link: "" };
 
 function icon(d, cls) {
   var s = document.createElementNS(SVG_NS, "svg"), p = document.createElementNS(SVG_NS, "path");
@@ -1867,55 +1891,79 @@ function icon(d, cls) {
   p.setAttribute("d", d); s.appendChild(p); return s;
 }
 function warnDot() { var d = el("span", "dot"); d.setAttribute("data-level", "warning"); d.setAttribute("aria-hidden", "true"); return d; }
+function canPreview(platform, r) {
+  if (!r.created) return false;
+  if (platform === "google_ads") return r.role === "adset" && r.kind === "assetGroupOperation";
+  return has(PV_KINDS, platform) && r.role === "ad";
+}
 function previewables() { var out = []; if (model) model.groups.forEach(function (g) { g.rows.forEach(function (r) { if (r.previewable) out.push(r); }); }); return out; }
 function pvRow() { return model && model.byKey.get(PV.key) || null; }
+function pvKindOf(r) { return r && PV_KINDS[r.platform] || PV_KINDS.meta_ads; }
+function pvK() { return pvKindOf(pvRow()); }
+function pvNoun(r) { return r && r.role === "adset" ? "asset group" : "ad"; }
+function pvFormatOf(r) { var k = pvKindOf(r), f = r && PV.formatBy[r.platform]; return k.formats.indexOf(f) >= 0 ? f : k.formats[0]; }
+function pvOutOnly(info) { var r = pvRow(), k = pvK(); return !k.frame || !!(r && PV.blocked[r.platform]) || !!info && info.frameable === false; }
 function parentOf(r) {
   var g = model.groups.find(function (x) { return x.target.id === r.targetId; }); if (!g) return null;
-  var i = g.rows.indexOf(r), sets = g.rows.slice(0, i).filter(function (x) { return x.role === "adset"; });
+  var up = r.role === "adset" ? "campaign" : "adset", i = g.rows.indexOf(r), sets = g.rows.slice(0, i).filter(function (x) { return x.role === up; });
   return sets.find(function (x) { return r.refs.indexOf(x.stepId) >= 0; }) || sets[sets.length - 1] || null;
 }
-function pvUrl(u) { var s = httpsUrl(u); try { return s && PV_HOSTS.test(new URL(s).hostname) ? s : null; } catch (e) { return null; } }
+function pvUrl(u, k) { var s = httpsUrl(u); try { return s && k.hosts.test(new URL(s).hostname) ? s : null; } catch (e) { return null; } }
 function pvNum(n, lo, hi, d) { return typeof n === "number" && isFinite(n) && n >= lo && n <= hi ? Math.round(n) : d; }
-function previewData(r) {
-  var scope = r.structuredContent && r.structuredContent.workspace || r._meta && r._meta["getmcpads/workspace"];
-  if (scope && typeof scope.id === "string") resultWorkspaceId = scope.id;
-  if (r.isError) throw refusal(r);
-  var looks = function (v) { return !!v && (has(v, "previews") || has(v, "ad")); }, v = obj(r.structuredContent);
-  if (v && looks(obj(v.result))) v = v.result;
-  if (!looks(v)) { var t = arr(r.content).find(function (c) { return c && c.type === "text"; }), p = t ? obj(parseJson(t.text)) : null; if (p && looks(obj(p.result))) p = p.result; if (looks(p)) v = p; }
-  if (!looks(v)) throw new Error("Meta returned no preview for this ad.");
-  return v;
+function previewReader(k, noun) {
+  return function (r) {
+    var scope = r.structuredContent && r.structuredContent.workspace || r._meta && r._meta["getmcpads/workspace"];
+    if (scope && typeof scope.id === "string") resultWorkspaceId = scope.id;
+    if (r.isError) throw refusal(r);
+    var looks = function (v) { return !!v && (has(v, "previews") || has(v, "ad")); }, v = obj(r.structuredContent);
+    if (v && looks(obj(v.result))) v = v.result;
+    if (!looks(v)) { var t = arr(r.content).find(function (c) { return c && c.type === "text"; }), p = t ? obj(parseJson(t.text)) : null; if (p && looks(obj(p.result))) p = p.result; if (looks(p)) v = p; }
+    if (!looks(v)) throw new Error(k.name + " returned no preview for this " + noun + ".");
+    return v;
+  };
 }
-function readPreview(v) {
-  var out = { status: "", formats: {}, warn: {}, whole: "" }, ad = obj(v.ad);
-  if (ad) out.status = str(ad.effectiveStatus || ad.effective_status);
+function readPreview(v, k, noun) {
+  var out = { status: "", formats: {}, warn: {}, whole: "", tips: [], unsupported: false }, ad = obj(v.ad);
+  if (ad) { out.status = str(ad.effectiveStatus || ad.effective_status || (k.status ? ad.status : "")); out.unsupported = /COLLECTION/.test(str(ad.creativeType)); }
   arr(v.previews).forEach(function (p) {
-    p = obj(p); var f = p && str(p.format), url = p && pvUrl(p.url); if (!f || !url) return;
-    var d = PV_SIZE[f] || [335, 450];
-    out.formats[f] = { label: str(p.label, 60) || PV_LABELS[f] || human(f), url: url, width: pvNum(p.width, 160, 1200, d[0]), height: pvNum(p.height, 160, 2000, d[1]) };
+    p = obj(p); var f = p && str(p.format), url = p && pvUrl(p.url, k); if (!f || !url) return;
+    var d = k.size[f] || [335, 450];
+    out.formats[f] = { label: str(p.label, 60) || k.labels[f] || human(f), url: url, width: pvNum(p.width, 160, 1200, d[0]), height: pvNum(p.height, 160, 2000, d[1]), frameable: p.frameable !== false && !!k.frame };
   });
   var any = Object.keys(out.formats).length;
-  arr(v.warnings).forEach(function (w) {
-    w = obj(w); var area = w && str(w.area), said = w && str(w.message, 400), m = area && area.match(/^ad_preview_(.+)$/); if (!said) return;
-    if (m) { if (!out.formats[m[1]]) out.warn[m[1]] = said; }
-    else if (!any && !out.whole && /^(ad_preview|ad_owner)$/.test(area)) out.whole = said;
-  });
-  if (!any && !out.whole && !Object.keys(out.warn).length) out.whole = "Meta returned no preview for this ad.";
+  if (k.formats.length > 1) {
+    arr(v.warnings).forEach(function (w) {
+      w = obj(w); var area = w && str(w.area), said = w && str(w.message, 400), m = area && area.match(/^ad_preview_(.+)$/); if (!said) return;
+      if (m) { if (!out.formats[m[1]]) out.warn[m[1]] = said; }
+      else if (!any && !out.whole && /^(ad_preview|ad_owner)$/.test(area)) out.whole = said;
+    });
+  } else if (!any) {
+    var told = [], general = "", hint = "";
+    arr(v.warnings).forEach(function (w) {
+      w = obj(w); var area = w && str(w.area), said = w && str(w.message, 400); if (!said) return;
+      if (/^(ad_preview|ad_owner)$/.test(area)) general = general || said; else if (told.indexOf(said) < 0) told.push(said);
+      if (!hint) hint = str(w.suggestion, 300);
+    });
+    out.whole = (told.length ? told : general ? [general] : []).concat(hint ? [hint] : []).join(" ");
+  }
+  if (any && k.tips) out.tips = arr(v.tips).map(function (t) { return str(t, 300); }).filter(Boolean).slice(0, 5);
+  if (!any && !out.whole && !Object.keys(out.warn).length) out.whole = k.name + " returned no preview for this " + noun + ".";
   return out;
 }
 function pvValue() { var c = PV.cache[PV.key]; return c && c.value || null; }
-function pvLabel(f) { var v = pvValue(), x = v && v.formats[f]; return x ? x.label : PV_LABELS[f] || human(f); }
+function pvLabel(f) { var v = pvValue(), x = v && v.formats[f], k = pvK(); return x ? x.label : k.labels[f] || human(f); }
 function pvWarned(f) { var v = pvValue(); return !!v && !v.whole && !v.formats[f]; }
 
 function pvLoad(key, force) {
   var r = model && model.byKey.get(key), c = PV.cache[key];
   if (!r || !S.host.tools) return Promise.resolve();
-  if (!force && c && (c.status === "loading" || c.status === "ok" && Date.now() - c.at < PV_FRESH)) return c.wait || Promise.resolve();
+  var k = pvKindOf(r), noun = pvNoun(r);
+  if (!force && c && (c.status === "loading" || c.status === "ok" && Date.now() - c.at < k.fresh)) return c.wait || Promise.resolve();
   var entry = PV.cache[key] = { status: "loading", value: c && c.value || null, at: c && c.at || 0 };
-  entry.wait = tool("meta_get_ad_preview", { adAccountId: r.accountId, adId: r.created, formats: PV_FORMATS.slice() }, previewData).then(function (v) {
-    if (PV.cache[key] === entry) PV.cache[key] = { status: "ok", value: readPreview(v), at: Date.now() };
+  entry.wait = tool(k.tool, k.args(r), previewReader(k, noun)).then(function (v) {
+    if (PV.cache[key] === entry) PV.cache[key] = { status: "ok", value: readPreview(v, k, noun), at: Date.now() };
   }, function (e) {
-    if (PV.cache[key] === entry) PV.cache[key] = { status: "error", value: entry.value, at: entry.at, error: e && e.message || "Meta did not answer. Nothing was changed." };
+    if (PV.cache[key] === entry) PV.cache[key] = { status: "error", value: entry.value, at: entry.at, error: e && e.message || k.name + " did not answer. Nothing was changed." };
   }).then(function () { if (PV.open && PV.key === key) pvDraw(); });
   return entry.wait;
 }
@@ -1934,8 +1982,8 @@ function pvBuild() {
   step.append(count, prev, next); nav.append(back, step);
   var head = el("header", "pv-head"), title = el("h2"), meta = el("p", "pv-meta");
   title.id = "pv-title"; title.tabIndex = -1; meta.id = "pv-meta"; head.append(title, meta);
-  var bar = el("div", "pv-bar"), tabs = el("div", "seg pv-tabs"), pick = el("button", "mbtn pv-pick"), out = el("button", "btn ghost sm pv-out");
-  tabs.id = "pv-tabs"; tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Placement");
+  var bar = el("div", "pv-bar"), tabs = el("div", "seg pv-tabs"), pick = el("button", "mbtn pv-pick"), place = el("p", "pv-place"), out = el("button", "btn ghost sm pv-out");
+  tabs.id = "pv-tabs"; tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Placement"); place.id = "pv-place";
   PV_FORMATS.forEach(function (f) {
     var t = el("button"); t.type = "button"; t.id = "pv-tab-" + f; t.setAttribute("role", "tab"); t.setAttribute("aria-controls", "pv-stage"); t.setAttribute("data-format", f);
     t.addEventListener("click", function () { pvChoose(f); });
@@ -1951,10 +1999,10 @@ function pvBuild() {
   pick.addEventListener("keydown", function (ev) { if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !PV.menu) { ev.preventDefault(); pvMenuOpen(); } });
   out.type = "button"; out.id = "pv-out"; out.append(el("span", "pv-out-l", "Open in browser"), icon(ICONS.out));
   out.addEventListener("click", pvOpenOutside);
-  bar.append(tabs, pick, out);
-  var stage = el("div", "pv-stage"), frames = el("div"), body = el("div"), foot = el("p", "pv-foot");
-  stage.id = "pv-stage"; stage.setAttribute("role", "tabpanel"); stage.tabIndex = -1; frames.id = "pv-frames"; body.id = "pv-body"; body.style.display = "contents"; foot.id = "pv-foot"; foot.setAttribute("aria-live", "polite");
-  stage.append(frames, body, foot);
+  bar.append(tabs, pick, place, out);
+  var stage = el("div", "pv-stage"), frames = el("div"), body = el("div"), foot = el("p", "pv-foot"), tips = el("div", "pv-tips");
+  stage.id = "pv-stage"; stage.tabIndex = -1; frames.id = "pv-frames"; body.id = "pv-body"; body.style.display = "contents"; foot.id = "pv-foot"; foot.setAttribute("aria-live", "polite"); tips.id = "pv-tips";
+  stage.append(frames, body, foot, tips);
   var dock = el("div", "dock pv-dock"), say = el("p", "pv-say"), revise = el("button", "btn");
   dock.id = "pv-dock"; say.id = "pv-say"; revise.type = "button"; revise.id = "pv-revise"; revise.addEventListener("click", pvRevise);
   dock.append(say, revise);
@@ -1967,9 +2015,11 @@ function openPreview(key, from) {
   if (!PV.open) { PV.scroll = { app: $("app").scrollTop, win: window.scrollY || 0 }; PV.back = from || null; }
   pvBuild();
   PV.open = true; PV.key = key; PV.keys = list.map(function (r) { return r.key; }); PV.sig = ""; PV.foot = ""; PV.link = "";
+  PV.format = pvFormatOf(model.byKey.get(key));
   $("content").setAttribute("data-view", "preview"); $("preview").hidden = false;
   $("app").scrollTop = 0; if (window.scrollY) window.scrollTo(0, 0);
-  pvLoad(key); pvDraw();
+  if (pvK().load) pvLoad(key);
+  pvDraw();
   $("pv-title").focus({ preventScroll: true });
 }
 function closePreview(restore) {
@@ -1989,11 +2039,14 @@ function closePreview(restore) {
 function pvStep(d) {
   var i = PV.keys.indexOf(PV.key) + d; if (i < 0 || i >= PV.keys.length) return;
   PV.key = PV.keys[i]; PV.sig = ""; PV.foot = ""; PV.link = ""; PV.out++; PV.outBusy = false; PV.said = "";
-  pvLoad(PV.key); pvDraw();
+  PV.format = pvFormatOf(pvRow());
+  if (pvK().load) pvLoad(PV.key);
+  pvDraw();
   var a = document.activeElement; if (a && a.disabled) (d > 0 ? $("pv-prev") : $("pv-next")).focus();
 }
 function pvChoose(f) {
   if (PV.format === f) return;
+  var r = pvRow(); if (r) PV.formatBy[r.platform] = f;
   PV.format = f; PV.foot = ""; PV.link = ""; PV.out++; PV.outBusy = false;
   pvDraw();
 }
@@ -2003,47 +2056,55 @@ function pvSync() {
   PV.keys = keys.indexOf(PV.key) >= 0 ? keys : PV.keys;
   pvDraw();
 }
+function pvMixed() { var seen = {}; PV.keys.forEach(function (key) { var r = model.byKey.get(key); if (r) seen[r.platform] = true; }); return Object.keys(seen).length > 1; }
 function pvDraw() {
   if (!PV.open) return;
   var r = pvRow(); if (!r) { closePreview(); return; }
-  var v = pvValue(), i = PV.keys.indexOf(PV.key), parent = parentOf(r);
+  var k = pvK(), multi = k.formats.length > 1, v = pvValue(), i = PV.keys.indexOf(PV.key), parent = parentOf(r);
   $("pv-count").textContent = (i + 1) + " of " + PV.keys.length; $("pv-step").hidden = PV.keys.length < 2;
   $("pv-title").textContent = r.name;
   var meta = el("p");
-  ["Ad", parent && parent.name, "ID " + r.created].filter(Boolean).forEach(function (b, k) { if (k) meta.append(" · "); meta.appendChild(el("span", "nw", b)); });
-  if (v && v.status) { var m = el("span", "mark", PV_STATUS[v.status] || human(v.status)); m.title = "Status on Meta: " + human(v.status); meta.appendChild(m); }
+  [pvMixed() && platformName(r.platform), r.word, parent && parent.name, "ID " + r.created].filter(Boolean).forEach(function (b, n) { if (n) meta.append(" · "); meta.appendChild(el("span", "nw", b)); });
+  if (v && v.status) { var m = el("span", "mark", PV_STATUS[v.status] || human(v.status)); m.title = "Status on " + k.name + ": " + human(v.status); meta.appendChild(m); }
   patchChildren($("pv-meta"), meta);
-  PV_FORMATS.forEach(function (f) {
-    var t = $("pv-tab-" + f), on = f === PV.format, inner = el("span");
-    if (pvWarned(f)) inner.appendChild(warnDot());
-    inner.append(pvLabel(f));
-    t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
-    t.title = pvWarned(f) ? "Meta could not render this placement" : "";
-    patchChildren(t, inner);
-  });
-  var pick = el("span");
-  if (pvWarned(PV.format)) pick.appendChild(warnDot());
-  pick.append(el("span", "lbl", pvLabel(PV.format)), icon(ICONS.down));
-  patchChildren($("pv-pick"), pick);
-  $("pv-pick").setAttribute("aria-label", "Placement: " + pvLabel(PV.format));
+  $("pv-tabs").hidden = !multi; $("pv-pick").hidden = !multi; $("pv-place").hidden = multi;
+  if (multi) {
+    PV_FORMATS.forEach(function (f) {
+      var t = $("pv-tab-" + f), on = f === PV.format, inner = el("span");
+      if (pvWarned(f)) inner.appendChild(warnDot());
+      inner.append(pvLabel(f));
+      t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+      t.title = pvWarned(f) ? k.name + " could not render this placement" : "";
+      patchChildren(t, inner);
+    });
+    var pick = el("span");
+    if (pvWarned(PV.format)) pick.appendChild(warnDot());
+    pick.append(el("span", "lbl", pvLabel(PV.format)), icon(ICONS.down));
+    patchChildren($("pv-pick"), pick);
+    $("pv-pick").setAttribute("aria-label", "Placement: " + pvLabel(PV.format));
+  } else {
+    pvMenuClose(false);
+    $("pv-place").textContent = pvLabel(PV.format);
+  }
   $("pv-out").setAttribute("aria-label", "Open " + pvLabel(PV.format) + " in browser"); $("pv-out").title = "Open " + pvLabel(PV.format) + " in your browser";
   pvStage(); pvDock(); pvButtons(); floating(); height();
 }
 function pvButtons() {
   if (!PV.open) return;
-  var i = PV.keys.indexOf(PV.key), v = pvValue();
+  var i = PV.keys.indexOf(PV.key), v = pvValue(), info = v && v.formats[PV.format];
   $("pv-prev").disabled = i <= 0; $("pv-next").disabled = i < 0 || i >= PV.keys.length - 1;
-  $("pv-out").hidden = !S.host.tools || PV.noFrames;
-  $("pv-out").disabled = PV.outBusy || !(v && v.formats[PV.format]);
+  $("pv-out").hidden = !S.host.tools || pvOutOnly(info) || !!v && v.unsupported;
+  $("pv-out").disabled = PV.outBusy || !info;
   $("pv-out").setAttribute("aria-busy", String(PV.outBusy));
+  document.querySelectorAll("#pv-body [data-out]").forEach(function (b) { b.setAttribute("aria-busy", String(PV.outBusy)); });
   $("pv-revise").disabled = !ready;
 }
 function pvDropFrames() { PV.frames = {}; PV.framesFor = ""; PV.sig = ""; var f = $("pv-frames"); if (f) f.replaceChildren(); }
 function pvSkeleton(f) {
-  var sk = el("div", "pv-sk"), story = f === "INSTAGRAM_STORY"; sk.setAttribute("aria-hidden", "true");
-  if (!story) { var h = el("div", "pv-sk-head"), lines = el("div", "pv-sk-lines"); lines.append(el("span", "sk"), el("span", "sk")); h.append(el("span", "sk"), lines); sk.appendChild(h); }
+  var sk = el("div", "pv-sk"), media = f === "INSTAGRAM_STORY" || f === "TIKTOK_FEED", pin = f === "PINTEREST_FEED"; sk.setAttribute("aria-hidden", "true");
+  if (!media && !pin) { var h = el("div", "pv-sk-head"), lines = el("div", "pv-sk-lines"); lines.append(el("span", "sk"), el("span", "sk")); h.append(el("span", "sk"), lines); sk.appendChild(h); }
   sk.appendChild(el("span", "sk pv-sk-media"));
-  if (!story) { var foot = el("div", "pv-sk-foot"); foot.append(el("span", "sk"), el("span", "sk")); sk.appendChild(foot); }
+  if (!media) { var foot = el("div", "pv-sk-foot"); foot.append(el("span", "sk"), el("span", "sk")); sk.appendChild(foot); }
   return sk;
 }
 function pvBox(f, size) { var box = el("div", "pv-frame"); box.style.width = size[0] + "px"; box.style.height = size[1] + "px"; box.appendChild(pvSkeleton(f)); return box; }
@@ -2052,7 +2113,7 @@ function pvMakeFrame(f, info, r) {
   box.setAttribute("data-format", f);
   frame.title = info.label + " preview of " + r.name; frame.src = info.url;
   frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
-  frame.addEventListener("load", function () { box.setAttribute("data-loaded", "true"); if (PV.open) pvFootDraw(); });
+  frame.addEventListener("load", function () { box.setAttribute("data-loaded", "true"); if (PV.open) { pvFootDraw(); pvTipsDraw(); } });
   box.appendChild(frame); $("pv-frames").appendChild(box); PV.frames[f] = box;
   return box;
 }
@@ -2065,20 +2126,26 @@ function pvNote(level, title, body, action) {
   return n;
 }
 function pvButton(text, cls, onClick, trailing) { var b = el("button", "btn" + (cls ? " " + cls : "")); b.type = "button"; b.append(el("span", null, text)); if (trailing) b.appendChild(trailing); b.addEventListener("click", onClick); return b; }
+function pvOutButton(label) { var k = pvK(), b = pvButton(k.open || "Open " + label + " in browser", "primary", pvOpenOutside, icon(ICONS.out)); b.setAttribute("data-out", ""); b.setAttribute("aria-busy", String(PV.outBusy)); return b; }
 function pvStage() {
-  var stage = $("pv-stage"), r = pvRow(), key = PV.key, f = PV.format, c = PV.cache[key], v = c && c.value, info = v && v.formats[f], label = pvLabel(f);
+  var stage = $("pv-stage"), r = pvRow(), k = pvK(), noun = pvNoun(r), key = PV.key, f = PV.format, c = PV.cache[key], v = c && c.value, info = v && v.formats[f], label = pvLabel(f), out = pvOutOnly(info);
   if (PV.framesFor !== key) { pvDropFrames(); PV.framesFor = key; }
-  var size = info ? [info.width, info.height] : PV_SIZE[f], show = null, sig = "", build = null;
+  var size = info ? [info.width, info.height] : k.size[f], show = null, sig = "", build = null;
+  var again = function () { if (k.load) { pvLoad(key, true); pvDraw(); } else pvOpenOutside(); };
   stage.style.setProperty("--pv-h", size[1] + "px");
-  stage.setAttribute("aria-labelledby", "pv-tab-" + f);
-  if (!PV.noFrames && PV.frames[f]) show = PV.frames[f];
-  else if (!S.host.tools) { sig = "tools"; build = pvNoTools; }
-  else if (c && c.status === "error") { sig = "error|" + c.error; build = function () { return pvNote("warning", "Meta could not show a preview of this ad.", c.error, pvButton("Try again", "", function () { pvLoad(key, true); pvDraw(); })); }; }
-  else if (v && v.whole) { sig = "whole|" + v.whole; build = function () { return pvNote("warning", "Meta could not show a preview of this ad.", v.whole, pvButton("Try again", "", function () { pvLoad(key, true); pvDraw(); })); }; }
-  else if (v && !info) { sig = "warn|" + f + "|" + (v.warn[f] || ""); build = function () { return v.warn[f] ? pvNote("warning", "Meta could not render " + label + " for this ad.", "Meta's reply: " + v.warn[f]) : pvNote("warning", "Meta returned no " + label + " preview for this ad."); }; }
-  else if (PV.noFrames && v) { sig = "out|" + f + "|" + label; build = function () { return pvNote("", "Meta's preview cannot be shown inside the card here.", "It opens in your browser. The link works for a few minutes; this button always fetches a fresh one.", pvButton("Open " + label + " in browser", "primary", pvOpenOutside, icon(ICONS.out))); }; }
-  else if (info && !PV.noFrames && c.status === "ok" && Date.now() - c.at < PV_FRESH) show = pvMakeFrame(f, info, r);
-  else { if (info && !PV.noFrames && c.status !== "loading") pvLoad(key, true); sig = "wait|" + f + "|" + size.join("x"); build = function () { var b = pvBox(f, size); b.setAttribute("data-wait", ""); return b; }; }
+  stage.toggleAttribute("data-fit", !k.frame || !!v && v.unsupported);
+  if (k.formats.length > 1) { stage.setAttribute("role", "tabpanel"); stage.setAttribute("aria-labelledby", "pv-tab-" + f); stage.removeAttribute("aria-label"); }
+  else { stage.setAttribute("role", "group"); stage.removeAttribute("aria-labelledby"); stage.setAttribute("aria-label", label + " preview"); }
+  if (!out && PV.frames[f]) show = PV.frames[f];
+  else if (!S.host.tools) { sig = "tools|" + r.platform; build = pvNoTools; }
+  else if (c && c.status === "error") { sig = "error|" + r.platform + "|" + c.error; build = function () { return pvNote("warning", k.name + " could not show a preview of this " + noun + ".", c.error, pvButton("Try again", "", again)); }; }
+  else if (v && v.unsupported) { sig = "unsupported|" + r.platform; build = function () { return pvNote("warning", k.name + " does not preview collection ads.", "Check how this ad looks in " + k.name + " Ads Manager before activating it."); }; }
+  else if (v && v.whole) { sig = "whole|" + r.platform + "|" + v.whole; build = function () { return pvNote("warning", k.name + " could not show a preview of this " + noun + ".", v.whole, pvButton("Try again", "", again)); }; }
+  else if (v && !info) { sig = "warn|" + f + "|" + (v.warn[f] || ""); build = function () { return v.warn[f] ? pvNote("warning", k.name + " could not render " + label + " for this " + noun + ".", k.name + "'s reply: " + v.warn[f]) : pvNote("warning", k.name + " returned no " + label + " preview for this " + noun + "."); }; }
+  else if (out && !k.frame) { sig = "out|" + f + "|" + label; build = function () { return pvNote("", k.name + " does not allow its preview inside the card.", "It opens in your browser, where " + k.name + " shows this " + noun + " across its surfaces. The link works for " + k.life + "; this button always fetches a fresh one.", pvOutButton(label)); }; }
+  else if (out && v) { sig = "out|" + f + "|" + label; build = function () { return pvNote("", k.name + "'s preview cannot be shown inside the card here.", "It opens in your browser. The link works for " + k.life + "; this button always fetches a fresh one.", pvOutButton(label)); }; }
+  else if (info && !out && c.status === "ok" && Date.now() - c.at < k.fresh) show = pvMakeFrame(f, info, r);
+  else { if (info && !out && c.status !== "loading") pvLoad(key, true); sig = "wait|" + f + "|" + size.join("x"); build = function () { var b = pvBox(f, size); b.setAttribute("data-wait", ""); return b; }; }
   Array.prototype.forEach.call($("pv-frames").children, function (b) { b.hidden = b !== show; });
   if (show) sig = "frame|" + f;
   if (sig !== PV.sig) {
@@ -2086,25 +2153,35 @@ function pvStage() {
     PV.sig = sig; $("pv-body").replaceChildren(build ? build() : document.createTextNode(""));
     if (had) stage.focus({ preventScroll: true });
   }
-  pvFootDraw();
+  pvFootDraw(); pvTipsDraw();
 }
 function pvFootDraw() {
-  var foot = $("pv-foot"), shown = PV.frames[PV.format], waiting = PV.sig.indexOf("wait|") === 0 || PV.sig.indexOf("frame|") === 0 && shown && shown.getAttribute("data-loaded") !== "true";
+  var foot = $("pv-foot"), k = pvK(), shown = PV.frames[PV.format], waiting = PV.sig.indexOf("wait|") === 0 || PV.sig.indexOf("frame|") === 0 && shown && shown.getAttribute("data-loaded") !== "true";
   var next = el("p");
-  if (PV.link) { next.append("Open this link in your browser. It works for a few minutes."); var i = el("input", "pv-link"); i.type = "text"; i.readOnly = true; i.value = PV.link; i.setAttribute("aria-label", "Link to the preview on Meta"); i.addEventListener("focus", function () { i.select(); }); next.appendChild(i); }
+  if (PV.link) { next.append("Open this link in your browser. It works for " + k.life + "."); var i = el("input", "pv-link"); i.type = "text"; i.readOnly = true; i.value = PV.link; i.setAttribute("aria-label", "Link to the preview on " + k.name); i.addEventListener("focus", function () { i.select(); }); next.appendChild(i); }
   else if (PV.foot) next.append(PV.foot);
-  else if (waiting) next.append("Loading the preview from Meta");
-  else if (shown && PV.sig.indexOf("frame|") === 0) next.append("If Facebook asks about cookies, answer in the preview and the ad appears.");
+  else if (waiting) next.append("Loading the preview from " + k.name);
+  else if (shown && PV.sig.indexOf("frame|") === 0 && k.framed) next.append(k.framed);
   patchChildren(foot, next);
 }
+function pvTipsDraw() {
+  var box = $("pv-tips"), v = pvValue(), shown = PV.frames[PV.format], list = v && PV.sig.indexOf("frame|") === 0 && shown && shown.getAttribute("data-loaded") === "true" ? v.tips : [];
+  var next = el("div");
+  if (list && list.length) {
+    next.appendChild(el("p", "pv-tips-h", pvK().name + "'s advice for this ad"));
+    var ul = el("ul"); list.forEach(function (t) { ul.appendChild(el("li", null, t)); }); next.appendChild(ul);
+  }
+  patchChildren(box, next);
+}
 function pvNoTools() {
-  var r = pvRow(), ask = "Show me Meta's preview links for the ad " + quote(r.name) + " (ID " + r.created + ", account " + r.accountId + ") in Facebook Feed, Instagram Feed and Instagram Stories.";
-  if (S.host.messages) return pvNote("", "This host cannot load Meta's preview from the card.", "Ask " + assistant() + " for the preview links instead.", pvButton("Ask in chat", "", function () { chat(ask).then(function () { PV.foot = "Sent to the conversation."; pvFootDraw(); }, function (e) { PV.foot = e.message; pvFootDraw(); }); }));
-  var n = pvNote("", "This host cannot load Meta's preview from the card.", "Copy this request into the conversation to get the preview links."), t = el("textarea");
-  t.readOnly = true; t.value = "Call meta_get_ad_preview with " + JSON.stringify(Object.assign({ adAccountId: r.accountId, adId: r.created }, resultWorkspaceId ? { workspace_id: resultWorkspaceId } : {})); t.setAttribute("aria-label", "Request to copy into the conversation");
+  var r = pvRow(), k = pvK(), ask = k.ask(r);
+  if (S.host.messages) return pvNote("", "This host cannot load " + k.name + "'s preview from the card.", "Ask " + assistant() + " for the preview " + (k.formats.length > 1 ? "links" : "link") + " instead.", pvButton("Ask in chat", "", function () { chat(ask).then(function () { PV.foot = "Sent to the conversation."; pvFootDraw(); }, function (e) { PV.foot = e.message; pvFootDraw(); }); }));
+  var n = pvNote("", "This host cannot load " + k.name + "'s preview from the card.", "Copy this request into the conversation to get the preview " + (k.formats.length > 1 ? "links" : "link") + "."), t = el("textarea");
+  t.readOnly = true; t.value = "Call " + k.tool + " with " + JSON.stringify(Object.assign((k.copy || k.args)(r), resultWorkspaceId ? { workspace_id: resultWorkspaceId } : {})); t.setAttribute("aria-label", "Request to copy into the conversation");
   n.appendChild(t); return n;
 }
 function pvOpenOutside() {
+  if (PV.outBusy && !pvK().load) return;
   var key = PV.key, f = PV.format, n = ++PV.out;
   PV.outBusy = true; PV.foot = ""; PV.link = ""; pvButtons(); pvFootDraw();
   pvLoad(key, true).then(function () {
@@ -2119,13 +2196,13 @@ function pvOpenOutside() {
 }
 function pvDock() {
   var r = pvRow(), dock = $("pv-dock"); dock.hidden = !r || !canPick(); if (dock.hidden) return;
-  var on = S.sel.has(PV.key), placed = PV.place.get(PV.key), label = pvLabel(PV.format), b = $("pv-revise"), say;
+  var on = S.sel.has(PV.key), placed = PV.place.get(PV.key), label = pvLabel(PV.format), noun = pvNoun(r), b = $("pv-revise"), say;
   if (on) {
     var seen = placed ? placed.label : label;
-    say = contextOn() ? (S.ctx.state === "attached" ? "This ad and its " + seen + " preview are attached to your next message. Say what to change." : "Sharing with " + assistant() + "…") : PV.said || "This ad is ticked in the list. Say what to change in the conversation.";
+    say = contextOn() ? (S.ctx.state === "attached" ? "This " + noun + " and its " + seen + " preview are attached to your next message. Say what to change." : "Sharing with " + assistant() + "…") : PV.said || "This " + noun + " is ticked in the list. Say what to change in the conversation.";
     b.textContent = "Remove"; b.className = "btn ghost";
   } else {
-    say = contextOn() ? "Revise in chat attaches this ad and its " + label + " preview to your next message." : "Revise in chat sends this ad and its " + label + " preview to the conversation.";
+    say = contextOn() ? "Revise in chat attaches this " + noun + " and its " + label + " preview to your next message." : "Revise in chat sends this " + noun + " and its " + label + " preview to the conversation.";
     b.textContent = "Revise in chat"; b.className = "btn";
   }
   $("pv-say").textContent = say;
@@ -2180,15 +2257,22 @@ function pvMenuClose(focus) {
   if (focus) b.focus({ preventScroll: true });
 }
 function framesFrom(caps) {
-  var csp = obj(obj(caps.sandbox) && caps.sandbox.csp), domains = csp && csp.frameDomains;
-  if (Array.isArray(domains) && !domains.some(function (d) { return /(^|\.|\/)facebook\.com$/.test(String(d)); })) PV.noFrames = true;
-  if (/microsoft|copilot/i.test(S.host.name)) PV.noFrames = true;
+  var csp = obj(obj(caps.sandbox) && caps.sandbox.csp), domains = csp && csp.frameDomains, copilot = /microsoft|copilot/i.test(S.host.name);
+  Object.keys(PV_KINDS).forEach(function (p) {
+    var k = PV_KINDS[p]; if (!k.frame) return;
+    if (copilot || Array.isArray(domains) && !domains.some(function (d) { return k.frame.test(String(d)); })) PV.blocked[p] = true;
+  });
+}
+function pvHostKind(uri) {
+  var host = ""; try { host = new URL(uri).hostname; } catch (e) { return ""; }
+  return Object.keys(PV_KINDS).find(function (p) { return PV_KINDS[p].frame && PV_KINDS[p].hosts.test(host); }) || "";
 }
 document.addEventListener("securitypolicyviolation", function (ev) {
-  var rule = String(ev.effectiveDirective || ev.violatedDirective || ""), uri = String(ev.blockedURI || "");
-  if (PV.noFrames || !/^(frame-src|child-src|default-src)/.test(rule) || !/facebook\.com/.test(uri)) return;
-  PV.noFrames = true; pvDropFrames(); PV.framesFor = PV.key;
-  if (PV.open) pvDraw();
+  var rule = String(ev.effectiveDirective || ev.violatedDirective || ""), p = pvHostKind(String(ev.blockedURI || ""));
+  if (!p || PV.blocked[p] || !/^(frame-src|child-src|default-src)/.test(rule)) return;
+  PV.blocked[p] = true;
+  var r = pvRow(); if (!PV.open || !r || r.platform !== p) return;
+  pvDropFrames(); PV.framesFor = PV.key; pvDraw();
 });
 document.addEventListener("mousedown", function (ev) { if (PV.menu && !$("pop").contains(ev.target) && !$("pv-pick").contains(ev.target)) pvMenuClose(false); });
 window.addEventListener("resize", function () { pvMenuClose(false); });

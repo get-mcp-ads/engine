@@ -266,6 +266,15 @@ export class TikTokClient {
     return this.request<unknown>("/tool/targeting/search/", "POST", body);
   }
 
+  public async previewExistingAd(advertiserId: string, adId: string, kind: "regular" | "smart_plus"): Promise<unknown> {
+    if (!/^\d+$/.test(advertiserId) || !/^\d+$/.test(adId)) throw new Error("TikTok preview needs a numeric advertiser ID and ad ID.");
+    if (!accountIsSelected("tiktok_ads", this.allowedAccountIds, advertiserId)) throw new Error("This TikTok advertiser is not selected for this connection.");
+    if (this.environment === "sandbox") this.assertAdvertiserScope([advertiserId]);
+    return kind === "smart_plus"
+      ? this.request<unknown>("/smart_plus/ad/preview/", "POST", { advertiser_id: advertiserId, preview_type: "AD", smart_plus_ad_id: adId })
+      : this.request<unknown>("/creative/ads_preview/create/", "POST", { advertiser_id: advertiserId, preview_type: "AD", ad_id: adId });
+  }
+
   public async fetchUrl(endpoint: string): Promise<unknown> {
     const url = this.scopedUrl(endpoint);
     return this.rateLimiter.execute(async () => {
