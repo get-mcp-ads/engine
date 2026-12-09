@@ -1,11 +1,12 @@
 import { z } from "zod";
 
-export const ALERT_KINDS = ["metric", "naming"] as const;
+export const ALERT_KINDS = ["metric", "naming", "destinations"] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 export const NAMING_ALERT_SOURCES = [
   "meta_ads", "google_ads", "tiktok_ads",
   "pinterest_ads", "snapchat_ads", "linkedin_ads", "reddit_ads", "x_ads", "apple_ads", "amazon_ads", "bing_ads", "openai_ads",
 ] as const;
+export const DESTINATION_ALERT_SOURCES = ["meta_ads", "google_ads", "tiktok_ads"] as const;
 export const ALERT_CHANNELS = ["email", "slack", "teams"] as const;
 export type AlertChannel = (typeof ALERT_CHANNELS)[number];
 export const CHAT_CHANNELS = ["slack", "teams"] as const;
@@ -16,6 +17,7 @@ export const MAX_ALERT_FINDINGS = 1000;
 export const ALERT_KIND_CADENCE: Record<AlertKind, string> = {
   metric: "hourly",
   naming: "daily or weekly (cadence)",
+  destinations: "daily or weekly (cadence)",
 };
 
 export const alertRecipientsSchema = z
@@ -58,8 +60,27 @@ export const namingAlertSchema = z
     if (c.levels && new Set(c.levels).size !== c.levels.length) ctx.addIssue({ code: "custom", message: "List each level once." });
   });
 
+export const destinationsAlertSchema = z
+  .object({
+    kind: z.literal("destinations"),
+    name: z.string().trim().min(1).max(120),
+    source: z.enum(DESTINATION_ALERT_SOURCES),
+    account_id: z.string().min(1).max(128),
+    cadence: z.enum(["daily", "weekly"]).default("weekly"),
+    findings: z.array(z.enum(["broken", "utm", "no_destination"])).min(1).max(3).default(["broken", "utm"]),
+    recipients: alertRecipientsSchema,
+    channels: alertChannelsSchema,
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    const issue = accountIssue(c.source, c.account_id);
+    if (issue) ctx.addIssue({ code: "custom", message: issue });
+    if (new Set(c.findings).size !== c.findings.length) ctx.addIssue({ code: "custom", message: "List each finding once." });
+  });
+
 export type NamingAlertConfig = z.infer<typeof namingAlertSchema>;
-export type KindAlertConfig = NamingAlertConfig;
+export type DestinationsAlertConfig = z.infer<typeof destinationsAlertSchema>;
+export type KindAlertConfig = NamingAlertConfig | DestinationsAlertConfig;
 
 export type KindEntity = {
   key: string;
@@ -82,6 +103,7 @@ export type AuditFinding = {
   verdict: string;
   campaign?: string | null;
   suggestion?: string | null;
+  url?: string | null;
   link?: string | null;
   spend?: number | null;
 };
@@ -109,7 +131,7 @@ export type KindAlertResult = {
 };
 
 export function auditResult(
-  config: NamingAlertConfig,
+  config: NamingAlertConfig | DestinationsAlertConfig,
   input: { findings: AuditFinding[]; checked: number; period: { since: string; until: string } | null; warnings: string[]; checkedAt: string; counts?: Record<string, number> },
 ): KindAlertResult {
   const unique = [...new Map(input.findings.map((f) => [f.key, f])).values()];
@@ -133,7 +155,7 @@ export function keepOpenFindings(result: KindAlertResult, previous: { open_entit
   };
 }
 
-export const COHORT_KINDS: readonly AlertKind[] = ["naming"];
+export const COHORT_KINDS: readonly AlertKind[] = ["naming", "destinations"];
 
 const bareMeta = (id: string) => id.replace(/^act_/, "");
 export function platformLink(source: string, accountId: string, level: string, id: string): string | null {

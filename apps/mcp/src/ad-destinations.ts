@@ -52,11 +52,11 @@ export type UtmLookup = (platform: Platform, accountId: string) => Promise<{ cli
 
 type Row = Record<string, unknown>;
 type Ad = { level: "ad" | "asset_group"; id: string; name: string; status: string | null; spend: number | null; campaign: string | null; adset: string | null };
-type Found = { urls: string[] };
+type Found = { urls: string[]; kind?: "catalog" | "hosted" };
 export type PageState = PageReading["state"] | "not_checked" | "not_fetchable";
 export type UtmCheck = { missing: string[]; mismatched: { param: string; found: string; expected: string }[]; dynamic: string[]; none?: true };
 export type Destination = { url: string; page: PageState; status?: number; utm: UtmCheck };
-export type Verdict = "broken" | "utm" | "no_destination" | "ok";
+export type Verdict = "broken" | "utm" | "no_destination" | "catalog" | "hosted" | "ok";
 export type DestinationRow = Ad & { verdict: Verdict; destinations: Destination[] };
 
 const obj = (v: unknown): Row => (v && typeof v === "object" && !Array.isArray(v) ? (v as Row) : {});
@@ -85,50 +85,125 @@ export function metaUrls(ad: Row): string[] {
   return [...new Set(urls.map((u) => withQuery(u, str(c.url_tags))))];
 }
 
+export function templateQuery(template: string | undefined) {
+  const match = template?.match(/\{(?:lpurl|unescapedlpurl|escapedlpurl|lpurl\+\d)\}([?&][^#]*)?/i);
+  return match?.[1];
+}
+
 export function googleUrls(flat: Row): string[] {
   const finals = [...list(flat["ad_group_ad.ad.final_urls"]), ...list(flat["asset_group.final_urls"])].map(httpUrl).filter((u): u is string => Boolean(u));
-  const suffix = str(flat["ad_group_ad.ad.final_url_suffix"]) ?? str(flat["campaign.final_url_suffix"]);
-  return [...new Set(finals.map((u) => withQuery(u, suffix)))];
+  const first = (...keys: string[]) => keys.map((k) => str(flat[k])).find(Boolean);
+  const suffix = first("ad_group_ad.ad.final_url_suffix", "ad_group.final_url_suffix", "campaign.final_url_suffix", "customer.final_url_suffix");
+  const tracking = templateQuery(first("ad_group_ad.ad.tracking_url_template", "ad_group.tracking_url_template", "campaign.tracking_url_template", "customer.tracking_url_template"));
+  return [...new Set(finals.map((u) => withQuery(withQuery(u, suffix), tracking)))];
 }
+
+const GOOGLE_CATALOG_ADS = /^SHOPPING_/;
 
 export function tiktokUrls(ad: Row): string[] {
   return [...new Set([httpUrl(ad.landing_page_url), ...list(ad.landing_page_urls).map(httpUrl)].filter((u): u is string => Boolean(u)))];
+}
+
+export function withUtmParams(url: string, params: unknown) {
+  let present: URLSearchParams;
+  try { present = new URL(url).searchParams; } catch { return url; }
+  const extra = list(params).map(obj).filter((p) => str(p.key) && str(p.value) && !present.has(String(p.key)))
+    .map((p) => `${encodeURIComponent(String(p.key))}=${encodeURIComponent(String(p.value))}`);
+  return extra.length ? withQuery(url, extra.join("&")) : url;
+}
+
+const smartPlusId = (ad: Row) => { const id = str(ad.smart_plus_ad_id); return id && id !== "0" && /^\d+$/.test(id) ? id : undefined; };
+const tiktokCatalog = (ad: Row, configuration: Row = {}) =>
+  /^CATALOG/i.test(String(ad.ad_format ?? "")) || (str(ad.dynamic_destination) !== undefined && ad.dynamic_destination !== "UNSET")
+  || configuration.product_info_enabled === "CATALOG" || (str(configuration.product_set_id) !== undefined && configuration.product_set_id !== "0")
+  || (str(ad.product_set_id) !== undefined && ad.product_set_id !== "0") || Boolean(str(ad.catalog_id));
+
+export function tiktokFound(ad: Row): Found {
+  const urls = tiktokUrls(ad).map((u) => withUtmParams(u, ad.utm_params));
+  if (urls.length) return { urls };
+  if (tiktokCatalog(ad)) return { urls, kind: "catalog" };
+  if (str(ad.page_id) || /APP/i.test(String(ad.ad_format ?? ""))) return { urls, kind: "hosted" };
+  return { urls };
+}
+
+export function smartPlusFound(parent: Row, adId: string): Found {
+  const configuration = obj(parent.ad_configuration);
+  const urls = [...new Set(list(parent.landing_page_url_list).map((l) => httpUrl(obj(l).landing_page_url)).filter((u): u is string => Boolean(u)))]
+    .map((u) => withUtmParams(u, configuration.utm_params));
+  if (urls.length) return { urls };
+  const creative = list(parent.creative_list).map(obj).find((c) => String(c.smart_plus_creative_id ?? "") === adId);
+  if (tiktokCatalog(obj(creative?.creative_info), configuration)) return { urls, kind: "catalog" };
+  return { urls };
+}
+
+export function metaFound(ad: Row): Found {
+  const urls = metaUrls(ad);
+  if (urls.length) return { urls };
+  const c = obj(ad.creative), spec = obj(c.object_story_spec);
+  const catalog = Object.keys(obj(spec.template_data)).length > 0 || Boolean(str(c.product_set_id)) || Boolean(str(obj(ad.adset).product_set_id));
+  return catalog ? { urls, kind: "catalog" } : { urls };
 }
 
 async function readMeta(call: ToolCall, accountId: string, ids: string[]) {
   const found = new Map<string, Found>();
   for (const chunk of chunks(ids, 500)) {
     const payload = obj(await call("meta_get_creatives", { adAccountId: accountId, adIds: chunk }));
-    for (const id of chunk) if (payload[id]) found.set(id, { urls: metaUrls(obj(payload[id])) });
+    for (const id of chunk) if (payload[id]) found.set(id, metaFound(obj(payload[id])));
   }
   return found;
 }
 
-async function readGoogle(call: ToolCall, accountId: string, ads: string[], groups: string[]) {
+export async function readGoogle(call: ToolCall, accountId: string, ads: string[], groups: string[]) {
   const found = new Map<string, Found>();
   const customerId = accountId.replace(/-/g, "");
   for (const chunk of chunks(ads, 300)) {
-    const payload = obj(await call("google_ads_run_gaql", { customerId, query: `SELECT ad_group_ad.ad.id, ad_group_ad.ad.final_urls, ad_group_ad.ad.final_url_suffix, campaign.final_url_suffix FROM ad_group_ad WHERE ad_group_ad.ad.id IN (${chunk.join(",")})` }));
-    for (const row of list(payload.data)) { const flat = flattenAlertGoogle(obj(row)); const id = String(flat["ad_group_ad.ad.id"] ?? ""); if (id) found.set(id, { urls: googleUrls(flat) }); }
+    const payload = obj(await call("google_ads_run_gaql", { customerId, query: `SELECT ad_group_ad.ad.id, ad_group_ad.ad.type, ad_group_ad.ad.final_urls, ad_group_ad.ad.final_url_suffix, ad_group_ad.ad.tracking_url_template, ad_group.final_url_suffix, ad_group.tracking_url_template, campaign.final_url_suffix, campaign.tracking_url_template, customer.final_url_suffix, customer.tracking_url_template FROM ad_group_ad WHERE ad_group_ad.ad.id IN (${chunk.join(",")})` }));
+    for (const row of list(payload.data)) {
+      const flat = flattenAlertGoogle(obj(row)); const id = String(flat["ad_group_ad.ad.id"] ?? "");
+      if (!id) continue;
+      const urls = googleUrls(flat);
+      found.set(id, !urls.length && GOOGLE_CATALOG_ADS.test(String(flat["ad_group_ad.ad.type"] ?? "")) ? { urls, kind: "catalog" } : { urls });
+    }
   }
   for (const chunk of chunks(groups, 300)) {
-    const payload = obj(await call("google_ads_run_gaql", { customerId, query: `SELECT asset_group.id, asset_group.final_urls, campaign.final_url_suffix FROM asset_group WHERE asset_group.id IN (${chunk.join(",")})` }));
+    const payload = obj(await call("google_ads_run_gaql", { customerId, query: `SELECT asset_group.id, asset_group.final_urls, campaign.final_url_suffix, campaign.tracking_url_template, customer.final_url_suffix, customer.tracking_url_template FROM asset_group WHERE asset_group.id IN (${chunk.join(",")})` }));
     for (const row of list(payload.data)) { const flat = flattenAlertGoogle(obj(row)); const id = String(flat["asset_group.id"] ?? ""); if (id) found.set(`asset_group:${id}`, { urls: googleUrls(flat) }); }
   }
   return found;
 }
 
-async function readTiktok(call: ToolCall, accountId: string, ids: string[]) {
+export const TIKTOK_DESTINATION_FIELDS = ["ad_id", "ad_format", "landing_page_url", "landing_page_urls", "catalog_id", "product_set_id", "page_id", "dynamic_destination", "smart_plus_ad_id", "campaign_automation_type", "utm_params"];
+
+const tiktokList = (payload: Row): Row[] => {
+  const body = obj(payload.result ?? payload), data = obj(body.data), inner = obj(data.data);
+  return (list(inner.list).length ? list(inner.list) : list(data.list).length ? list(data.list) : list(body.list)).map(obj);
+};
+
+export async function readTiktok(call: ToolCall, accountId: string, ids: string[]) {
   const found = new Map<string, Found>();
+  const children = new Map<string, string[]>();
   for (const chunk of chunks(ids, 100)) {
-    const payload = obj(await call("tiktok_get_ads", { advertiserId: accountId, adIds: chunk, limit: 1000 }));
-    const items = list(obj(payload.data).list).length ? list(obj(payload.data).list) : list(payload.list);
-    for (const item of items) { const ad = obj(item); const id = String(ad.ad_id ?? ""); if (id) found.set(id, { urls: tiktokUrls(ad) }); }
+    const payload = obj(await call("tiktok_get_entities_raw", { advertiserId: accountId, entityType: "ad", fields: TIKTOK_DESTINATION_FIELDS, filtering: { ad_ids: chunk, primary_status: "STATUS_ALL" }, pageSize: 100 }));
+    for (const ad of tiktokList(payload)) {
+      const id = String(ad.ad_id ?? "");
+      if (!id || !chunk.includes(id)) continue;
+      const parent = smartPlusId(ad);
+      if (parent && !tiktokUrls(ad).length) children.set(parent, [...(children.get(parent) ?? []), id]);
+      else found.set(id, tiktokFound(ad));
+    }
+  }
+  for (const chunk of chunks([...children.keys()], 100)) {
+    const payload = obj(await call("tiktok_get_read_endpoint", { endpoint: "smart_plus/ad/get", parameters: { advertiser_id: accountId, filtering: { smart_plus_ad_ids: chunk, primary_status: "STATUS_ALL" }, page_size: 100 } }));
+    for (const parent of tiktokList(payload)) {
+      const id = String(parent.smart_plus_ad_id ?? "");
+      if (!chunk.includes(id) || (parent.advertiser_id !== undefined && String(parent.advertiser_id) !== accountId)) continue;
+      for (const child of children.get(id) ?? []) found.set(child, smartPlusFound(parent, child));
+    }
   }
   return found;
 }
 
-const DYNAMIC = /\{\{[^}]*\}\}|\{[a-z_]+\}/i;
+const DYNAMIC = /\{\{[^}]*\}\}|\{[a-z_]+\}|__[A-Z][A-Z0-9_]*__/i;
 
 export function checkUtm(url: string, template: Record<string, string> | null, names: Record<string, string | null>): UtmCheck {
   const check: UtmCheck = { missing: [], mismatched: [], dynamic: [] };
@@ -159,7 +234,7 @@ const namesOf = (ad: Ad): Record<string, string | null> => ({
   ad: ad.name, adname: ad.name,
 });
 
-export async function checkDestinations(call: ToolCall, args: DestinationsArgs, saved: UtmLookup, fetchPage: typeof fetch = fetch) {
+export async function checkDestinations(call: ToolCall, args: DestinationsArgs, saved: UtmLookup, fetchPage: typeof fetch = fetch, limits: { rows: number; chars: number } = { rows: DESTINATIONS_MAX_ROWS, chars: DESTINATIONS_MAX_CHARS }) {
   if (args.since > args.until) throw new DestinationsError("since must be on or before until.");
   let template: Record<string, string> | null = null, source: string;
   if (args.utm) { template = args.utm; source = "passed in the call, not saved"; }
@@ -176,17 +251,18 @@ export async function checkDestinations(call: ToolCall, args: DestinationsArgs, 
     if ((result as { capped?: boolean }).capped) warnings.push(`More than ${READ_LIMIT} ${level === "ad" ? "ads" : "ad groups"} delivered: the ${READ_LIMIT} with the most spend are checked.`);
     return result.rows;
   };
-  const adRows = await read("ad");
+  const adRows = (await read("ad")).filter((e) => e.current.spend !== 0);
   const ads: Ad[] = adRows.map((e) => ({ level: "ad" as const, id: e.id, name: e.name, status: e.status ?? e.statusRaw ?? null, spend: e.current.spend ?? null, campaign: e.campaignName, adset: e.adsetName }));
   if (args.platform === "google_ads") {
     const groups = (await read("adset")).filter((e) => e.kind === "asset_group");
-    ads.push(...groups.map((e) => ({ level: "asset_group" as const, id: e.id, name: e.name, status: e.status ?? e.statusRaw ?? null, spend: e.current.spend ?? null, campaign: e.campaignName, adset: null })));
+    ads.push(...groups.filter((e) => e.current.spend !== 0).map((e) => ({ level: "asset_group" as const, id: e.id, name: e.name, status: e.status ?? e.statusRaw ?? null, spend: e.current.spend ?? null, campaign: e.campaignName, adset: null })));
   }
   const ids = ads.filter((a) => a.level === "ad").map((a) => a.id);
   const found = args.platform === "meta_ads" ? await readMeta(call, args.account_id, ids)
     : args.platform === "google_ads" ? await readGoogle(call, args.account_id, ids, ads.filter((a) => a.level === "asset_group").map((a) => a.id))
       : await readTiktok(call, args.account_id, ids);
-  const urlsOf = (ad: Ad) => found.get(ad.level === "asset_group" ? `asset_group:${ad.id}` : ad.id)?.urls ?? [];
+  const foundOf = (ad: Ad) => found.get(ad.level === "asset_group" ? `asset_group:${ad.id}` : ad.id);
+  const urlsOf = (ad: Ad) => foundOf(ad)?.urls ?? [];
 
   const spendByUrl = new Map<string, number>();
   for (const ad of ads) for (const url of urlsOf(ad)) spendByUrl.set(url, (spendByUrl.get(url) ?? 0) + (ad.spend ?? 0));
@@ -205,30 +281,30 @@ export async function checkDestinations(call: ToolCall, args: DestinationsArgs, 
       const page = pages.get(url);
       return { url, page: page?.state ?? (!fetchable(url) ? "not_fetchable" : checkPages ? "not_checked" : "not_checked"), ...(page?.status ? { status: page.status } : {}), utm: checkUtm(url, template, namesOf(ad)) };
     });
-    const verdict: Verdict = !destinations.length ? "no_destination"
+    const verdict: Verdict = !destinations.length ? (foundOf(ad)?.kind ?? "no_destination")
       : destinations.some((d) => d.page === "missing" || d.page === "unreachable") ? "broken"
         : destinations.some((d) => d.utm.missing.length || d.utm.mismatched.length || d.utm.none) ? "utm" : "ok";
     return { ...ad, verdict, destinations };
   });
-  const order: Record<Verdict, number> = { broken: 0, utm: 1, no_destination: 2, ok: 3 };
+  const order: Record<Verdict, number> = { broken: 0, utm: 1, no_destination: 2, catalog: 3, hosted: 4, ok: 5 };
   rows.sort((a, b) => order[a.verdict] - order[b.verdict] || (b.spend ?? 0) - (a.spend ?? 0) || a.name.localeCompare(b.name));
   const tally = (v: Verdict) => { const of = rows.filter((r) => r.verdict === v); return { ads: of.length, spend: round(of.reduce((s, r) => s + (r.spend ?? 0), 0)) }; };
   const states = [...pages.values()].map((p) => p.state);
   const summary = {
     ads: rows.length,
-    broken: tally("broken"), utm: tally("utm"), noDestination: tally("no_destination"), ok: tally("ok"),
+    broken: tally("broken"), utm: tally("utm"), noDestination: tally("no_destination"), catalog: tally("catalog"), hosted: tally("hosted"), ok: tally("ok"),
     pages: { urls: spendByUrl.size, read: states.length, ok: states.filter((s) => s === "ok").length, missing: states.filter((s) => s === "missing").length, unreachable: states.filter((s) => s === "unreachable").length, slow: states.filter((s) => s === "slow").length },
   };
   const base = {
     platform: args.platform, account_id: args.account_id, period: { since: args.since, until: args.until },
     utmTemplate: { source, params: template },
     summary,
-    scope: `Ads${args.platform === "google_ads" ? " and Performance Max asset groups" : ""} that delivered from ${args.since} to ${args.until}. Ads without delivery in the period are not read. A slow page is not counted as broken.`,
+    scope: `Ads${args.platform === "google_ads" ? " and Performance Max asset groups" : ""} that spent from ${args.since} to ${args.until}. Ads without spend in the period are not read. A slow page is not counted as broken. Catalog ads whose destination is the product page from the feed (catalog), and destinations hosted by the platform such as instant pages or app stores (hosted), are listed apart and are not problems.`,
     next: "Changing a destination or its parameters is a separate change, previewed and confirmed by the person; never change one from this result alone.",
   };
-  let kept = rows.slice(0, DESTINATIONS_MAX_ROWS);
+  let kept = rows.slice(0, limits.rows);
   const size = (xs: DestinationRow[]) => JSON.stringify({ ...base, rows: xs }).length;
-  while (kept.length && size(kept) > DESTINATIONS_MAX_CHARS) kept = kept.slice(0, Math.floor(kept.length * 0.85));
+  while (kept.length && size(kept) > limits.chars) kept = kept.slice(0, Math.floor(kept.length * 0.85));
   return { ...base, rows: kept, coverage: { ads: rows.length, shown: kept.length, leftOut: rows.length - kept.length }, warnings: [...new Set(warnings)] };
 }
 

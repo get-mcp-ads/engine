@@ -44,6 +44,7 @@ export const CHAT_ITEMS_SHOWN = 5;
 
 export const ALERT_KIND_NAMES: Record<KindAlertConfig["kind"], string> = {
   naming: "Naming audit",
+  destinations: "Destinations audit",
 };
 
 const number = (n: number) => new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 }).format(n);
@@ -115,14 +116,15 @@ export function kindPresentation(input: { kind: "triggered" | "resolved"; config
   const newCount = fresh.length ? Math.max(freshKeys.size, fresh.length) : total;
   const earlier = Math.max(0, total - newCount);
   const items = resolved ? [] : listed.slice(0, ALERT_ITEMS_SHOWN).map((f) => findingItem(f, freshKeys.has(f.key)));
-  const noun: [string, string] = ["name", "names"];
+  const naming = config.kind === "naming";
+  const noun: [string, string] = naming ? ["name", "names"] : ["issue", "issues"];
   const span = result.period ? ` from ${alertDay(result.period.since)} to ${alertDay(result.period.until)}` : "";
   const title = resolved
-    ? "Every checked name follows the naming convention"
-    : `${newCount} new ${plural(newCount, "name breaks", "names break")} the naming convention`;
+    ? naming ? "Every checked name follows the naming convention" : "No destination issue remains"
+    : naming ? `${newCount} new ${plural(newCount, "name breaks", "names break")} the naming convention` : `${newCount} new destination ${plural(newCount, "issue", "issues")}`;
   const facts: AlertFact[] = resolved
-    ? [{ label: "Names checked", value: String(result.checked ?? 0) }]
-    : [{ label: "Names to fix", value: String(total), note: `of ${result.checked ?? 0} checked` }];
+    ? [{ label: naming ? "Names checked" : "Ads checked", value: String(result.checked ?? 0) }]
+    : [{ label: naming ? "Names to fix" : "Ads with an issue", value: String(total), note: `of ${result.checked ?? 0} checked` }];
   const more = resolved ? null : moreLine(noun, newCount - items.length, earlier);
   const chatMore = resolved ? null : moreLine(noun, newCount - Math.min(items.length, CHAT_ITEMS_SHOWN), earlier);
   const firsts = [...facts.map(factLine), ...items.map((i) => `${i.title}: ${i.detail}`)].slice(0, 2);
@@ -137,8 +139,8 @@ export function kindPresentation(input: { kind: "triggered" | "resolved"; config
     items,
     more,
     status: resolved
-      ? `Nothing to fix in what delivered${span}. The audit keeps running ${config.cadence}.`
-      : `${capitalise(config.cadence)} audit of everything that delivered${span}. Only new findings send an email; reported ones stay open until fixed.`,
+      ? `Nothing to fix in ${naming ? "what" : "the ads that"} delivered${span}. The audit keeps running ${config.cadence}.`
+      : `${capitalise(config.cadence)} audit of ${naming ? "everything" : "ads"} that delivered${span}. Only new ${naming ? "findings" : "issues"} send an email; reported ones stay open until fixed.`,
     chat: { facts, lines: [...items.slice(0, CHAT_ITEMS_SHOWN).map(chatItem), ...(chatMore ? [chatMore] : [])] },
   };
 }

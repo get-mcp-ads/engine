@@ -8,6 +8,7 @@ import {
   keepOpenFindings,
   metricAlertSchema,
   platformLink,
+  type DestinationsAlertConfig,
   type NamingAlertConfig,
 } from "./alerts";
 import { alertChatMessage, kindPresentation } from "./alert-messages";
@@ -41,11 +42,16 @@ describe("Existing metric rules keep their JSON", () => {
     expect(alertConfigSchema.safeParse({ kind: "naming", name: "x", source: "meta_ads", account_id: "act_1", metric: "spend" }).success).toBe(false);
     expect(alertConfigSchema.safeParse({ kind: "naming", name: "x", source: "rtb_house", account_id: "1" }).success).toBe(false);
     expect(alertConfigSchema.safeParse({ kind: "naming", name: "x", source: "google_ads", account_id: "act_1" }).success).toBe(false);
+    expect(alertConfigSchema.safeParse({ kind: "destinations", name: "x", source: "pinterest_ads", account_id: "1" }).success).toBe(false);
+    expect(alertConfigSchema.safeParse({ kind: "destinations", name: "x", source: "meta_ads", account_id: "act_1", findings: ["utm", "utm"] }).success).toBe(false);
   });
   it("fills the naming defaults once, so a stored config parses to itself", () => {
     const parsed = alertConfigSchema.parse({ kind: "naming", name: "n", source: "snapchat_ads", account_id: "a1b2" });
     expect(alertConfigSchema.parse(JSON.parse(JSON.stringify(parsed)))).toEqual(parsed);
     expect(alertConfigSchema.parse({ kind: "naming", name: "n", source: "meta_ads", account_id: "act_1" })).toMatchObject({ cadence: "weekly", include_rewrite: false });
+    const destinations = alertConfigSchema.parse({ kind: "destinations", name: "d", source: "google_ads", account_id: "1234567890", cadence: "daily" });
+    expect(alertConfigSchema.parse(JSON.parse(JSON.stringify(destinations)))).toEqual(destinations);
+    expect(destinations).toMatchObject({ findings: ["broken", "utm"] });
   });
   it("validates channel management requests", () => {
     const id = crypto.randomUUID();
@@ -109,6 +115,31 @@ describe("Scheduled naming audits", () => {
     expect(platformLink("tiktok_ads", "7000000000000000001", "ad", "1")).toBeNull();
     expect(platformLink("meta_ads", "act_1", "ad", "5")).toBe("https://adsmanager.facebook.com/adsmanager/manage/ads?act=1&selected_ad_ids=5");
     expect(platformLink("meta_ads", "act_1", "asset_group", "5")).toBeNull();
+  });
+});
+
+describe("Scheduled destinations audits", () => {
+  const config = alertConfigSchema.parse({ kind: "destinations", name: "Landing pages", source: "google_ads", account_id: "1234567890", cadence: "daily" }) as DestinationsAlertConfig;
+  const pages = [
+    { key: "destinations:broken:ad:1", level: "ad", id: "1", name: "Search | Shoes | RSA 1", verdict: "broken", problem: "Page answers 404: https://shop.example/summer-sale", spend: 40 },
+    { key: "destinations:utm:asset_group:2", level: "asset_group", id: "2", name: "PMax | Bags", verdict: "utm", problem: "Missing utm_campaign; utm_source is ggl, expected google", spend: 10 },
+  ];
+  it("counts ads, not names, and keeps the counts per verdict", () => {
+    const result = { ...auditResult(config, { findings: pages, checked: 64, period: { since: "2026-12-04", until: "2026-12-10" }, warnings: [], checkedAt: "x", counts: { broken: 1, utm: 1, ok: 62 } }), new_entity_keys: [pages[0].key] };
+    expect(result).toMatchObject({ kind: "destinations", state: "breach", breach_count: 2, counts: { broken: 1, utm: 1, ok: 62 } });
+    const p = kindPresentation({ kind: "triggered", config, result, workspaceName: "Demo" });
+    expect(p.meta).toBe("Google Ads - Destinations audit");
+    expect(p.title).toBe("1 new destination issue");
+    expect(p.facts).toEqual([{ label: "Ads with an issue", value: "2", note: "of 64 checked" }]);
+    expect(p.more).toBe("1 more issue was reported earlier and is still open.");
+    expect(p.status).toBe("Daily audit of ads that delivered from 4 Dec to 10 Dec. Only new issues send an email; reported ones stay open until fixed.");
+    const resolved = kindPresentation({ kind: "resolved", config, result, workspaceName: "Demo" });
+    expect(resolved.title).toBe("No destination issue remains");
+    expect(resolved.facts).toEqual([{ label: "Ads checked", value: "64" }]);
+  });
+  it("summarises the findings it watches", () => {
+    const d = alertConfigSchema.parse({ kind: "destinations", name: "LP", source: "tiktok_ads", account_id: "7000000000000000001", findings: ["broken"] });
+    expect(alertSummary(d)).toBe("Ads that delivered in the last 7 days with broken landing pages · new findings only · TikTok Ads account 7000000000000000001 · weekly");
   });
 });
 

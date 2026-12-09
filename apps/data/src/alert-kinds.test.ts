@@ -88,7 +88,7 @@ describe.skipIf(!local)("Alert kinds and channels against PostgreSQL", () => {
     const options = await alertOperation(sql, env, await p(), "get_alert_options", {});
     expect(options.channels).toMatchObject({ slack: { configured: true, webhook: "https://hooks.slack.com/services/...1234" }, teams: { configured: false } });
     expect(JSON.stringify(options)).not.toContain("SecretToken");
-    expect(Object.keys(options.kinds as object)).toEqual(expect.arrayContaining(["metric", "naming"]));
+    expect(Object.keys(options.kinds as object)).toEqual(expect.arrayContaining(["metric", "naming", "destinations"]));
     const fetchMock = vi.fn(async () => new Response("ok", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     const test = crypto.randomUUID();
@@ -128,6 +128,7 @@ describe.skipIf(!local)("Alert kinds and channels against PostgreSQL", () => {
       metric: await activate({ name: "Metric cadence", account_id: "act_1", campaign_id: "10", metric: "spend", period: "today", comparison: "above", threshold: 100 }),
       daily: await activate({ kind: "naming", name: "Daily cadence", source: "meta_ads", account_id: "act_1", cadence: "daily" }),
       weekly: await activate({ kind: "naming", name: "Weekly cadence", source: "meta_ads", account_id: "act_1" }),
+      pages: await activate({ kind: "destinations", name: "Weekly pages", source: "meta_ads", account_id: "act_1" }),
     };
     const ids = Object.values(rules).map((r) => r.id);
     const run = (await alertOperation(sql, env, await p(), "manage_alert", { id: rules.daily.id, revision: rules.daily.revision, action: "run_once", request_id: crypto.randomUUID() })).run_id as string;
@@ -137,7 +138,7 @@ describe.skipIf(!local)("Alert kinds and channels against PostgreSQL", () => {
     expect(Object.fromEntries(pending.map((r) => [r.rule_id, r.n]))).toEqual(Object.fromEntries(ids.map((id) => [id, 1])));
     expect((await sql<{ id: string }>`SELECT id FROM alert_runs WHERE rule_id=${rules.daily.id} AND state='queued'`).map((r) => r.id)).toEqual([run]);
     const hours = Object.fromEntries((await sql<{ id: string; h: number }>`SELECT id::text,round(extract(epoch FROM next_run_at-now())/3600)::int AS h FROM alert_rules WHERE id = ANY(${ids}::uuid[])`).map((r) => [r.id, r.h]));
-    expect([hours[rules.metric.id], hours[rules.weekly.id]]).toEqual([1, 168]);
+    expect([hours[rules.metric.id], hours[rules.weekly.id], hours[rules.pages.id]]).toEqual([1, 168, 168]);
     expect(hours[rules.daily.id]).toBe(0);
     await sql`UPDATE alert_rules SET state='paused',next_run_at=NULL WHERE id = ANY(${ids}::uuid[])`;
   });
