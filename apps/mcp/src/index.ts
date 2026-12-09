@@ -7,7 +7,7 @@ import { serverCard } from "./server-card";
 import { CAPABILITY_INSTRUCTIONS, listedCardTool, routedName, undeclaredArguments, WORKSPACE_INSTRUCTIONS } from "./gateway";
 import { maintainRtbConnections } from "./rtb-house-tokens";
 import { CREATIVE_ROUTING_INSTRUCTIONS } from "./creative-gallery";
-import { sqlFor } from "./db";
+import { DB_BACKGROUND_DEADLINE_MS, sqlFor } from "./db";
 import { purgePluginData } from "@get-mcp-ads/db/plugin-data";
 import type { WorkspaceSql } from "@get-mcp-ads/db/workspaces";
 import { refuse } from "./errors";
@@ -453,7 +453,7 @@ async function listenStream(
 export default {
   async queue(batch: MessageBatch<unknown>, env: Env): Promise<void> {
     if (env.GMA_RELEASE_MAINTENANCE === "1") { batch.retryAll({delaySeconds:120}); return; }
-    const sql = sqlFor(env); if (!sql) { batch.retryAll(); return; }
+    const sql = sqlFor(env, DB_BACKGROUND_DEADLINE_MS); if (!sql) { batch.retryAll(); return; }
     for (const message of batch.messages) {
       try { await processLauncherMessage(sql, env, message.body as {kind: "media" | "launch"; id: string}); message.ack(); }
       catch { message.retry({delaySeconds: 30}); }
@@ -461,7 +461,7 @@ export default {
   },
   async scheduled(_event: ScheduledController, env: Env): Promise<void> {
     if (env.GMA_RELEASE_MAINTENANCE === "1") return;
-    const sql = sqlFor(env);
+    const sql = sqlFor(env, DB_BACKGROUND_DEADLINE_MS);
     if (sql) {
       await sweepLauncher(sql, env); if (_event.cron === "17 * * * *") { await maintainRtbConnections(sql, env); await sweepChangeArchive(sql, env).then((r) => { if (r.archived || r.failed) console.log(JSON.stringify({ journal: "archive", ...r })); }).catch((error) => console.warn("[client-memory] archive deferred", error instanceof Error ? error.message : String(error)));
         await purgePluginData(sql as unknown as WorkspaceSql).catch((error) => console.warn("[plugin-data] purge deferred", error instanceof Error ? error.message : String(error)));
