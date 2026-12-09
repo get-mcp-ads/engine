@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zodToJsonSchema } from "../json-schema";
+import { builtOnce, zodToJsonSchema } from "../json-schema";
 import { ensureClientMemorySchema, reasonInput, type MemoryTarget } from "@get-mcp-ads/db/client-memory";
 import {
   PLAN_LINK_LIMITS,
@@ -64,7 +64,7 @@ export const PLAN_SHEET_TOOLS = PLAN_SHEET_TOOL_NAMES.map((name) => ({
   name,
   title: name === "link_plan_sheet" ? "Link a plan sheet" : "Unlink a plan sheet",
   description: DESCRIPTIONS[name],
-  inputSchema: zodToJsonSchema(planSheetSchemas[name], { $refStrategy: "none" }) as Record<string, unknown>,
+  get inputSchema() { return builtOnce(this, () => zodToJsonSchema(planSheetSchemas[name], { $refStrategy: "none" }) as Record<string, unknown>); },
   annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
 }));
 

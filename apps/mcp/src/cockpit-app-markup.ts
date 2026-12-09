@@ -8232,6 +8232,6 @@ request("ui/initialize", {
   prepareRoute(); render(); scheduleContext(false);
 }).catch(function () { S.host.failed = true; render(); notice(t("notConnected")); });
 })();
-</script>
+</${"script"}>
 </body>
 </html>`;

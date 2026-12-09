@@ -1,6 +1,6 @@
 import { amazonReportJobs, amazonAttribution, amazonAdProduct } from "./sources/amazon_ads/workspace-reports";
 import { z } from "zod";
-import { zodToJsonSchema } from "./json-schema";
+import { builtOnce, zodToJsonSchema } from "./json-schema";
 import { calendarDate, creativePlatform } from "./creative-workspace-schema";
 import { metricDefinitions } from "./creative-metrics";
 
@@ -55,7 +55,7 @@ export type ClientProfile=z.infer<typeof clientProfile>;
 export type SavedBrief=ClientProfile & ReviewScope & {revision:number;updatedAt:string};
 export type CreateReviewInput=z.infer<typeof createReviewArgs>;
 
-const tool=(name:string,description:string,input:z.ZodTypeAny,write=false)=>({name,description,inputSchema:zodToJsonSchema(input,{$refStrategy:"none"}),annotations:{readOnlyHint:!write,destructiveHint:write&&name!=="create_creative_review",openWorldHint:name==="share_creative_review"}});
+const tool=(name:string,description:string,input:z.ZodTypeAny,write=false)=>({name,description,get inputSchema() { return builtOnce(this, () => zodToJsonSchema(input,{$refStrategy:"none"})); },annotations:{readOnlyHint:!write,destructiveHint:write&&name!=="create_creative_review",openWorldHint:name==="share_creative_review"}});
 export const REVIEW_SCHEMAS:Record<string,z.ZodType<any>>={
   get_creative_brief:reviewScope,save_creative_brief:saveBriefArgs,delete_creative_brief:deleteBriefArgs,
   create_creative_review:createReviewArgs,list_creative_reviews:reviewScope,open_creative_review:reviewIdArgs,

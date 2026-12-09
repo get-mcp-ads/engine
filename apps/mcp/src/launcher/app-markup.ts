@@ -3182,6 +3182,6 @@ rpc("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "Get MCP 
   buttons(); setSync(); scheduleContext(false); scheduleFollow();
 }).catch(function () { opened.init = true; releaseHeld(); notice("Continue reviewing and approving this proposal with the same tools in the conversation."); });
 })();
-</script>
+</${"script"}>
 </body>
 </html>`;

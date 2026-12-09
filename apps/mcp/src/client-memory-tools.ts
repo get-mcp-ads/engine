@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { appUrl } from "./urls";
-import { zodToJsonSchema } from "./json-schema";
+import { builtOnce, zodToJsonSchema } from "./json-schema";
 import {
   MEMORY_LIMITS,
   MEMORY_SECTIONS,
@@ -108,7 +108,7 @@ const DESCRIPTIONS: Record<MemoryToolName, string> = {
 export const CLIENT_MEMORY_TOOLS = (Object.keys(memorySchemas) as MemoryToolName[]).map((name) => ({
   name,
   description: DESCRIPTIONS[name],
-  inputSchema: zodToJsonSchema(memorySchemas[name], { $refStrategy: "none" }) as Record<string, unknown>,
+  get inputSchema() { return builtOnce(this, () => zodToJsonSchema(memorySchemas[name], { $refStrategy: "none" }) as Record<string, unknown>); },
   annotations: {
     readOnlyHint: name === "get_client_memory",
     destructiveHint: name !== "get_client_memory",

@@ -4,6 +4,23 @@ type Json = Record<string, unknown>;
 
 const SAFE = Number.MAX_SAFE_INTEGER;
 
+const built = new WeakMap<object, Json>();
+
+export function builtOnce(owner: object, build: () => Json): Json {
+  let json = built.get(owner);
+  if (!json) built.set(owner, (json = build()));
+  return json;
+}
+
+export function withLazyInputSchema<T extends { inputSchema?: unknown }, S extends Json>(tool: T, build: () => S): Omit<T, "inputSchema"> & { inputSchema: S } {
+  const copy: Record<string, unknown> = {};
+  for (const key of Object.keys(tool)) {
+    if (key === "inputSchema") Object.defineProperty(copy, key, { enumerable: true, configurable: true, get: () => builtOnce(copy, build) });
+    else copy[key] = (tool as Record<string, unknown>)[key];
+  }
+  return copy as Omit<T, "inputSchema"> & { inputSchema: S };
+}
+
 export function zodToJsonSchema(schema: z.ZodType, _options?: { $refStrategy?: "none" }): Json {
   return normalize(convert(schema)) as Json;
 }

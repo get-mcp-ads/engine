@@ -1,4 +1,4 @@
-import { zodToJsonSchema } from "./json-schema";
+import { builtOnce, zodToJsonSchema } from "./json-schema";
 import { sheetToolSchemas } from "@get-mcp-ads/data/sheets";
 export { sheetToolSchemas };
 const descriptions: Record<keyof typeof sheetToolSchemas, string> = {
@@ -21,7 +21,7 @@ export const SHEET_TOOLS = Object.entries(sheetToolSchemas).map(
   ([name, schema]) => ({
     name,
     description: descriptions[name as keyof typeof descriptions],
-    inputSchema: zodToJsonSchema(schema, { $refStrategy: "none" }),
+    get inputSchema() { return builtOnce(this, () => zodToJsonSchema(schema, { $refStrategy: "none" })); },
     annotations: {
       readOnlyHint: [
         "get_sheet_export_options",

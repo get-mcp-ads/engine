@@ -1,4 +1,4 @@
-import { zodToJsonSchema } from "./json-schema";
+import { builtOnce, zodToJsonSchema } from "./json-schema";
 import {
   alertToolSchemas,
   ALERT_KINDS,
@@ -75,7 +75,7 @@ export const ALERT_TOOLS = Object.entries(alertToolSchemas).map(
   ([name, schema]) => ({
     name,
     description: descriptions[name as keyof typeof descriptions],
-    inputSchema: inputSchemaOf(name, schema),
+    get inputSchema() { return builtOnce(this, () => inputSchemaOf(name, schema)); },
     annotations: {
       readOnlyHint: ["get_alert_options", "open_alert", "list_alerts"].includes(
         name,

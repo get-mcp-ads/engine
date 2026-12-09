@@ -11,6 +11,11 @@ Apps run sandboxed under a CSP and fetch nothing, so each document carries the k
 Each app's markup embeds a copy of both files at the top of its `<style>` and `<script>`.
 When you change a file here, copy the change into every app so the copies stay identical.
 
+## Writing an app's markup
+
+An app's document is a `String.raw` template. Close its script as `</${"script"}>`: a literal
+closing script tag makes the bundler ship the whole template twice (`test/worker-weight.test.ts`).
+
 ## Who owns what
 
 The host owns the text font (`--font-sans`, `styles.css.fonts`) and the colours of text and
