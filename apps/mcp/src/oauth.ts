@@ -1,4 +1,4 @@
-import { tokenWorkspaceAccess, type WorkspaceSql } from "@get-mcp-ads/db/workspaces";
+import { tokenWorkspaceAccess, type WorkspaceAccess, type WorkspaceSql } from "@get-mcp-ads/db/workspaces";
 import { sha256Hex, type Sql } from "./db";
 import type { BoundAccount, Env } from "./types";
 import { OAUTH_SCOPES, canonicalResource, ensureOAuthResourceSchema, normalizeOAuthScope, hasScope, oidcClaims, type OidcIdentity } from "@get-mcp-ads/db/oauth";
@@ -547,7 +547,16 @@ export async function authenticateBearer(
 
   const rows = (await sql`
     SELECT t.id, t.workspace_ids, to_jsonb(t)->>'all_workspaces' AS all_workspaces, t.workspace_id, t.user_id, t.org_id, t.client_id, t.tools_version, t.oauth_scope, o.created_at, o.extra_accounts, u.clerk_user_id,
-      to_jsonb(t)->>'resource' AS resource
+      to_jsonb(t)->>'resource' AS resource,
+      (SELECT coalesce(jsonb_agg(jsonb_build_object('id', w.id, 'org_id', w.org_id, 'name', w.name, 'is_default', w.is_default, 'role', m.role, 'user_id', m.user_id,
+          'permission', CASE WHEN m.role IN ('owner','admin') THEN 'write' ELSE wm.permission END) ORDER BY w.name, w.id), '[]'::jsonb)
+        FROM workspaces w
+        JOIN memberships m ON m.org_id=w.org_id AND m.user_id=t.user_id
+        LEFT JOIN workspace_memberships wm ON wm.workspace_id=w.id AND wm.user_id=m.user_id
+        WHERE w.org_id=t.org_id AND w.archived_at IS NULL
+          AND CASE WHEN (to_jsonb(t)->>'all_workspaces')='true' THEN true WHEN t.workspace_ids IS NOT NULL THEN w.id=ANY(t.workspace_ids) ELSE w.id=t.workspace_id END
+          AND (m.role IN ('owner','admin') OR wm.permission IS NOT NULL)
+      ) AS grants
     FROM mcp_tokens t
     JOIN orgs o ON o.id = t.org_id
     JOIN users u ON u.id = t.user_id
@@ -569,6 +578,7 @@ export async function authenticateBearer(
     extra_accounts: number | null;
     clerk_user_id: string;
     resource: string | null;
+    grants?: WorkspaceAccess[] | string | null;
   }[];
 
   const row = rows[0];
@@ -576,9 +586,10 @@ export async function authenticateBearer(
   const target = `${new URL(issuer(env)).origin}${new URL(request.url).pathname.replace(/\/+$/, "")}`;
   if (!resourceCovers(row.resource ?? null, target, env)) return null;
 
-  let grants;
+  let grants: WorkspaceAccess[];
   try {
-    grants = await tokenWorkspaceAccess(sql as unknown as WorkspaceSql, row);
+    const joined = typeof row.grants === "string" ? JSON.parse(row.grants) as WorkspaceAccess[] : row.grants;
+    grants = Array.isArray(joined) ? joined : await tokenWorkspaceAccess(sql as unknown as WorkspaceSql, row);
   } catch { return null; }
   if (!grants.length) return null;
   if (row.resource == null) await bindLegacyResource(sql, row.id, target, env);

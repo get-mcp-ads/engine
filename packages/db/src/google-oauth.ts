@@ -58,3 +58,36 @@ export async function reportGoogleRefreshFailure(
     console.warn("[google-oauth] reconnect marking failed", cause instanceof Error ? cause.message : String(cause));
   }
 }
+type Grant = { access_token: string; expires_in?: number };
+
+const MARGIN_MS = 5 * 60_000;
+const LIMIT = 1000;
+const tokens = new Map<string, { grant: Grant; expiresAt: number }>();
+
+async function keyOf(clientId: string, refreshToken: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${clientId}\n${refreshToken}`));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function cachedGoogleToken<T extends Grant>(clientId: string, refreshToken: string, refresh: () => Promise<T>): Promise<T> {
+  const key = await keyOf(clientId, refreshToken);
+  const known = tokens.get(key);
+  if (known && Date.now() < known.expiresAt - MARGIN_MS) {
+    return { ...known.grant, expires_in: Math.floor((known.expiresAt - Date.now()) / 1000) } as T;
+  }
+  const grant = await refresh();
+  if (typeof grant.access_token === "string" && grant.access_token) {
+    tokens.delete(key);
+    if (tokens.size >= LIMIT) tokens.delete(tokens.keys().next().value as string);
+    tokens.set(key, { grant: { ...grant }, expiresAt: Date.now() + (Number(grant.expires_in) > 0 ? Number(grant.expires_in) : 3600) * 1000 });
+  }
+  return grant;
+}
+
+export async function forgetGoogleToken(clientId: string, refreshToken: string): Promise<void> {
+  tokens.delete(await keyOf(clientId, refreshToken));
+}
+
+export function resetGoogleTokenCache(): void {
+  tokens.clear();
+}

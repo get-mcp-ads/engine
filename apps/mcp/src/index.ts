@@ -1,3 +1,4 @@
+import { afterResponse, withAfterResponse } from "./after-response";
 import { compactCatalogue, TEXT_WORKFLOWS, clientInstructions } from "./google-compatibility";
 import { handleUpload } from "./launcher/upload";
 import { handlePicker } from './launcher/media-picker';
@@ -12,7 +13,7 @@ import type { WorkspaceSql } from "@get-mcp-ads/db/workspaces";
 import { refuse } from "./errors";
 import { failureResponse } from "./failure";
 import { PLATFORM_SPECS, type PlatformKey } from "./registry";
-import { MEMORY_INSTRUCTIONS, memoryAllowed, withReportMemory } from "./client-memory-tools";
+import { MEMORY_INSTRUCTIONS, memoryAllowed, prefetchReportMemory, withReportMemory } from "./client-memory-tools";
 import { sweepChangeArchive } from "./change-archive";
 import { forChatgptPlugin, PLUGIN_HIDDEN_TOOLS } from "./plugin-policy";
 import { DIRECTORY_MEMORY_INSTRUCTIONS, directoryInstructions } from "./directory-policy";
@@ -280,15 +281,16 @@ async function executeToolCall(
 
   const started = Date.now();
   const context: GatewayContext = { ...catalog };
+  const memory = sql ? prefetchReportMemory(sql, account, name, args) : undefined;
   let result = await callTool(name, args, account, sql, env, only, client, context) as ToolResult;
   if (result.resultType === "input_required") {
     return { resultType: "input_required", ...(result.inputRequests ? { inputRequests: result.inputRequests } : {}), ...(result.requestState ? { requestState: result.requestState } : {}) };
   }
-  if (sql && !result.isError && result.content) result = await withReportMemory(sql, account, name, args, result as ToolResult & { content: unknown[] });
+  if (sql && !result.isError && result.content) result = await withReportMemory(sql, account, name, args, result as ToolResult & { content: unknown[] }, memory);
   if (!client.ui && /(?:alert|sheet_export|campaign_launch|launcher_media)/.test(name === "run_tool" ? String(args.name ?? "") : name) && !result.isError) {
     result = {...result, content:[...(result.content ?? []),{type:"text" as const,text:TEXT_WORKFLOWS}]};
   }
-  await touchToken(sql, account.tokenId);
+  await afterResponse(touchToken(sql, account.tokenId));
 
   console.log(
     JSON.stringify({
@@ -466,12 +468,12 @@ export default {
       if (_event.cron !== "17 * * * *") await sweepPlanSheets(sql, env).then((r) => { if (r.checked) console.log(JSON.stringify({ planSheets: "sweep", ...r })); })
         .catch((error) => console.warn("[plan-sheets] sweep deferred", error instanceof Error ? error.message : String(error))); }
   },
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const insecure = httpsRedirect(request, env);
     if (insecure) return insecure;
     if (env.GMA_RELEASE_MAINTENANCE === "1") return new Response("Get MCP Ads is being updated. Retry shortly.",{status:503,headers:{"Retry-After":"120","Cache-Control":"no-store"}});
     try {
-      return await handle(request, env.MCP_ISSUER || env.MCP_PUBLIC_URL ? env : { ...env, MCP_ISSUER: new URL(request.url).origin });
+      return await withAfterResponse(ctx, () => handle(request, env.MCP_ISSUER || env.MCP_PUBLIC_URL ? env : { ...env, MCP_ISSUER: new URL(request.url).origin }));
     } catch (error) {
       return failureResponse(request, error);
     }

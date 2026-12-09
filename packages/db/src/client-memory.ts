@@ -828,7 +828,7 @@ export async function readJournal(
   const account = platform ? normalizeAccount(platform, scope.accountId!) : null;
   const kinds = scope.kinds?.length ? scope.kinds : ["change", "note", "external"];
   const limit = Math.max(1, Math.min(200, scope.limit ?? 30));
-  return compose(sql)<JournalItem>`
+  const rows = await compose(sql)<JournalItem>`
     SELECT ${raw0(JOURNAL_COLUMNS)} FROM client_journal j LEFT JOIN users u ON u.id = j.actor_user_id
     WHERE j.org_id = ${scope.orgId}::uuid AND j.workspace_id = ${scope.workspaceId}::uuid AND j.deleted_at IS NULL AND NOT j.via_gateway
       AND j.kind = ANY(${kinds}::text[])
@@ -839,6 +839,13 @@ export async function readJournal(
       AND ${raw0(NOT_AUTOMATED)}
     ORDER BY j.ends_on DESC, coalesce(j.occurred_at, j.created_at) DESC, j.id
     LIMIT ${limit} OFFSET ${offset}`;
+  return rows.map((row) => (row.kind === "external" ? { ...row, summary: withoutTruncatedValues(row.summary) } : row));
+}
+
+const TRUNCATED_VALUES = / \([^(]*\{"type":"payment_amount".*…\)$/;
+
+export function withoutTruncatedValues(summary: string): string {
+  return TRUNCATED_VALUES.test(summary) ? summary.replace(TRUNCATED_VALUES, "") : summary;
 }
 
 export async function journalCounts(
@@ -1060,7 +1067,7 @@ export function reportContext(all: MemoryEntry[], journal: JournalItem[], period
     data: {
       objective: key.filter((e) => e.section === "objective").map((e) => e.text),
       rules: key.filter((e) => e.section === "rules").map((e) => e.text),
-      ...(targets.length ? { targets } : {}),
+      ...(targets.length ? { targets: targets.map(({ text, ...target }) => (key.some((e) => e.section === "objective" && e.text === text) ? target : { ...target, text })) } : {}),
       journal: notes.map((item) => ({ kind: item.kind, starts_on: item.starts_on, ends_on: item.ends_on, summary: item.summary, reason: item.reason, actor: item.actor, platform: item.platform })),
       more: journal.length > notes.length,
     },

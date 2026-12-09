@@ -1183,40 +1183,40 @@ Age/gender dimensions route automatically to AUDIENCE reports via tiktok_get_aud
         const warnings: string[] = [];
 
         const campaignFiltering = campaignId ? { campaign_ids: [campaignId] } : undefined;
-        const campaignsAttempt = await fetchOptional(client, "campaign delivery status", "/campaign/get/", {
-          advertiser_id: advertiserId,
-          page_size: limit,
-          fields: ["campaign_id", "campaign_name", "operation_status", "objective_type", "budget", "budget_mode", "create_time", "modify_time"],
-          filtering: campaignFiltering,
-        });
-        if (!campaignsAttempt.ok && campaignsAttempt.warning) warnings.push(campaignsAttempt.warning);
-        const campaigns = campaignsAttempt.ok ? getDataList(campaignsAttempt.data) : [];
-
         const adgroupFiltering = compactObject({
           campaign_ids: campaignId ? [campaignId] : undefined,
           adgroup_ids: adgroupId ? [adgroupId] : undefined,
         });
-        const adgroupsAttempt = await fetchOptional(client, "ad group delivery status", "/adgroup/get/", {
-          advertiser_id: advertiserId,
-          page_size: limit,
-          fields: ["adgroup_id", "adgroup_name", "campaign_id", "operation_status", "optimization_goal", "billing_event", "budget", "budget_mode", "schedule_start_time", "schedule_end_time"],
-          ...(Object.keys(adgroupFiltering).length > 0 && { filtering: adgroupFiltering }),
-        });
-        if (!adgroupsAttempt.ok && adgroupsAttempt.warning) warnings.push(adgroupsAttempt.warning);
-        const adgroups = adgroupsAttempt.ok ? getDataList(adgroupsAttempt.data) : [];
-
         const adsFiltering = compactObject({
           campaign_ids: campaignId ? [campaignId] : undefined,
           adgroup_ids: adgroupId ? [adgroupId] : undefined,
         });
-        const adsAttempt = includeAds
-          ? await fetchOptional(client, "ad delivery status", "/ad/get/", {
+        const [campaignsAttempt, adgroupsAttempt, adsAttempt] = await Promise.all([
+          fetchOptional(client, "campaign delivery status", "/campaign/get/", {
             advertiser_id: advertiserId,
             page_size: limit,
-            fields: ["ad_id", "ad_name", "adgroup_id", "campaign_id", "operation_status", "creative_type", "modify_time"],
-            ...(Object.keys(adsFiltering).length > 0 && { filtering: adsFiltering }),
-          })
-          : undefined;
+            fields: ["campaign_id", "campaign_name", "operation_status", "objective_type", "budget", "budget_mode", "create_time", "modify_time"],
+            filtering: campaignFiltering,
+          }),
+          fetchOptional(client, "ad group delivery status", "/adgroup/get/", {
+            advertiser_id: advertiserId,
+            page_size: limit,
+            fields: ["adgroup_id", "adgroup_name", "campaign_id", "operation_status", "optimization_goal", "billing_event", "budget", "budget_mode", "schedule_start_time", "schedule_end_time"],
+            ...(Object.keys(adgroupFiltering).length > 0 && { filtering: adgroupFiltering }),
+          }),
+          includeAds
+            ? fetchOptional(client, "ad delivery status", "/ad/get/", {
+              advertiser_id: advertiserId,
+              page_size: limit,
+              fields: ["ad_id", "ad_name", "adgroup_id", "campaign_id", "operation_status", "creative_type", "modify_time"],
+              ...(Object.keys(adsFiltering).length > 0 && { filtering: adsFiltering }),
+            })
+            : Promise.resolve(undefined),
+        ]);
+        if (!campaignsAttempt.ok && campaignsAttempt.warning) warnings.push(campaignsAttempt.warning);
+        const campaigns = campaignsAttempt.ok ? getDataList(campaignsAttempt.data) : [];
+        if (!adgroupsAttempt.ok && adgroupsAttempt.warning) warnings.push(adgroupsAttempt.warning);
+        const adgroups = adgroupsAttempt.ok ? getDataList(adgroupsAttempt.data) : [];
         if (adsAttempt && !adsAttempt.ok && adsAttempt.warning) warnings.push(adsAttempt.warning);
         const ads = adsAttempt?.ok ? getDataList(adsAttempt.data) : [];
 

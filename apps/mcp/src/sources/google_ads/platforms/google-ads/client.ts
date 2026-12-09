@@ -1,4 +1,4 @@
-import { reportGoogleRefreshFailure, type GoogleRefreshFailureHook } from "@get-mcp-ads/db/google-oauth";
+import { cachedGoogleToken, forgetGoogleToken, reportGoogleRefreshFailure, type GoogleRefreshFailureHook } from "@get-mcp-ads/db/google-oauth";
 import { accountIsSelected, normalizeAccountId } from "../../../../account-scope";
 
 import {
@@ -61,6 +61,8 @@ export interface GoogleAdsClientConfig {
   onRefreshFailure?: GoogleRefreshFailureHook;
 }
 
+const REFRESH_FAILURES = new WeakSet<Error>();
+
 export class GoogleAdsClient {
   private developerToken: string;
   private clientId: string;
@@ -83,6 +85,10 @@ export class GoogleAdsClient {
   }
 
   private async refreshAccessToken(): Promise<GoogleAdsRefreshTokenResponse> {
+    return cachedGoogleToken(this.clientId, this.refreshToken, () => this.requestAccessToken());
+  }
+
+  private async requestAccessToken(): Promise<GoogleAdsRefreshTokenResponse> {
     const response = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: {
@@ -99,11 +105,13 @@ export class GoogleAdsClient {
     if (!response.ok) {
       const errBody = await response.json().catch(() => ({})) as Record<string, string>;
       await reportGoogleRefreshFailure(this.config.onRefreshFailure, errBody);
-      throw new GoogleAdsApiException(
+      const failure = new GoogleAdsApiException(
         errBody.error_description || errBody.error || "Failed to refresh token",
         response.status,
         errBody.error
       );
+      REFRESH_FAILURES.add(failure);
+      throw failure;
     }
 
     return response.json() as Promise<GoogleAdsRefreshTokenResponse>;
@@ -134,6 +142,23 @@ export class GoogleAdsClient {
   }
 
   private async request<T>(
+    url: string,
+    options: RequestInit = {},
+    beforeAttempt?: () => Promise<void>,
+    deadlineAtMs?: number
+  ): Promise<T> {
+    try {
+      return await this.requestOnce<T>(url, options, beforeAttempt, deadlineAtMs);
+    } catch (error) {
+      if (!(error instanceof GoogleAdsApiException) || error.code !== 401 || REFRESH_FAILURES.has(error)) throw error;
+      await forgetGoogleToken(this.clientId, this.refreshToken);
+      this.accessToken = "";
+      this.tokenExpiresAt = 0;
+      return this.requestOnce<T>(url, options, beforeAttempt, deadlineAtMs);
+    }
+  }
+
+  private async requestOnce<T>(
     url: string,
     options: RequestInit = {},
     beforeAttempt?: () => Promise<void>,

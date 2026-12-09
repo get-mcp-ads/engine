@@ -12,17 +12,20 @@ import { type PlatformKey } from "./registry";
 import { gatewayCatalogue } from "./gateway";
 import type { Env } from "./types";
 import { ALERT_TOOLS } from "./alert-tools";
+import GENERATED from "./generated/catalogue-version.json";
 
 let cached: string | null = null;
 
 export function catalogueVersion(): string {
-  if (cached !== null) return cached;
+  return (cached ??= (GENERATED as { version?: string }).version || computeCatalogueVersion());
+}
+
+export function computeCatalogueVersion(): string {
   const surface = [...gatewayCatalogue(), ...ALERT_TOOLS.map(tool => ({ ...tool, platform: "gateway", outputSchema: RESULT_SCHEMA }))]
     .map((tool) => `${tool.platform}\u0000${tool.name}\u0000${tool.description}\u0000${JSON.stringify([tool.inputSchema, tool.annotations, tool.outputSchema])}`)
     .sort()
     .join("\u0001");
-  cached = fingerprint(`${surface}|${creativeAppUri()}|${businessAppUri()}|${sheetAppUri()}|${dailyTrendsAppUri()}|${mediaPlanAppUri()}|${launcherAppUri()}|${SOURCE_APP_RESOURCE.uri}`);
-  return cached;
+  return fingerprint(`${surface}|${creativeAppUri()}|${businessAppUri()}|${sheetAppUri()}|${dailyTrendsAppUri()}|${mediaPlanAppUri()}|${launcherAppUri()}|${SOURCE_APP_RESOURCE.uri}`);
 }
 
 export function toolsVersion(plan: Plan, connected: PlatformKey[], only?: PlatformKey, env: Env = {}): string {

@@ -29,7 +29,7 @@ import type { WorkspaceSql } from "@get-mcp-ads/db/workspaces";
 import { PLANS } from "@get-mcp-ads/db/plans";
 import type { Sql } from "./db";
 import type { BoundAccount, Env } from "./types";
-import { allTools, PLATFORM_SPECS } from "./registry";
+import { PLATFORM_SPECS, toolDescriptor } from "./registry";
 import { planLinkView, planLinksOf } from "./plan-sheets/view";
 
 export const MEMORY_INSTRUCTIONS =
@@ -335,15 +335,19 @@ type InventoryWorkspace = { id: string; connections: { platform: string; account
 export async function inventoryMemory(sql: Sql, account: BoundAccount, workspaces: InventoryWorkspace[], only?: string) {
   if (!memoryAllowed(account.plan) || !workspaces.length) return new Map<string, unknown>();
   if (!(await ensureClientMemorySchema(db(sql)))) return new Map<string, unknown>();
-  const entries = withinMonths(await listEntries(db(sql), { orgId: account.orgId, workspaceId: workspaces[0].id, workspaceIds: workspaces.map((w) => w.id), ...(only ? { onlyPlatform: only } : {}) }), null);
-  const sheets = only ? [] : await planLinksOf(db(sql), account.orgId, workspaces.map((w) => w.id));
+  const [listed, sheets] = await Promise.all([
+    listEntries(db(sql), { orgId: account.orgId, workspaceId: workspaces[0].id, workspaceIds: workspaces.map((w) => w.id), ...(only ? { onlyPlatform: only } : {}) }),
+    only ? Promise.resolve([]) : planLinksOf(db(sql), account.orgId, workspaces.map((w) => w.id)),
+  ]);
+  const entries = withinMonths(listed, null);
   const total = entries.reduce((n, e) => n + e.text.length, 0);
   const trimmed = total > 6000;
   const out = new Map<string, unknown>();
   for (const workspace of workspaces) {
     const own = entries.filter((e) => e.workspace_id === workspace.id && (!trimmed || e.section === "objective" || e.section === "rules"));
-    const fiches = memoryFiches(own).map((f) => ({ scope: f.scope, chars: f.chars, limit: f.limit, lines: f.lines.map((l) => ({ id: l.id, section: l.section, text: l.text, ...(l.rule ? { enforced: true } : {}), ...(l.target ? { target: l.target } : {}), ...(l.stale ? { stale: true } : {}), ...(l.plan_link_id ? { plan_link_id: l.plan_link_id } : {}) })) }));
     const targets = ficheTargets(own);
+    const resolved = new Set(targets.map((t) => (t as { id?: string }).id));
+    const fiches = memoryFiches(own).map((f) => ({ scope: f.scope, chars: f.chars, limit: f.limit, lines: f.lines.map((l) => ({ id: l.id, section: l.section, text: l.text, ...(l.rule ? { enforced: true } : {}), ...(l.target && !resolved.has(l.id) ? { target: l.target } : {}), ...(l.stale ? { stale: true } : {}), ...(l.plan_link_id ? { plan_link_id: l.plan_link_id } : {}) })) }));
     const linked = sheets.filter((link) => link.workspace_id === workspace.id).map((link) => ({ id: link.id, file: link.file_name, status: link.status, targets: link.targets, last_checked_at: link.last_checked_at, ...(link.error_message ? { error: link.error_message } : {}) }));
     out.set(workspace.id, {
       fiches,
@@ -411,7 +415,33 @@ const LISTINGS = /_(get_campaigns|get_adsets|get_adgroups|get_ad_groups)$/;
 
 type ToolAnswer = { content: unknown[]; isError?: boolean; structuredContent?: Record<string, unknown>; _meta?: Record<string, unknown> };
 
-export async function withReportMemory<T extends ToolAnswer>(sql: Sql, account: BoundAccount, name: string, args: Record<string, unknown>, result: T): Promise<T> {
+export type ReportMemoryPrefetch = { key: string; memory: ReturnType<typeof reportMemory> };
+
+const reportMemoryKey = (workspaceId: string, platform: string, accountId: string, period: { since: string; until: string } | null) =>
+  JSON.stringify([workspaceId, platform, accountId, period?.since ?? null, period?.until ?? null]);
+
+export function prefetchReportMemory(sql: Sql, account: BoundAccount, name: string, args: Record<string, unknown>): ReportMemoryPrefetch | undefined {
+  try {
+    if (!memoryAllowed(account.plan)) return undefined;
+    const tool = name === "run_tool" ? String(args.name ?? "") : name;
+    const input = name === "run_tool" ? ((args.arguments ?? {}) as Record<string, unknown>) : args;
+    const descriptor = toolDescriptor(tool);
+    if (!descriptor || descriptor.write) return undefined;
+    const accountId = input[PLATFORM_SPECS[descriptor.platform].accountParam];
+    if (typeof accountId !== "string" && typeof accountId !== "number") return undefined;
+    const period = reportPeriod(input);
+    if (!period && !LISTINGS.test(tool)) return undefined;
+    const workspaceId = typeof args.workspace_id === "string" ? args.workspace_id : account.workspaceId;
+    if (!workspaceId || (account.workspaces && !account.workspaces.some((w) => w.id === workspaceId))) return undefined;
+    const memory = reportMemory(sql, account, workspaceId, descriptor.platform, String(accountId), period);
+    memory.catch(() => undefined);
+    return { key: reportMemoryKey(workspaceId, descriptor.platform, String(accountId), period), memory };
+  } catch {
+    return undefined;
+  }
+}
+
+export async function withReportMemory<T extends ToolAnswer>(sql: Sql, account: BoundAccount, name: string, args: Record<string, unknown>, result: T, prefetched?: ReportMemoryPrefetch): Promise<T> {
   try {
     if (result.isError || !memoryAllowed(account.plan)) return result;
     const tool = name === "run_tool" ? String(args.name ?? "") : name;
@@ -428,7 +458,7 @@ export async function withReportMemory<T extends ToolAnswer>(sql: Sql, account: 
       platform = typeof input.platform === "string" ? input.platform : undefined;
       accountId = input.account_id;
     } else {
-      const descriptor = allTools().find((t) => t.name === tool);
+      const descriptor = toolDescriptor(tool);
       if (!descriptor || descriptor.write) return result;
       platform = descriptor.platform;
       accountId = input[PLATFORM_SPECS[descriptor.platform].accountParam];
@@ -438,7 +468,7 @@ export async function withReportMemory<T extends ToolAnswer>(sql: Sql, account: 
     if (!period && !LISTINGS.test(tool)) return result;
     const scope = result._meta?.["getmcpads/workspace"] as { id?: string } | undefined;
     const workspaceId = scope?.id ?? account.workspaceId ?? account.orgId;
-    const memory = await reportMemory(sql, account, workspaceId, platform, String(accountId), period);
+    const memory = await (prefetched && prefetched.key === reportMemoryKey(workspaceId, platform, String(accountId), period) ? prefetched.memory : reportMemory(sql, account, workspaceId, platform, String(accountId), period));
     if (!memory) return result;
     return {
       ...result,

@@ -154,6 +154,28 @@ function short(value: unknown, max = 60): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
+function minorUnits(currency: string): number {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
+export function metaValue(value: unknown, key: string): string {
+  if (value === undefined || value === null || value === "") return "none";
+  if (typeof value !== "object" || Array.isArray(value)) return short(value);
+  const v = value as Record<string, unknown>;
+  const inner = v[key] ?? v.value;
+  const unit = typeof v.additional_value === "string" && v.additional_value.trim() ? ` ${v.additional_value.trim().toLowerCase()}` : "";
+  if (v.type === "payment_amount" && typeof v.currency === "string" && /^[A-Za-z]{3}$/.test(v.currency) && typeof inner === "number" && Number.isFinite(inner)) {
+    const digits = minorUnits(v.currency.toUpperCase());
+    return `${(inner / 10 ** digits).toFixed(digits)} ${v.currency.toUpperCase()}${unit}`;
+  }
+  if (inner !== undefined && inner !== null && typeof inner !== "object") return `${short(inner)}${unit}`;
+  return short(value);
+}
+
 export function metaChanges(payload: Record<string, unknown>): ExternalChange[] {
   const activities = Array.isArray(payload.activities) ? (payload.activities as Record<string, unknown>[]) : [];
   return activities.flatMap((a) => {
@@ -164,7 +186,7 @@ export function metaChanges(payload: Record<string, unknown>): ExternalChange[] 
     if (typeof a.extra_data === "string" && a.extra_data) {
       try {
         const extra = JSON.parse(a.extra_data) as { old_value?: unknown; new_value?: unknown };
-        if (extra.old_value !== undefined || extra.new_value !== undefined) detail = ` (${short(extra.old_value ?? "none")} → ${short(extra.new_value ?? "none")})`;
+        if (extra.old_value !== undefined || extra.new_value !== undefined) detail = ` (${metaValue(extra.old_value, "old_value")} → ${metaValue(extra.new_value, "new_value")})`;
       } catch { /* free text, left out */ }
     }
     const name = typeof a.object_name === "string" && a.object_name ? a.object_name : null;

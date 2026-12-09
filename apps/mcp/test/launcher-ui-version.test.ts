@@ -9,7 +9,7 @@ vi.mock("../src/launcher/app", () => ({ launcherAppUri: () => versions.launcher 
 
 async function deploymentVersion() {
   vi.resetModules();
-  return (await import("../src/tools-version")).catalogueVersion();
+  return (await import("../src/tools-version")).computeCatalogueVersion();
 }
 afterEach(() => { versions.picker = "picker-v1"; versions.launcher = "launcher-v1"; });
 

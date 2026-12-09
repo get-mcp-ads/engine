@@ -101,7 +101,17 @@ export type CockpitArgs = { workspace_id?: string; view?: CockpitRoute; period?:
 
 export async function cockpitSnapshot(sql: Sql | null, account: BoundAccount, inventory: InventoryWorkspace[], args: CockpitArgs = {}, mode: "cockpit" | "panel" = "cockpit", modelTools: Set<string> | null = null, env: UrlEnv = {}) {
   const opens = (tool: string) => !modelTools || modelTools.has(tool);
-  const settings: PluginSettings = await readPluginSettings(sql, account);
+  const [settings, alertsEntitled, member, managesSources, usage] = await Promise.all([
+    readPluginSettings(sql, account) as Promise<PluginSettings>,
+    sql && !account.dev ? safe("alerts entitlement", false, () => canUseAlerts(sql, account)) : Promise.resolve(false),
+    account.dev ? Promise.resolve({ role: "owner" as string | null, name: null as string | null }) : sql ? safe("role", { role: null as string | null, name: null as string | null }, async () => {
+      const rows = await sql`SELECT m.role, u.name FROM memberships m JOIN users u ON u.id = m.user_id
+      WHERE m.org_id::text = ${account.orgId} AND m.user_id::text = ${account.userId} LIMIT 1` as { role: string; name: string | null }[];
+      return { role: rows[0]?.role ?? null, name: rows[0]?.name ?? null };
+    }) : Promise.resolve({ role: null as string | null, name: null as string | null }),
+    account.dev ? Promise.resolve(true) : sql ? safe("source scope", false, async () => (await sourceScope(sql, account)).manage) : Promise.resolve(false),
+    sql && !account.dev ? safe("usage", null, () => usageSummary(sql, account.orgId, account.plan as Plan, account.orgCreatedAt)) : Promise.resolve(null),
+  ]);
   const workspaces = inventory.map((w) => ({
     id: w.id,
     name: w.name,
@@ -128,16 +138,8 @@ export async function cockpitSnapshot(sql: Sql | null, account: BoundAccount, in
   const plan = PLANS[account.plan];
   const reach = reachability(inventory);
 
-  const alertsEntitled = sql && !account.dev ? await safe("alerts entitlement", false, () => canUseAlerts(sql, account)) : false;
-  const member = account.dev ? { role: "owner", name: null } : sql ? await safe("role", { role: null as string | null, name: null as string | null }, async () => {
-    const rows = await sql`SELECT m.role, u.name FROM memberships m JOIN users u ON u.id = m.user_id
-      WHERE m.org_id::text = ${account.orgId} AND m.user_id::text = ${account.userId} LIMIT 1` as { role: string; name: string | null }[];
-    return { role: rows[0]?.role ?? null, name: rows[0]?.name ?? null };
-  }) : { role: null, name: null };
   const role = member.role;
   const firstName = member.name?.trim().split(/\s+/)[0]?.slice(0, 40) || null;
-  const managesSources = account.dev ? true : sql ? await safe("source scope", false, async () => (await sourceScope(sql, account)).manage) : false;
-  const usage = sql && !account.dev ? await safe("usage", null, () => usageSummary(sql, account.orgId, account.plan as Plan, account.orgCreatedAt)) : null;
   const unavailable: string[] = [];
   const [alerts, automations, launches, exports, reviews] = await Promise.all([
     alertsEntitled && sql ? safe("alerts", { active: 0, activeByWorkspace: {} as Record<string, number>, rules: [] as Row[], recent: [] as Row[] }, () => recentAlerts(sql, account, scope, selected, env), unavailable) : Promise.resolve({ active: 0, activeByWorkspace: {} as Record<string, number>, rules: [] as Row[], recent: [] as Row[] }),
@@ -338,18 +340,17 @@ async function recentExports(sql: Sql, account: BoundAccount, scope: string[], s
 
 async function recentReviews(sql: Sql, account: BoundAccount, scope: string[], selected: string | null = null) {
   const d = depthFor(selected);
-  const business = await sql`SELECT * FROM (
+  const [business, creative] = await Promise.all([sql`SELECT * FROM (
       SELECT id, workspace_id, report, created_at, row_number() OVER (PARTITION BY workspace_id ORDER BY created_at DESC) AS n FROM business_reviews
       WHERE org_id::text = ${account.orgId} AND clerk_user_id = ${account.clerkUserId} AND workspace_id::text = ANY(${scope}::text[]) AND deleted_at IS NULL
     ) ranked
     WHERE n <= CASE WHEN workspace_id::text = ${d.selected} THEN ${d.deep}::int ELSE ${d.other}::int END
-    ORDER BY created_at DESC LIMIT ${DEPTH.total}` as Row[];
-  const creative = await sql`SELECT * FROM (
+    ORDER BY created_at DESC LIMIT ${DEPTH.total}` as Promise<Row[]>, sql`SELECT * FROM (
       SELECT id, workspace_id, platform, account_id, report, created_at, row_number() OVER (PARTITION BY workspace_id ORDER BY created_at DESC) AS n FROM creative_reviews
       WHERE org_id::text = ${account.orgId} AND clerk_user_id = ${account.clerkUserId} AND workspace_id::text = ANY(${scope}::text[]) AND deleted_at IS NULL
     ) ranked
     WHERE n <= CASE WHEN workspace_id::text = ${d.selected} THEN ${d.deep}::int ELSE ${d.other}::int END
-    ORDER BY created_at DESC LIMIT ${DEPTH.total}` as Row[];
+    ORDER BY created_at DESC LIMIT ${DEPTH.total}` as Promise<Row[]>]);
   const period = (report: Row) => {
     const p = (report.period ?? {}) as Row;
     return typeof p.since === "string" && typeof p.until === "string" ? { since: p.since, until: p.until } : null;

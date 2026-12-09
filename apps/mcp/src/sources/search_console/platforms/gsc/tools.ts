@@ -1,3 +1,4 @@
+import { forgetGoogleToken } from "@get-mcp-ads/db/google-oauth";
 import type { GoogleRefreshFailureHook } from "@get-mcp-ads/db/google-oauth";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -178,7 +179,12 @@ class AuthenticatedGSCClient {
   }
 
   async get(): Promise<GSCClient> {
-    return new GSCClient(await this.ensureAccessToken(), this.config.allowedAccountIds);
+    return new GSCClient(await this.ensureAccessToken(), this.config.allowedAccountIds, async () => {
+      if (this.config.refreshToken && this.config.clientId) await forgetGoogleToken(this.config.clientId, this.config.refreshToken);
+      this.accessToken = undefined;
+      this.tokenExpiresAt = 0;
+      return this.ensureAccessToken();
+    });
   }
 }
 

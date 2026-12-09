@@ -1,4 +1,4 @@
-import { reportGoogleRefreshFailure, type GoogleRefreshFailureHook } from "@get-mcp-ads/db/google-oauth";
+import { cachedGoogleToken, forgetGoogleToken, reportGoogleRefreshFailure, type GoogleRefreshFailureHook } from "@get-mcp-ads/db/google-oauth";
 import { accountIsSelected } from "../../../../account-scope";
 
 import {
@@ -60,6 +60,8 @@ export type GA4PropertySetting =
   | "reportingIdentitySettings"
   | "userProvidedDataSettings";
 
+const REFRESH_FAILURES = new WeakSet<Error>();
+
 export class GA4Client {
   private accessToken = "";
   private tokenExpiresAt = 0;
@@ -76,6 +78,12 @@ export class GA4Client {
   }
 
   private async refreshAccessToken(): Promise<void> {
+    const data = await cachedGoogleToken(this.clientId, this.refreshToken, () => this.requestAccessToken());
+    this.accessToken = data.access_token;
+    this.tokenExpiresAt = Date.now() + ((data.expires_in ?? 3600) - 60) * 1000;
+  }
+
+  private async requestAccessToken(): Promise<{ access_token: string; expires_in: number }> {
     logger.debug("ga4", "Refreshing access token");
 
     const response = await fetch(GOOGLE_OAUTH_TOKEN_URL, {
@@ -95,17 +103,18 @@ export class GA4Client {
       const error = await response.json().catch(() => ({})) as Record<string, string>;
       logger.error("ga4", "Token refresh failed", { status: response.status, error });
       await reportGoogleRefreshFailure(this.config.onRefreshFailure, error);
-      throw new GA4ApiException(
+      const failure = new GA4ApiException(
         error.error_description || error.error || "Failed to refresh token",
         response.status,
         error.error
       );
+      REFRESH_FAILURES.add(failure);
+      throw failure;
     }
 
     const data = await response.json() as { access_token: string; expires_in: number };
-    this.accessToken = data.access_token;
-    this.tokenExpiresAt = Date.now() + (data.expires_in - 60) * 1000;
     logger.debug("ga4", "Access token refreshed successfully");
+    return data;
   }
 
   private async ensureValidToken(): Promise<void> {
@@ -115,6 +124,18 @@ export class GA4Client {
   }
 
   private async request<T>(url: string, options: RequestInit = {}): Promise<T> {
+    try {
+      return await this.requestOnce<T>(url, options);
+    } catch (error) {
+      if (!(error instanceof GA4ApiException) || error.code !== 401 || REFRESH_FAILURES.has(error)) throw error;
+      await forgetGoogleToken(this.clientId, this.refreshToken);
+      this.accessToken = "";
+      this.tokenExpiresAt = 0;
+      return this.requestOnce<T>(url, options);
+    }
+  }
+
+  private async requestOnce<T>(url: string, options: RequestInit = {}): Promise<T> {
     await this.ensureValidToken();
 
     const controller = new AbortController();

@@ -1,3 +1,4 @@
+import { afterResponse } from "./after-response";
 import { pooledRateScope, sourceUsageScope } from "@get-mcp-ads/db/rate-policy";
 import type { Sql } from "./db";
 import { estimatedCost, windowStart } from "./limits";
@@ -36,12 +37,10 @@ export async function reserveRate(
   _options: { tenantExempt?: boolean } = {},
 ): Promise<RateResult> {
   const cost = estimatedCost(tool);
-  for (const scope of [pooledRateScope(orgId), sourceUsageScope(orgId, platform)]) {
-    await sql`
+  await afterResponse(Promise.all([pooledRateScope(orgId), sourceUsageScope(orgId, platform)].map((scope) => sql`
       INSERT INTO rate_windows (scope, window_start, units)
       VALUES (${scope}, ${windowStart("hour", now)}, ${cost})
       ON CONFLICT (scope, window_start) DO UPDATE SET units = rate_windows.units + ${cost}
-    `.catch(() => undefined);
-  }
+    `.catch(() => undefined))));
   return { ok: true };
 }
