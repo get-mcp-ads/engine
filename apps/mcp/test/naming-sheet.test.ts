@@ -57,6 +57,17 @@ describe("the naming audit in a Google Sheet", () => {
     expect(out.next).toContain(NAMING_SHEET_READ_TOOL);
   });
 
+  it("writes every name read, not the 400 rows the conversation gets", async () => {
+    const d = data();
+    const many = vi.fn(async (tool: string) => tool === "meta_get_insights" ? { data: Array.from({ length: 900 }, (_, i) => ({
+      campaign_id: `c${i}`, campaign_name: `Winter Sale UK special edition number ${i} with a very long name for the sheet`, spend: String(1000 - i),
+    })) } : { data: [] });
+    const out = parse(await callNamingSheet(NAMING_SHEET_EXPORT_TOOL, exportArgs, deps(d.env, many)));
+    expect(d.sent[1].tabs[0].rows).toHaveLength(900);
+    expect(out.coverage).toMatchObject({ names: 900, shown: 900, leftOut: 0 });
+    expect(Object.fromEntries(d.sent[1].about)).not.toHaveProperty("Shown");
+  });
+
   it("spends nothing when Google Sheets is not linked, and says where to link it", async () => {
     const d = data({ check: { error: { code: "GOOGLE_SHEETS_NOT_CONNECTED", message: "" } } });
     const call = vi.fn();

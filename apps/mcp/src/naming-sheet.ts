@@ -77,6 +77,8 @@ const note = (r: NameRow) => {
 };
 const ready = (r: NameRow) => r.verdict === "rewrite" || (r.verdict === "fix" && r.suggestion?.state === "ready");
 
+export const SHEET_LIMITS = { rows: Number.MAX_SAFE_INTEGER, chars: Number.MAX_SAFE_INTEGER };
+
 export function sheetTabs(result: Awaited<ReturnType<typeof checkNames>>): SheetTab[] {
   const withSpend = result.period !== null;
   const templates = result.convention.templates as Record<string, string>;
@@ -218,7 +220,7 @@ export async function callNamingSheet(name: string, raw: Record<string, unknown>
     if (!checked) return unavailable();
     if (checked.error || !checked.data) return dataRefusal(checked.error ?? { code: "SHEET_REQUEST_FAILED", message: "" }, await link());
     let result: Awaited<ReturnType<typeof checkNames>>;
-    try { result = await checkNames(deps.call, names, deps.saved); }
+    try { result = await checkNames(deps.call, names, deps.saved, SHEET_LIMITS); }
     catch (error) { if (error instanceof NamesError) return bad(error.message); throw error; }
     const tabs = sheetTabs(result);
     if (!tabs.length) return bad(`No names were read on this account${result.warnings.length ? `: ${result.warnings.join(" ")}` : "."} No sheet was made.`);
