@@ -13,6 +13,7 @@ import { registerPinterestWrites } from "./pinterest-writes";
 import { registerXAdsReads } from "./sources/x_ads/tools";
 import { registerRtbReads } from "./sources/rtb_house/tools";
 import { registerAdjustReads } from "./sources/adjust/tools";
+import { registerAppsFlyerReads } from "./sources/appsflyer/tools";
 import { registerShopifyReads, type ShopifyConfig } from "./sources/shopify/tools";
 import { registerTikTokExtendedWrites } from "./tiktok-writes";
 import { z } from "zod";
@@ -80,6 +81,7 @@ export type PlatformKey =
   | "x_ads"
   | "rtb_house"
   | "adjust"
+  | "appsflyer"
   | "shopify"
   | "search_console"
   | "ga4"
@@ -108,6 +110,7 @@ export const PLATFORM_SPECS: Record<PlatformKey, PlatformSpec> = {
   x_ads: { prefix: "x_ads_", accountParam: "account_id", register: (s, c) => registerXAdsReads(s, c) },
   rtb_house: { prefix: "rtb_house_", accountParam: "advertiserId", register: (s, c) => registerRtbReads(s, c) },
   adjust: { prefix: "adjust_", accountParam: "appToken", register: (s, c) => registerAdjustReads(s, c) },
+  appsflyer: { prefix: "appsflyer_", accountParam: "appId", register: (s, c) => registerAppsFlyerReads(s, c) },
   shopify: { prefix: "shopify_", accountParam: "shop", register: (s, c) => registerShopifyReads(s, c as ShopifyConfig) },
   search_console: {
     prefix: "gsc_",
@@ -212,6 +215,7 @@ const PLACEHOLDER: Record<PlatformKey, unknown> = {
   x_ads: { accessToken: "x", allowedAccountIds: [], scope: "ads.read ads.write offline.access" },
   rtb_house: { accessToken: "x" },
   adjust: { accessToken: "x", allowedAppTokens: [], environment: "production" },
+  appsflyer: { accessToken: "x", allowedAppIds: [] },
   shopify: { shop: "example.myshopify.com", accessToken: "x" },
   search_console: { clientId: "x", clientSecret: "x", refreshToken: "x" },
   ga4: { clientId: "x", clientSecret: "x", refreshToken: "x" },

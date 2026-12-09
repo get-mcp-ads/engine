@@ -1,6 +1,6 @@
 export type RenameLevel = "account" | "campaign" | "ad_group" | "ad";
 export type RenameSource =
-  | "openai_ads" | "linkedin_ads" | "bing_ads" | "amazon_ads" | "apple_ads" | "x_ads" | "rtb_house" | "adjust" | "shopify"
+  | "openai_ads" | "linkedin_ads" | "bing_ads" | "amazon_ads" | "apple_ads" | "x_ads" | "rtb_house" | "adjust" | "appsflyer" | "shopify"
   | "search_console" | "ga4" | "google_ads" | "meta_ads" | "tiktok_ads" | "reddit_ads" | "snapchat_ads" | "pinterest_ads";
 
 export type RenameEntry = {
@@ -94,7 +94,7 @@ export const RENAME_MATRIX: Partial<Record<RenameSource, RenameEntry[]>> = {
   })),
 };
 
-export const RENAME_NOT_APPLICABLE: RenameSource[] = ["ga4", "search_console", "adjust", "shopify"];
+export const RENAME_NOT_APPLICABLE: RenameSource[] = ["ga4", "search_console", "adjust", "appsflyer", "shopify"];
 
 export function renamingFor(platform?: RenameSource) {
   const of = (p: RenameSource) => RENAME_MATRIX[p] ?? [];

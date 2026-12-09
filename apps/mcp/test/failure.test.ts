@@ -99,12 +99,13 @@ describe("per-resource metadata", () => {
     );
   });
 
-  it("covers the twenty resources and nothing else", () => {
+  it("covers the twenty-one resources and nothing else", () => {
     const paths = mcpResourcePaths();
-    expect(paths).toHaveLength(20);
+    expect(paths).toHaveLength(21);
     expect(paths).toContain("/shopify/mcp");
     expect(paths).toContain("/claude/mcp");
     expect(paths).toContain("/adjust/mcp");
+    expect(paths).toContain("/appsflyer/mcp");
     expect(paths).toContain("/openai-ads/mcp");
     expect(paths).toContain("/chatgpt/mcp");
     expect(paths).toContain("/amazon-ads/mcp");

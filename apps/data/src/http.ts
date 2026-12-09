@@ -222,7 +222,7 @@ async function page(
       extracted_at: manifest.extracted_at,
       warnings: manifest.warnings,
       query: manifest.query,
-      ...(manifest.query.source === "adjust" ? { native_reports: nativeReports, native_reports_scope: "Segments read for this page; totals retain each native unfiltered segment scope. Never sum ratios or cohort totals across segments." } : {}),
+      ...(["adjust", "appsflyer"].includes(manifest.query.source) ? { native_reports: nativeReports, native_reports_scope: "Segments read for this page; totals retain each native unfiltered segment scope. Never sum ratios or cohort totals across segments." } : {}),
     },
     next_cursor: next,
     export_id: job.id,
@@ -269,7 +269,7 @@ async function download(env: Env, job: Job, format: string) {
           extracted_at: manifest.extracted_at,
           warnings: manifest.warnings,
           query: manifest.query,
-          ...(manifest.query.source === "adjust" ? { native_reports: nativeReports, native_reports_scope: "All native extraction segments, before row filters. Never sum ratios or cohort totals across segments." } : {}),
+          ...(["adjust", "appsflyer"].includes(manifest.query.source) ? { native_reports: nativeReports, native_reports_scope: "All native extraction segments, before row filters. Never sum ratios or cohort totals across segments." } : {}),
         }) +
         "}";
   }

@@ -118,7 +118,7 @@ Both run the same engine. We do not gate features in the open-source edition.
 | Updates, uptime, backups | Managed | Your responsibility |
 | Support | By email | Community, through GitHub issues |
 
-Platform approvals are the slow part of self-hosting. Google Ads needs a developer token with Basic or Standard access, Meta needs App Review for `ads_management`, LinkedIn needs the Advertising API, and Pinterest needs Standard access for production accounts. Adjust, RTB House and ChatGPT Ads work with credentials you paste in the dashboard.
+Platform approvals are the slow part of self-hosting. Google Ads needs a developer token with Basic or Standard access, Meta needs App Review for `ads_management`, LinkedIn needs the Advertising API, and Pinterest needs Standard access for production accounts. Adjust, AppsFlyer, RTB House and ChatGPT Ads work with credentials you paste in the dashboard.
 
 ## Architecture
 

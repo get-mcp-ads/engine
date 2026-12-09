@@ -60,7 +60,7 @@ export function AccountPicker({
     form.addEventListener("reset", preventReset, true);
     return () => form.removeEventListener("reset", preventReset, true);
   }, []);
-  const itemsLabel = platform === "adjust" ? "applications" : "accounts";
+  const itemsLabel = platform === "adjust" || platform === "appsflyer" ? "applications" : "accounts";
   const [chosen, setChosen] = useState<string[]>(
     platform === "rtb_house" && !selected.length && available.length === 1
       ? [available[0].id]
@@ -231,7 +231,7 @@ export function AccountPicker({
         <ul
           id={listId}
           className="space-y-3"
-          aria-label={platform === "adjust" ? "Adjust applications this gateway may read" : "Ad accounts this gateway may read"}
+          aria-label={platform === "adjust" ? "Adjust applications this gateway may read" : platform === "appsflyer" ? "AppsFlyer applications this gateway may read" : "Ad accounts this gateway may read"}
         >
           {shown.groups.map((group) => (
             <Group

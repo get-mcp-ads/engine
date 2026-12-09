@@ -47,7 +47,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
   const microsoftConnectionVisible = process.env.ADS_BING_MCP_ENABLED === "true" ||
     canTestMicrosoft(workspace);
   const amazonConnectionVisible = process.env.ADS_AMAZON_MCP_ENABLED === "true";
-  const sources: HeldSource[] = byPlatform.has("shopify") ? [...SOURCES, SHOPIFY_SOURCE] : SOURCES;
+  const sources: HeldSource[] = [...SOURCES, ...(byPlatform.has("shopify") ? [SHOPIFY_SOURCE] : [])];
   const open = sources.find((s) =>
     (s.status === "live" || (s.id === "amazon_ads" && amazonConnectionVisible) || (s.id === "bing_ads" && microsoftConnectionVisible)) && s.id === one(params.source));
   const outcome = oauthOutcome(one(params.connection), one(params.accounts), one(params.reason), one(params.platform), one(params.ticked) === "1", one(params.again) === "1");
@@ -102,7 +102,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
             <SourceCard
               key={source.id}
               source={source}
-              state={<SourceState state={state} accounts={chosen} mayConnect={mayConnect} perWorkspace={perWorkspace} accountKind={source.id === "adjust" ? "application" : source.id === "shopify" ? "store" : "ad account"} />}
+              state={<SourceState state={state} accounts={chosen} mayConnect={mayConnect} perWorkspace={perWorkspace} accountKind={source.id === "adjust" || source.id === "appsflyer" ? "application" : source.id === "shopify" ? "store" : "ad account"} />}
               action={
                 <SourceControl
                   source={source}
@@ -134,7 +134,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
           mark={<PlatformMark id={open.id} className="size-5" />}
           description={
             byPlatform.get(open.id)?.status === "active"
-              ? open.id === "adjust" ? "Select the applications your assistant can read. iOS and Android share the same connection." : open.id === "shopify" ? "Tick the store your assistant can access." : perWorkspace ? `Select the accounts your assistant can access in ${workspace.workspaceName}.` : "Select the accounts your assistant can access."
+              ? open.id === "adjust" ? "Select the applications your assistant can read. iOS and Android share the same connection." : open.id === "appsflyer" ? "Select the applications your assistant can read. iOS and Android applications have separate app IDs." : open.id === "shopify" ? "Tick the store your assistant can access." : perWorkspace ? `Select the accounts your assistant can access in ${workspace.workspaceName}.` : "Select the accounts your assistant can access."
               : "The list appears once the platform is connected."
           }
         >
@@ -186,7 +186,7 @@ function SourceAccounts({
               ) : null
             }
           >
-            {source.id === "shopify" ? "The store appears here once it is connected again." : <>The list of {source.id === "adjust" ? "applications" : "ad accounts"} appears here once {source.name} is connected.</>}
+            {source.id === "shopify" ? "The store appears here once it is connected again." : <>The list of {source.id === "adjust" || source.id === "appsflyer" ? "applications" : "ad accounts"} appears here once {source.name} is connected.</>}
           </Empty>
         </Panel>
         {detail}

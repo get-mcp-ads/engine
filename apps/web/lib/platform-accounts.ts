@@ -8,6 +8,7 @@ import { listRedditAccounts } from "./reddit/client";
 import { XAdsClient } from "@get-mcp-ads/db/x-ads";
 import { RtbHouseClient } from "@get-mcp-ads/db/rtbhouse";
 import { AdjustClient } from "@get-mcp-ads/db/adjust";
+import { AppsFlyerClient } from "@get-mcp-ads/db/appsflyer";
 import type { PlatformId } from "@/lib/platforms";
 
 export type AvailableAccount = {
@@ -42,6 +43,9 @@ export async function listAvailableAccounts(
     return [{ id: account.id, label: account.account_name || account.name, currency: account.currency_code, detail: [account.id, account.currency_code, account.timezone].join(" · ") }];
   }
   if (platform === "amazon_ads") return new AmazonAdsClient(accessToken, process.env.ADS_AMAZON_CLIENT_ID ?? "").profiles();
+  if (platform === "appsflyer") {
+    return (await new AppsFlyerClient(accessToken).apps()).map(app => ({ id: app.id, label: app.name, detail: [app.id, app.platform, app.currency, app.timezone].filter(Boolean).join(" · "), ...(app.currency ? { currency: app.currency } : {}) }));
+  }
   if (platform === "adjust") return (await new AdjustClient(accessToken).apps()).map(app => ({ id: app.id, label: app.name, detail: app.id }));
   if (platform === "apple_ads") {
     return (await new AppleAdsClient(accessToken).acls()).map(a => ({ id: String(a.adAccount.id), label: a.adAccount.name, detail: `ID ${a.adAccount.id} · ${a.roles.join(", ")}` }));

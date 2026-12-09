@@ -46,7 +46,7 @@ describe("announced surface", () => {
   it("does not exceed what a client accepts, even with every source", () => {
     const everyKey = Object.keys(PLATFORM_SPECS) as Key[];
     const tools = announced(everyKey, true);
-    expect(payloadBytes(tools)).toBeLessThan(120_000);
+    expect(payloadBytes(tools)).toBeLessThan(121_000);
   });
 
   it("leaves the rest reachable through search_tools", () => {

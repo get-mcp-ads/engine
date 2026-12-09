@@ -105,7 +105,7 @@ import { extractCampaigns, indexEntities, isMentionUri, readMention } from "./me
 import { preferencesSummary, readPluginSettings } from "./plugin-settings";
 import { invocationMeta } from "./openai-ui";
 import { PLAN_SHEET_TOOLS, callPlanSheetTool, isPlanSheetTool } from "./plan-sheets/tools";
-import { CLIENT_MEMORY_TOOLS, CLIENT_MEMORY_TOOL_NAMES, MEMORY_INSTRUCTIONS, callClientMemoryTool, clientLabel, inventoryMemory, memoryAllowed, withoutUnannouncedFields, type MemoryToolName } from "./client-memory-tools";
+import { CLIENT_MEMORY_TOOLS, CLIENT_MEMORY_TOOL_NAMES, MEMORY_INSTRUCTIONS, callClientMemoryTool, clientLabel, inventoryMemory, memoryAllowed, withoutHostOnlyValues, withoutUnannouncedFields, type MemoryToolName } from "./client-memory-tools";
 import { describeChange, entityName, evaluateRules, targetId, windowHours, type RuleRow } from "./client-rules";
 import { oneChangeTool } from "./campaign-actions";
 import { ensureClientMemorySchema, recordChange, reasonInput, rulesFor } from "@get-mcp-ads/db/client-memory";
@@ -223,6 +223,7 @@ async function clientBriefFor(sql:Sql|null,account:BoundAccount,platform:string,
 export const CORE_TOOLS: Record<PlatformKey, string[]> = {
   openai_ads: ["openai_ads_list_ad_creatives"], // Native administration is discovered on demand; keep gallery UI reachable.
   shopify: ["shopify_get_shop"], // Catalogue, stock, orders and the five changes are discovered on demand: the shared starter catalogue stays bounded.
+  appsflyer: ["appsflyer_list_apps"],
   adjust: ["adjust_list_apps"], // Other reads remain discoverable through get_capabilities; keep the shared starter catalogue bounded.
   linkedin_ads: ["linkedin_get_campaign_groups","linkedin_get_account_details","linkedin_get_campaigns","linkedin_get_insights","linkedin_list_ad_creatives","linkedin_get_setup_guide"],
   rtb_house: ["rtb_house_get_advertiser", "rtb_house_get_campaigns"],
@@ -1010,7 +1011,7 @@ function withoutHostHiddenFields<T extends { name: string; inputSchema?: unknown
 }
 export function withinHostBudget<T extends { name: string; description?: string; inputSchema?: unknown; outputSchema?: unknown; _meta?: unknown }>(tools: T[], budget = HOST_TOOL_BUDGET): T[] {
   const rank = (name: string) => { const i = HOST_PRIORITY.indexOf(name); return i < 0 ? HOST_PRIORITY.length : i; };
-  tools = tools.map(oneChangeTool).map(hostAlertTool).map((tool) => ({ ...tool, description: HOST_READ_DESCRIPTIONS[tool.name] ?? tool.description, inputSchema: leanSchema(withoutHostHiddenFields(withoutUnannouncedFields(tool)).inputSchema),
+  tools = tools.map(oneChangeTool).map(hostAlertTool).map((tool) => ({ ...tool, description: HOST_READ_DESCRIPTIONS[tool.name] ?? tool.description, inputSchema: leanSchema(withoutHostHiddenFields(withoutHostOnlyValues(withoutUnannouncedFields(tool))).inputSchema),
     ...(APP_ONLY_TOOLS.has(tool.name) ? { _meta: { ...(tool._meta as Record<string, unknown> | undefined), ui: { ...((tool._meta as { ui?: Record<string, unknown> } | undefined)?.ui), visibility: ["app"] } } } : {}) }));
   const candidates = tools.map((tool, index) => ({ tool, index })).filter(({ tool }) => !appOnlyTool(tool) && tool.name !== "get_capabilities" && !HOST_DEFERRED.has(tool.name))
     .sort((a, b) => rank(a.tool.name) - rank(b.tool.name) || a.index - b.index);

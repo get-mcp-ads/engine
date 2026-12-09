@@ -376,7 +376,7 @@ it('keeps native export fields and alert calculations separate across merged rel
  expect(NATIVE_ALERT_FIELDS.snapchat_ads.metrics.spend.format).toBe('currency');
  expect(NATIVE_REPORT_FIELDS.reddit_ads.metrics.cpc).toBeUndefined();
  expect(NATIVE_ALERT_FIELDS.reddit_ads.metrics.cpc.requiredFields).toEqual(['SPEND','CLICKS']);
- expect(Object.keys(REPORT_CATALOG)).toHaveLength(16);
+ expect(Object.keys(REPORT_CATALOG)).toHaveLength(17);
  expect(alertMetrics('x_ads')).toHaveLength(79);
  expect(alertMetrics('apple_ads')).toHaveLength(28);
  expect(alertMetrics('snapchat_ads')).toHaveLength(18);

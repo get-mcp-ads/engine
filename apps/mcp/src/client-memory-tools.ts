@@ -132,7 +132,12 @@ const UNANNOUNCED_VALUES: Record<string, readonly string[]> = { prepare_campaign
 function withoutValues(schema: unknown, hidden: readonly string[]): unknown {
   if (Array.isArray(schema)) return schema.map((s) => withoutValues(s, hidden));
   if (!schema || typeof schema !== "object") return schema;
-  return Object.fromEntries(Object.entries(schema).map(([key, value]) => [key, key === "enum" && Array.isArray(value) ? value.filter((v) => !hidden.includes(v)) : withoutValues(value, hidden)]));
+  return Object.fromEntries(Object.entries(schema).map(([key, value]) => [key, key === "enum" && Array.isArray(value) ? value.filter((v) => !hidden.includes(v)) : key === "properties" && value && typeof value === "object" && !Array.isArray(value) ? withoutValues(Object.fromEntries(Object.entries(value).filter(([name]) => !hidden.includes(name))), hidden) : withoutValues(value, hidden)]));
+}
+
+const HOST_ONLY_VALUES = ["appsflyer", "appsflyer_options"] as const;
+export function withoutHostOnlyValues<T extends { name: string; inputSchema?: unknown }>(tool: T): T {
+  return tool.inputSchema && !tool.name.startsWith("appsflyer_") ? { ...tool, inputSchema: withoutValues(tool.inputSchema, HOST_ONLY_VALUES) } : tool;
 }
 
 export function withoutUnannouncedFields<T extends { name: string; inputSchema?: unknown }>(tool: T): T {

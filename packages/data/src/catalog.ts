@@ -2,8 +2,9 @@ import { OPENAI_ADS_METRICS, OPENAI_ADS_REPORT_NOTES } from "@get-mcp-ads/db/ope
 import { OPENAI_ADS_FIELDS, OPENAI_ADS_DIMENSIONS, validateOpenAIAdsReport } from "./openai-ads";
 import { DataError, QUERY_LIMITS, type ReportQuery, type Source } from "./contracts";
 import { NATIVE_REPORT_FIELDS as GENERATED_REPORT_FIELDS } from "./report-fields.generated";
+import { APPSFLYER_FIELDS, APPSFLYER_GROUPINGS, APPSFLYER_MASTER_METRICS, appsFlyerMetric } from "./appsflyer";
 import { ADJUST_ACTIVE_USERS_NOTE, ADJUST_DIMENSIONS, ADJUST_STANDARD_METRICS, adjustMetric } from "./adjust";
-export const NATIVE_REPORT_FIELDS: Record<string, import("./report-fields").NativeReportFields> = { ...GENERATED_REPORT_FIELDS, openai_ads: OPENAI_ADS_FIELDS };
+export const NATIVE_REPORT_FIELDS: Record<string, import("./report-fields").NativeReportFields> = { ...GENERATED_REPORT_FIELDS, openai_ads: OPENAI_ADS_FIELDS, appsflyer: APPSFLYER_FIELDS };
 export { NATIVE_ALERT_FIELDS } from "./report-fields.generated";
 export type { NativeField } from "./report-fields";
 type Catalog = {
@@ -21,6 +22,12 @@ const campaign = ["date", "campaign_id", "campaign_name"],
 const standard = ["spend", "impressions", "clicks", "ctr", "cpc", "cpm"];
 export const REPORT_CATALOG: Partial<Record<Source, Catalog>> = {
   openai_ads: { name: "ChatGPT Ads", dimensions: OPENAI_ADS_DIMENSIONS, metrics: [...OPENAI_ADS_METRICS], levels: ["account", "campaign", "ad_group", "ad"], defaults: { dimensions: campaign, metrics: ["spend", "impressions", "clicks"] }, query_options: {openai_ads_options: {attribution_window_days: [7,14,30], view_through_attribution_window_days: [0,1], attribution_time_basis: ['ad_event_time','conversion_time']}}, notes: [...OPENAI_ADS_REPORT_NOTES, "Data export CTR uses percent; post_click_cvr remains a native fraction. Account-local dates include both endpoints. Entity dimensions must match the requested level.", "Add one country, device or platform dimension for delivery metrics (impressions, clicks, spend, ctr, cpc, cpm). Separate breakdowns are never joined. Country/device conversions use the separate native conversion insights tool; platform conversions are unavailable.", "openai_ads_options select report attribution and are saved with every export/refresh. Omitted options default to 30-day click, 1-day view and ad_event_time; they do not change campaign goals."] },
+  appsflyer: {
+    name: "AppsFlyer", dimensions: ["date", ...APPSFLYER_GROUPINGS], metrics: [...APPSFLYER_MASTER_METRICS], levels: ["account", "campaign", "ad_group", "ad"],
+    defaults: { dimensions: ["date", "pid", "c", "af_c_id"], metrics: ["installs", "cost", "revenue"] },
+    query_options: { appsflyer_options: { currency: ["USD", "preferred"], timezone: ["UTC", "preferred"], native_filters: ["pid", "c", "af_prt", "af_channel", "af_siteid", "geo"] } },
+    notes: ["Each account_id is one exact selected AppsFlyer application ID. iOS and Android apps are selected separately.", "Exports use Master API and require the app owner's API Analytics subscription. Agency and partner tokens cannot use Master API.", "date aliases install_time. LTV metrics select install dates; activity_* KPIs use activity dates and unified UA/retargeting. Use either date or install_time, never both.", "Reports cover 1–31 days and retain native groupings. Exact documented event, retention and cohort metric IDs are accepted; rates and unique/per-user counts are never summed.", "appsflyer_options are saved for every refresh. Currency is USD or preferred app currency; timezone is UTC or preferred app timezone. Event monetary metric units still need native validation under the chosen currency mode.", "Independent native app totals are retained in JSON before local row filters. Only complete, untruncated reports are published."],
+  },
   adjust: {
     name: "Adjust",
     dimensions: ["date", ...ADJUST_DIMENSIONS.filter(d => d !== "currency")],
@@ -418,7 +425,7 @@ function defaultGoogleResource(q: Pick<ReportQuery, "source" | "level" | "resour
   return resource;
 }
 export function entityLevelOf(source: string, key: string): ReportQuery["level"] {
-  if (source === "adjust" || source === "reddit_ads") return "account";
+  if (source === "adjust" || source === "appsflyer" || source === "reddit_ads") return "account";
   return key.startsWith("campaign_")
     ? "campaign"
     : key.startsWith("ad_group_")
@@ -464,7 +471,7 @@ export function validateReportFields(q: Omit<ReportQuery, "date_range">) {
   const known = (list: string[], k: string) => list.includes(k) || (q.source === "reddit_ads" && list.includes(k.toUpperCase()));
   const unknown = [
     ...q.dimensions.filter((d) => !known(catalog.dimensions, d)),
-    ...q.metrics.filter((m) => !known(catalog.metrics, m) && !(q.source === "adjust" && adjustMetric.safeParse(m).success && !(ADJUST_DIMENSIONS as readonly string[]).includes(m))),
+    ...q.metrics.filter((m) => !known(catalog.metrics, m) && !(q.source === "adjust" && adjustMetric.safeParse(m).success && !(ADJUST_DIMENSIONS as readonly string[]).includes(m)) && !(q.source === "appsflyer" && appsFlyerMetric.safeParse(m).success)),
   ];
   if (!catalog.levels.includes(q.level))
     throw new DataError(
@@ -499,6 +506,10 @@ export function validateReportFields(q: Omit<ReportQuery, "date_range">) {
       { fields: issues.map((i) => i.field), invalid_fields: issues.map(({ field, reason }) => ({ field, reason })) },
     );
   if (q.openai_ads_options && q.source !== "openai_ads") throw new DataError("INVALID_FIELDS", "openai_ads_options are only used by ChatGPT Ads reports.", 422);
+  if (q.appsflyer_options && q.source !== "appsflyer") throw new DataError("INVALID_FIELDS", "appsflyer_options are only used by AppsFlyer reports.", 422);
+  if (q.source === "appsflyer" && q.dimensions.some(d => ["date", "install_time"].includes(d)) && q.metrics.some(m => m.startsWith("activity_")) && q.metrics.some(m => !m.startsWith("activity_"))) throw new DataError("INVALID_FIELDS", "Read AppsFlyer activity-date and install-date metrics in separate date breakdowns.", 422);
+  if (q.source === "appsflyer" && q.metrics.includes("average_ecpi") && !["cost", "installs"].every(m => q.metrics.includes(m))) throw new DataError("INVALID_FIELDS", "AppsFlyer average_ecpi requires cost and installs.", 422);
+  if (q.source === "appsflyer" && q.dimensions.includes("date") && q.dimensions.includes("install_time")) throw new DataError("INVALID_FIELDS", "Use date or install_time, not both.", 422);
   if (q.adjust_options && q.source !== "adjust")
     throw new DataError("INVALID_FIELDS", "adjust_options are only used by Adjust reports.", 422);
   if (q.source === "adjust" && q.dimensions.includes("date") && q.dimensions.includes("day"))

@@ -8,13 +8,14 @@ const CONFIG = {
   developerToken: "x", loginCustomerId: "x", advertiserId: "x", appId: "x",
   appSecret: "x", accessTokenSecret: "x", logLevel: "error",
   environment: "sandbox", identityProvider: "Google", allowedAccounts: {},
-  allowedAppTokens: [],
+  allowedAppTokens: [], allowedAppIds: [],
 } as const;
 
 const PLATFORMS = Object.keys(PLATFORM_SPECS) as (keyof typeof PLATFORM_SPECS)[];
 
 const EXPECTED: Record<string, number> = {
   adjust: 5,
+  appsflyer: 13,
   shopify: 16,
   openai_ads: 64,
   amazon_ads: 107,
@@ -62,7 +63,7 @@ describe("registry", () => {
         expect(registered.has(name), `${name} announced but missing from ${platform}`).toBe(true);
       }
       const creative = CORE_TOOLS[platform].filter((name) => name in CREATIVE_TOOLS);
-      expect(CORE_TOOLS[platform].length, platform).toBe(platform === "amazon_ads" ? 0 : ["x_ads", "apple_ads", "adjust", "openai_ads", "shopify"].includes(platform) ? 1 : platform === "rtb_house" ? 2 : 5 + creative.length + (platform === "tiktok_ads" ? 2 : 0));
+      expect(CORE_TOOLS[platform].length, platform).toBe(platform === "amazon_ads" ? 0 : ["x_ads", "apple_ads", "adjust", "appsflyer", "openai_ads", "shopify"].includes(platform) ? 1 : platform === "rtb_house" ? 2 : 5 + creative.length + (platform === "tiktok_ads" ? 2 : 0));
       expect(creative.length, platform).toBeLessThanOrEqual(platform === "meta_ads" || platform === "google_ads" ? 3 : 2);
     }
   });

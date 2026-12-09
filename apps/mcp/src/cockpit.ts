@@ -8,6 +8,7 @@ import { usageSummary } from "./metering";
 import { canUseAlerts } from "./alert-tools";
 import { loadBusinessSource } from "./business-review";
 import { ADJUST_BREAKDOWNS, adjustOptionsSchema, type AdjustOptions } from "@get-mcp-ads/data/adjust";
+import { APPSFLYER_BREAKDOWNS, appsFlyerOptionsSchema, type AppsFlyerOptions } from "@get-mcp-ads/data/appsflyer";
 import type { BusinessSource } from "./business-schema";
 import type { ToolCall } from "./creative-performance";
 import { previousPeriod } from "./creative-trends";
@@ -25,11 +26,12 @@ type Row = Record<string, unknown>;
 export const COCKPIT_ROUTES = ["overview", "accounts", "alerts", "automations", "launches", "exports", "reviews"] as const;
 export type CockpitRoute = (typeof COCKPIT_ROUTES)[number];
 
-export const SNAPSHOT_PLATFORMS: PlatformKey[] = ["meta_ads", "google_ads", "tiktok_ads", "pinterest_ads", "ga4", "search_console", "adjust", "openai_ads"];
+export const SNAPSHOT_PLATFORMS: PlatformKey[] = ["meta_ads", "google_ads", "tiktok_ads", "pinterest_ads", "ga4", "search_console", "adjust", "appsflyer", "openai_ads"];
 
 export const PLATFORM_LABELS: Record<string, string> = {
   openai_ads: "ChatGPT Ads",
   adjust: "Adjust",
+  appsflyer: "AppsFlyer",
   shopify: "Shopify",
   meta_ads: "Meta", google_ads: "Google Ads", tiktok_ads: "TikTok", pinterest_ads: "Pinterest", snapchat_ads: "Snapchat",
   linkedin_ads: "LinkedIn", reddit_ads: "Reddit", bing_ads: "Microsoft Advertising", amazon_ads: "Amazon Ads",
@@ -39,6 +41,7 @@ export const PLATFORM_LABELS: Record<string, string> = {
 const LOGO_FILES: Record<string, string> = {
   openai_ads: "chatgpt",
   adjust: "adjust",
+  appsflyer: "appsflyer",
   meta_ads: "meta", google_ads: "google-ads", tiktok_ads: "tiktok", pinterest_ads: "pinterest", snapchat_ads: "snapchat",
   linkedin_ads: "linkedin", reddit_ads: "reddit", bing_ads: "microsoft", amazon_ads: "amazon-ads", apple_ads: "apple-ads",
   rtb_house: "rtb-house", ga4: "ga4", search_console: "search-console",
@@ -368,7 +371,7 @@ async function recentReviews(sql: Sql, account: BoundAccount, scope: string[], s
     .slice(0, DEPTH.total);
 }
 
-export type SnapshotArgs = { platform: PlatformKey; account_id: string; since: string; until: string; previous?: { since: string; until: string } | null; dimension?: string; adjust_options?: AdjustOptions };
+export type SnapshotArgs = { platform: PlatformKey; account_id: string; since: string; until: string; previous?: { since: string; until: string } | null; dimension?: string; adjust_options?: AdjustOptions; appsflyer_options?: AppsFlyerOptions };
 
 const PINTEREST_POLLS_MS = [1500, 2500, 4000, 6000];
 
@@ -383,8 +386,9 @@ export async function accountSnapshot(call: ToolCall, args: SnapshotArgs, contex
     };
   }
   const source: BusinessSource = { platform: args.platform as BusinessSource["platform"], account_id: args.account_id, label: context.accountName ?? "",
-    ...(["ga4", "adjust", "openai_ads"].includes(args.platform) && args.dimension ? { dimension: args.dimension } : {}),
+    ...(["ga4", "adjust", "appsflyer", "openai_ads"].includes(args.platform) && args.dimension ? { dimension: args.dimension } : {}),
     ...(args.platform === "adjust" && args.adjust_options ? { adjust_options: adjustOptionsSchema.parse(args.adjust_options) } : {}),
+    ...(args.platform === "appsflyer" && args.appsflyer_options ? { appsflyer_options: appsFlyerOptionsSchema.parse(args.appsflyer_options) } : {}),
     ...(args.platform === "ga4" ? { ga4Totals: true } : {}) } as BusinessSource;
   const period = { since: args.since, until: args.until };
   const comparison = args.previous ?? previousPeriod(period);
@@ -399,7 +403,7 @@ export async function accountSnapshot(call: ToolCall, args: SnapshotArgs, contex
   const states = ["meta_ads", "google_ads", "tiktok_ads"].includes(args.platform) && result.breakdown.dimension === "Campaign"
     ? await entityStatuses(call, args.platform, args.account_id, "campaign", result.breakdown.rows.map((row) => row.id), {}, { currency: result.currency }) : new Map();
   const campaigns = result.breakdown.rows.map((row) => ({ id: row.id, name: row.name, ...(states.size ? { status: states.get(row.id)?.status ?? null, statusRaw: states.get(row.id)?.raw ?? null, budget: states.get(row.id)?.budget ?? null } : {}), current: row.current, previous: args.previous ? row.previous : null }));
-  if (context.sql && result.breakdown.dimension === "Campaign" && args.platform !== "adjust") {
+  if (context.sql && result.breakdown.dimension === "Campaign" && args.platform !== "adjust" && args.platform !== "appsflyer") {
     await indexEntities(context.sql, context.account, context.workspaceId, args.platform, args.account_id, campaigns.map((c) => ({ id: c.id, name: c.name })), "campaign")
       .catch(() => undefined);
   }
@@ -417,7 +421,7 @@ export async function accountSnapshot(call: ToolCall, args: SnapshotArgs, contex
     period,
     previous: args.previous ?? null,
     metrics: result.metrics.map((m) => ({ key: m.key, label: m.label, format: m.format, definition: m.definition, current: m.current, previous: args.previous ? m.previous : null, relativePercent: args.previous ? m.relativePercent : null })),
-    breakdown: { dimension: result.breakdown.dimension, key: args.platform === "adjust" ? args.dimension ?? "os_name" : args.platform === "ga4" ? args.dimension ?? "sessionDefaultChannelGroup" : null, partial: result.breakdown.partial, rows: campaigns },
+    breakdown: { dimension: result.breakdown.dimension, key: args.platform === "appsflyer" ? args.dimension ?? "pid" : args.platform === "adjust" ? args.dimension ?? "os_name" : args.platform === "ga4" ? args.dimension ?? "sessionDefaultChannelGroup" : null, partial: result.breakdown.partial, rows: campaigns },
     findings: args.previous ? result.findings.map((f) => ({ title: f.title, detail: f.detail })) : [],
     warnings: result.warnings.slice(0, 8),
     attribution: result.attribution,
@@ -462,6 +466,7 @@ export const GA4_BREAKDOWNS = [
 
 export async function breakdownOptions(call: ToolCall, platform: string, accountId: string) {
   if (platform === "openai_ads") return { platform, default: "campaign", dimensions: [{ key: "campaign", label: "Campaign", group: "Delivery" }], warnings: [] };
+  if (platform === "appsflyer") return { platform, default: "pid", dimensions: [...APPSFLYER_BREAKDOWNS], warnings: [] };
   if (platform === "adjust") return { platform, default: "os_name", dimensions: [...ADJUST_BREAKDOWNS], warnings: [] };
   if (platform !== "ga4") return { platform, default: null, dimensions: [] as { key: string; label: string; group: string }[] };
   const dimensions: { key: string; label: string; group: string }[] = [...GA4_BREAKDOWNS];

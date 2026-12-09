@@ -11,6 +11,8 @@
     "./plans": "./src/plans.ts",
     "./rtbhouse": "./src/rtbhouse.ts",
     "./adjust": "./src/adjust.ts",
+    "./appsflyer": "./src/appsflyer.ts",
+    "./appsflyer-mcp": "./src/appsflyer-mcp.ts",
     "./shopify": "./src/shopify.ts",
     "./shopify-tokens": "./src/shopify-tokens.ts",
     "./x-ads": "./src/x-ads.ts",
