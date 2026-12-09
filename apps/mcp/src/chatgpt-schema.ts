@@ -73,7 +73,10 @@ export const CHATGPT_SCHEMA_STATEMENTS: readonly string[] = [
 let ready: Promise<boolean> | null = null;
 let readyFor: Sql | null = null;
 
+let applied = false;
+
 export async function ensureChatgptSchema(sql: Sql): Promise<boolean> {
+  if (applied) return true;
   if (ready && readyFor === sql) return ready;
   readyFor = sql;
   ready = (async () => {
@@ -90,6 +93,7 @@ export async function ensureChatgptSchema(sql: Sql): Promise<boolean> {
           await sql(Object.assign([statement], { raw: [statement] }) as unknown as TemplateStringsArray);
         }
       }
+      applied = true;
       return true;
     } catch (error) {
       console.error("[chatgpt-schema] unavailable", error instanceof Error ? error.message : String(error));
@@ -101,6 +105,7 @@ export async function ensureChatgptSchema(sql: Sql): Promise<boolean> {
 }
 
 export function resetChatgptSchemaCache(): void {
+  applied = false;
   ready = null;
   readyFor = null;
 }

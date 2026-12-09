@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "deploy": "vitest run test/catalogue-version.test.ts && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:apps": "vitest run test/mcp-app-integration.test.ts test/creative-app.test.ts test/creative-app-sizing.test.ts test/daily-trends-app.test.ts test/creative-kpi-action.test.ts test/sheet-app-interaction.test.ts src/sheet-app.test.ts test/launcher/app-interaction.test.ts test/launcher/source-app-v8.test.ts test/business-gateway.test.ts test/landing-gateway.test.ts test/sheet-gateway.test.ts test/launcher/gateway.test.ts && node test/mcp-apps-browser.mjs"

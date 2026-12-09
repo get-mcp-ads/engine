@@ -179,7 +179,9 @@ describe.skipIf(!local)("client memory targets on PostgreSQL", () => {
     const listed = json(await callTool("list_accounts", {}, account, sql, env));
     const memory = listed.workspaces[0].clientMemory;
     const lines = memory.fiches.flatMap((f: Payload) => f.lines);
-    expect(lines.find((l: Payload) => l.id === ids.client)).toMatchObject({ text: "Target CPA (purchase): at most 40 EUR", target: { metric: "cpa", value: 40 } });
+    expect(lines.find((l: Payload) => l.id === ids.client)).toMatchObject({ text: "Target CPA (purchase): at most 40 EUR" });
+    expect(lines.find((l: Payload) => l.id === ids.client)).not.toHaveProperty("target");
+    expect(memory.targets.find((t: Payload) => t.id === ids.client)).toMatchObject({ metric: "cpa", value: 40, text: "Target CPA (purchase): at most 40 EUR" });
     expect(lines.find((l: Payload) => l.text === "Conversion that counts: web purchase")).not.toHaveProperty("target");
     expect(memory.targets.map((t: Payload) => `${t.metric}:${t.scope}:${t.value}`).sort()).toEqual(["cpa:account:35", "cpa:client:40", "cpa:platform:38", "roas:client:4", "spend:client:10000"]);
 

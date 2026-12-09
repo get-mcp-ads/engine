@@ -272,26 +272,45 @@ export function parseNativeArguments(name: string, args: Record<string, unknown>
 }
 
 let catalogue: ToolDescriptor[] | null = null;
+const platformCatalogues = new Map<PlatformKey, ToolDescriptor[]>();
+
+const OPEN_WORLD_FALSE = new Set(["meta_get_campaigns", "meta_get_creative_assets", "meta_get_delivery_diagnostics", "meta_get_insights", "meta_health_check", "meta_list_ad_accounts", "meta_list_ad_images", "meta_list_ad_videos", "meta_rename_ad", "meta_rename_adset", "meta_rename_campaign", "meta_update_adset_budget", "meta_update_adset_schedule", "meta_update_campaign_budget"]);
+
+function platformTools(key: PlatformKey): ToolDescriptor[] {
+  const known = platformCatalogues.get(key);
+  if (known) return known;
+  const writes = new Set(writeToolNames(key));
+  const out = collect(key, PLACEHOLDER[key], {} as Env).map((t): ToolDescriptor => {
+    let schema: Record<string, unknown> | undefined;
+    return {
+      name: t.name,
+      description: t.description,
+      get inputSchema() {
+        return (schema ??= toJsonSchema(t.shape));
+      },
+      platform: key,
+      write: writes.has(t.name),
+      annotations: { ...toolAnnotations(writes.has(t.name)), ...(key === "meta_ads" && OPEN_WORLD_FALSE.has(t.name) ? { openWorldHint: false } : {}) },
+      outputSchema: RESULT_SCHEMA,
+    };
+  });
+  platformCatalogues.set(key, out);
+  return out;
+}
 
 export function allTools(): ToolDescriptor[] {
   if (catalogue) return catalogue;
-  const out: ToolDescriptor[] = [];
-  for (const key of Object.keys(PLATFORM_SPECS) as PlatformKey[]) {
-    const writes = new Set(writeToolNames(key));
-    for (const t of collect(key, PLACEHOLDER[key], {} as Env)) {
-      out.push({
-        name: t.name,
-        description: t.description,
-        inputSchema: toJsonSchema(t.shape),
-        platform: key,
-        write: writes.has(t.name),
-        annotations: { ...toolAnnotations(writes.has(t.name)), ...(key === "meta_ads" && ["meta_get_campaigns", "meta_get_creative_assets", "meta_get_delivery_diagnostics", "meta_get_insights", "meta_health_check", "meta_list_ad_accounts", "meta_list_ad_images", "meta_list_ad_videos", "meta_rename_ad", "meta_rename_adset", "meta_rename_campaign", "meta_update_adset_budget", "meta_update_adset_schedule", "meta_update_campaign_budget"].includes(t.name) ? { openWorldHint: false } : {}) },
-        outputSchema: RESULT_SCHEMA,
-      });
-    }
-  }
-  catalogue = out.sort((a, b) => a.name.localeCompare(b.name));
+  catalogue = (Object.keys(PLATFORM_SPECS) as PlatformKey[]).flatMap(platformTools).sort((a, b) => a.name.localeCompare(b.name));
   return catalogue;
+}
+
+export function platformToolsOf(platforms: Iterable<PlatformKey>): ToolDescriptor[] {
+  return [...new Set(platforms)].filter((key) => Object.hasOwn(PLATFORM_SPECS, key)).flatMap(platformTools).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function toolDescriptor(name: string): ToolDescriptor | undefined {
+  const platform = platformOf(name);
+  return platform ? platformTools(platform).find((t) => t.name === name) : undefined;
 }
 
 function unwrapOptional(schema: Record<string, unknown>): Record<string, unknown> {

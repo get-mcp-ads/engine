@@ -46,6 +46,10 @@ describe("public MCP quality contract", () => {
       expect(out.structuredContent).toEqual({displayMode:"gallery",result:value});
       expect(out._meta).toBe(input._meta);
     }
+    const pretty = {rows:[{spend:0,name:"A  b"}]};
+    const indented = structuredResult({content:[{type:"text",text:JSON.stringify(pretty,null,2)}]});
+    expect(indented.content).toEqual([{type:"text",text:JSON.stringify(pretty)}]);
+    expect(indented.structuredContent).toEqual({result:pretty});
     const error = {isError:true,content:[{type:"text",text:"denied"}]};
     const failure = structuredResult(error);
     expect(failure.isError).toBe(true);

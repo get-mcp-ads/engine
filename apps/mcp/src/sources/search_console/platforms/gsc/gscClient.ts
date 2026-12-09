@@ -1,4 +1,4 @@
-import { reportGoogleRefreshFailure, type GoogleRefreshFailureHook } from "@get-mcp-ads/db/google-oauth";
+import { cachedGoogleToken, reportGoogleRefreshFailure, type GoogleRefreshFailureHook } from "@get-mcp-ads/db/google-oauth";
 import { accountIsSelected } from "../../../../account-scope";
 
 import {
@@ -122,6 +122,15 @@ export async function refreshAccessToken(
   clientSecret: string,
   onRefreshFailure?: GoogleRefreshFailureHook,
 ): Promise<GSCRefreshTokenResponse> {
+  return cachedGoogleToken(clientId, refreshToken, () => requestAccessToken(refreshToken, clientId, clientSecret, onRefreshFailure));
+}
+
+async function requestAccessToken(
+  refreshToken: string,
+  clientId: string,
+  clientSecret: string,
+  onRefreshFailure?: GoogleRefreshFailureHook,
+): Promise<GSCRefreshTokenResponse> {
   const response = await fetch(GOOGLE_OAUTH_TOKEN_URL, {
     method: "POST",
     headers: {
@@ -151,7 +160,7 @@ export async function refreshAccessToken(
 export class GSCClient {
   private accessToken: string;
 
-  constructor(accessToken: string, private readonly allowedAccountIds?: string[]) {
+  constructor(accessToken: string, private readonly allowedAccountIds?: string[], private readonly renew?: () => Promise<string>) {
     this.accessToken = accessToken;
   }
 
@@ -160,6 +169,20 @@ export class GSCClient {
   static refreshAccessToken = refreshAccessToken;
 
   private async request<T>(
+    url: string,
+    options: RequestInit = {},
+    timeoutMs: number = GSC_SINGLE_REQUEST_TIMEOUT_MS,
+  ): Promise<T> {
+    try {
+      return await this.requestOnce<T>(url, options, timeoutMs);
+    } catch (error) {
+      if (!this.renew || !(error instanceof GSCApiException) || error.code !== 401) throw error;
+      this.accessToken = await this.renew();
+      return this.requestOnce<T>(url, options, timeoutMs);
+    }
+  }
+
+  private async requestOnce<T>(
     url: string,
     options: RequestInit = {},
     timeoutMs: number = GSC_SINGLE_REQUEST_TIMEOUT_MS,

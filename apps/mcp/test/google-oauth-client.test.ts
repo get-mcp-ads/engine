@@ -1,3 +1,4 @@
+import { resetGoogleTokenCache } from "@get-mcp-ads/db/google-oauth";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   googleOAuthClientOf,
@@ -21,7 +22,7 @@ const legacyEnv: Env = {
 };
 const bothEnv: Env = { ...legacyEnv, ADS_GOOGLE_TRUSTED_CLIENT_ID: "trusted-client", ADS_GOOGLE_TRUSTED_CLIENT_SECRET: "trusted-secret" };
 
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); resetGoogleTokenCache(); });
 
 describe("google-oauth labels", () => {
   it("reads an unlabelled connection as legacy and refuses an unknown label", () => {

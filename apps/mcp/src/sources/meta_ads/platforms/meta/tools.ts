@@ -160,6 +160,40 @@ function redactSensitive(value: unknown): unknown {
   return value;
 }
 
+export const INSIGHTS_CONCURRENCY = 3;
+
+async function settledInOrder<T>(work: Promise<T>[]): Promise<T[]> {
+  const settled = await Promise.allSettled(work);
+  const failed = settled.find((result) => result.status === "rejected");
+  if (failed) throw (failed as PromiseRejectedResult).reason;
+  return settled.map((result) => (result as PromiseFulfilledResult<T>).value);
+}
+
+function insightsSlots(limit = INSIGHTS_CONCURRENCY) {
+  let active = 0;
+  let failure: { error: unknown } | null = null;
+  const waiting: (() => void)[] = [];
+  return <T>(task: () => Promise<T>): Promise<T> => new Promise<T>((resolve, reject) => {
+    const run = () => {
+      if (failure) {
+        reject(failure.error);
+        waiting.shift()?.();
+        return;
+      }
+      active++;
+      Promise.resolve().then(task).then(resolve, (error) => {
+        failure ??= { error };
+        reject(error);
+      }).finally(() => {
+        active--;
+        waiting.shift()?.();
+      });
+    };
+    if (active < limit) run();
+    else waiting.push(run);
+  });
+}
+
 function ok(data: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(redactSensitive(withAgentResponseContract(data)), null, 2) }] };
 }
@@ -2820,9 +2854,11 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
         const measurement = {attributionMode, attributionWindows: attributionWindows ? [...new Set(attributionWindows)] : undefined, actionReportTime};
         const sentMeasurement = measurementParams({...plan.requests[0], ...measurement});
         for(const request of plan.requests) Object.assign(request, measurement);
-        const allResults: Record<string, unknown>[][] = [];
+        const slot = insightsSlots();
+        const totalsPlan = includeAccountTotals && level !== "account" ? planQueries({adAccountId,level:"account",metrics,breakdowns:[],datePreset:(datePreset??"last_30d") as import("./types.js").DatePreset,timeRange,timeIncrement:timeIncrement as import("./types.js").TimeIncrement|undefined,limit}) : null;
+        if (totalsPlan?.errors.length) throw new Error("Cannot produce comparable native account totals: " + totalsPlan.errors.join("; "));
         let statusFilterRefused: string | false = false;
-        for (const request of plan.requests) {
+        const fetchPlanned = async (request: (typeof plan.requests)[number]) => {
           const filtering = [
             ...(adIds ? [{field:"ad.id",operator:"IN",value:adIds}] : []),
             ...(adsetIds ? [{field:"adset.id",operator:"IN",value:adsetIds}] : []),
@@ -2837,8 +2873,11 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
             statusFilterRefused = error.message.slice(0, 200);
             return client.fetchInsights(adAccountId, {...request, ...(filtering.length ? {filtering} : {})});
           });
-          allResults.push(result);
-        }
+          return result;
+        };
+        const allResults: Record<string, unknown>[][] = await settledInOrder(plan.requests.map((request) => slot(() => fetchPlanned(request))));
+        const totalsResults = totalsPlan ? settledInOrder(totalsPlan.requests.map((q) => slot(() => client.fetchInsights(adAccountId, {...q, ...measurement})))) : null;
+        totalsResults?.catch(() => undefined);
 
         let data = mergeResults(allResults, plan.joinKeys);
 
@@ -2860,11 +2899,9 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
         let totalsRequestCount = 0;
         if(includeAccountTotals) {
           if(level === "account") accountTotals = data;
-          else {
-            const totalsPlan = planQueries({adAccountId,level:"account",metrics,breakdowns:[],datePreset:(datePreset??"last_30d") as import("./types.js").DatePreset,timeRange,timeIncrement:timeIncrement as import("./types.js").TimeIncrement|undefined,limit});
-            if(totalsPlan.errors.length) throw new Error("Cannot produce comparable native account totals: " + totalsPlan.errors.join("; "));
-            const results:Record<string,unknown>[][]=[];
-            for(const q of totalsPlan.requests){results.push(await client.fetchInsights(adAccountId,{...q,...measurement}));totalsRequestCount++;}
+          else if (totalsPlan && totalsResults) {
+            const results:Record<string,unknown>[][]=await totalsResults;
+            totalsRequestCount = totalsPlan.requests.length;
             accountTotals=mergeResults(results,totalsPlan.joinKeys);
             if(totalsPlan.calculatedMetrics.length)accountTotals=accountTotals.map(row=>({...row,...calculateEngineMetrics(row as import("./types.js").InsightRow)}));
           }
@@ -2889,7 +2926,7 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
           metric_selection: {requested: requestedMetrics, supporting_metrics_added: supportingMetrics},
           reporting_context: {ad_account_id:adAccountId,level,time_range:timeRange??null,date_preset:timeRange?null:(datePreset??"last_30d"),time_increment:timeIncrement??"all_days",attribution:{mode:attributionMode,requested_windows:attributionWindows??null,resolved_native_windows:null,parameters_sent:sentMeasurement,...(attributionMode==="explicit"?{value_field:"A conversion's value (purchases, leads...) follows each ad set's own attribution setting, not the requested windows; engagement actions (page_engagement, post_engagement, video_view) may count clicks and views together in value. The requested windows are the keys named after them (7d_click, 1d_view...). A click window and a view window do not overlap; 1d_click is inside 7d_click."}:{})},action_report_time:actionReportTime,ad_ids:adIds??null,breakdowns:breakdowns??[],pagination_exhausted:true,limit:{asked:limit??500,applied_as:"page_size",rows_returned:data.length}},
           account_totals: accountTotals,
-          evidence,
+          evidence: Object.fromEntries(Object.entries(evidence).filter(([key]) => key !== "notes")),
           notes: evidence.notes,
           rowCount: data.length,
           debug: {

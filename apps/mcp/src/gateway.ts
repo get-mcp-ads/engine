@@ -1,3 +1,4 @@
+import { afterResponse } from "./after-response";
 import { dataSourceEnabled, SOURCE_DISABLED_LABEL } from "@get-mcp-ads/data/source-availability";
 import { appUrl, mcpOrigin } from "./urls";
 import { businessSourceError } from "./business-source-error";
@@ -68,6 +69,8 @@ import { logSkillServe, logToolCall } from "./telemetry";
 import type { Sql } from "./db";
 import {
   allTools,
+  platformToolsOf,
+  toolDescriptor,
   ANNOUNCED_PLATFORM_KEYS,
   collect,
   platformOf,
@@ -161,7 +164,21 @@ function offeredSkill(skill: SkillRecord, context?: GatewayContext): boolean {
 
 export const ROUTER_TOOLS = new Set(["search_tools", "describe_tool", "run_tool", "run_write_tool"]);
 async function connectionsOf(sql: Sql, orgId: string, context?: GatewayContext, workspaceId?: string): Promise<ConnectionRecord[]> {
-  const read = async () => { const rows = (await sql`
+  const shared = (key: string, read: () => Promise<ConnectionRecord[]>): Promise<ConnectionRecord[]> => {
+    if (!context) return read();
+    const databases = context.connections ??= new WeakMap();
+    let organisations = databases.get(sql);
+    if (!organisations) databases.set(sql, organisations = new Map());
+    let pending = organisations.get(key);
+    if (!pending) {
+      pending = read();
+      organisations.set(key, pending);
+      void pending.catch(() => organisations!.delete(key));
+    }
+    return pending;
+  };
+  const organisation = () => shared(`${orgId}:all`, async () => {
+    const rows = (await sql`
     SELECT id, platform, account_ids, encrypted_access_token, encrypted_refresh_token, metadata
     FROM ad_connections
     WHERE org_id = ${orgId} AND status = 'active'
@@ -169,8 +186,11 @@ async function connectionsOf(sql: Sql, orgId: string, context?: GatewayContext, 
     for(const row of rows) {
       if(Array.isArray(row.metadata?.available)) row.account_ids=(row.account_ids??[]).filter(id=>(row.metadata!.available as {id:string}[]).some(a=>accountIsSelected(row.platform as PlatformKey,[id],a.id)));
     }
-    if (!workspaceId) return rows;
-    const allowed = await workspaceAccounts(sql as unknown as WorkspaceSql, orgId, workspaceId);
+    return rows;
+  });
+  if (!workspaceId) return organisation();
+  return shared(`${orgId}:${workspaceId}`, async () => {
+    const [rows, allowed] = await Promise.all([organisation(), workspaceAccounts(sql as unknown as WorkspaceSql, orgId, workspaceId)]);
     return rows.map(row => {
       const ids=new Set(allowed.filter(a=>a.platform===row.platform).map(a=>a.account_id));
       const accountIds = (row.account_ids ?? []).filter(id => ids.has(id));
@@ -192,18 +212,7 @@ async function connectionsOf(sql: Sql, orgId: string, context?: GatewayContext, 
         } : null,
       };
     }).filter(row=>row.account_ids.length>0);
-  };
-  if (!context) return read();
-  const databases = context.connections ??= new WeakMap();
-  let organisations = databases.get(sql);
-  if (!organisations) databases.set(sql, organisations = new Map());
-  let pending = organisations.get(`${orgId}:${workspaceId??"all"}`);
-  if (!pending) {
-    pending = read();
-    organisations.set(`${orgId}:${workspaceId??"all"}`, pending);
-    void pending.catch(() => organisations!.delete(`${orgId}:${workspaceId??"all"}`));
-  }
-  return pending;
+  });
 }
 
 export async function workspaceConnection(sql: Sql, orgId: string, workspaceId: string, platform: PlatformKey, accountId: string): Promise<ConnectionRecord | null> {
@@ -771,8 +780,7 @@ export async function listTools(
   const connected = new Set(connectionRows.map(c => c.platform as PlatformKey));
   const writesAllowed = PLANS[account.plan].writes;
 
-  const eligible = allTools()
-    .filter((t) => connected.has(t.platform))
+  const eligible = platformToolsOf(connected)
     .filter((t) => dataSourceEnabled(t.platform, env))
     .filter((t) => t.platform !== "amazon_ads" || env.ADS_AMAZON_MCP_ENABLED === "true")
     .filter((t) => t.platform !== "reddit_ads" || env.ADS_REDDIT_MCP_ENABLED === "true")
@@ -1136,7 +1144,7 @@ export function preflight(name: string, account: BoundAccount, args: Record<stri
   }
   const localMutation = [...WORKSPACE_TOOLS, ...REVIEW_TOOLS, ...BUSINESS_TOOLS, ...SHEET_TOOLS, ...ALERT_TOOLS, ...LAUNCHER_TOOLS, ...MEDIA_TOOLS, ...CLIENT_MEMORY_TOOLS, ...PLAN_SHEET_TOOLS, ...MEDIA_PLAN_TOOLS, ...ROTATION_TOOLS]
     .some((tool) => tool.name === name && tool.annotations.readOnlyHint === false);
-  if (account.permission === "read" && (allTools().find(t=>t.name===name)?.write || localMutation)) return refuse("This workspace is read only. Ask an administrator for Read + Write access.",{code:"READ_ONLY",recoverable:false,human_action_required:true,next_action:"Ask a workspace administrator to update your access."});
+  if (account.permission === "read" && (toolDescriptor(name)?.write || localMutation)) return refuse("This workspace is read only. Ask an administrator for Read + Write access.",{code:"READ_ONLY",recoverable:false,human_action_required:true,next_action:"Ask a workspace administrator to update your access."});
   if (
     name === "list_workspaces" ||
     name === "list_accounts" ||
@@ -1176,7 +1184,7 @@ export function preflight(name: string, account: BoundAccount, args: Record<stri
   if (!platform) {
     return unknownTool(name);
   }
-  const descriptor = allTools().find((t) => t.name === name);
+  const descriptor = toolDescriptor(name);
   if (metaWriteDisabled(descriptor, env)) {
     return refuse("Meta Ads is read-only on this deployment. Use a read tool instead.", {
       code: "META_READ_ONLY",
@@ -1234,8 +1242,8 @@ export async function callTool(
     if (name === "list_accounts" || name === "list_workspaces") {
       const platform = clean.platform === undefined ? only : String(clean.platform) as PlatformKey;
       if (platform && (!Object.hasOwn(PLATFORM_SPECS, platform) || (only && only !== platform))) return fail("This platform is not available on this endpoint.");
-      const workspaces = await scopeInventory(sql, chosen ? {...account, workspaces:[chosen]} : account, context, platform, env);
-      const summary = preferencesSummary(await readPluginSettings(sql, account), account.workspaces ?? []);
+      const [workspaces, settings] = await Promise.all([scopeInventory(sql, chosen ? {...account, workspaces:[chosen]} : account, context, platform, env), readPluginSettings(sql, account)]);
+      const summary = preferencesSummary(settings, account.workspaces ?? []);
       const preferences = summary;
       const memory = await inventoryMemory(sql, account, workspaces, only).catch(() => new Map<string, unknown>());
       const withMemory = workspaces.map(w => memory.has(w.id) ? {...w, clientMemory: memory.get(w.id)} : w);
@@ -1262,7 +1270,7 @@ export async function callTool(
   }
   const guidance = client.ui && !result.isError ? appGuidance(name, result._meta) ?? followGuidance(name) : null;
   if (guidance) result = {...result, content: [...result.content, {type: "text", text: guidance}]};
-  if (sql && !result.isError && /_get_campaigns$/.test(name)) await rememberCampaigns(sql, account, chosen?.id ?? account.workspaceId ?? account.orgId, name, clean, result);
+  if (sql && !result.isError && /_get_campaigns$/.test(name)) await afterResponse(rememberCampaigns(sql, account, chosen?.id ?? account.workspaceId ?? account.orgId, name, clean, result));
   if (!chosen) return result;
   const scope = {id:chosen.id,name:chosen.name,permission:chosen.permission};
   return {...result, structuredContent:{...result.structuredContent,workspace:scope}, _meta:{...result._meta,"getmcpads/workspace":scope}, content:[...result.content,{type:"text",text:`Workspace: ${chosen.name} (${chosen.id}). Use workspace_id=${chosen.id} for follow-up calls.`}]};
@@ -1410,7 +1418,7 @@ async function callToolInternal(
       return connections.some(c => c.platform === platform && !accountCheck(platform, c, {[PLATFORM_SPECS[platform].accountParam]: scope.account_id}));
     };
     const response = await callClientMemoryTool(name as MemoryToolName, args, {sql, account, env, accessible, ...(only ? {only} : {})});
-    if (!account.dev) await logToolCall(sql, account.orgId, name, !response.isError);
+    if (!account.dev) await afterResponse(logToolCall(sql, account.orgId, name, !response.isError));
     return response;
   }
   if (isPlanSheetTool(name)) {
@@ -1422,7 +1430,7 @@ async function callToolInternal(
       return connections.some(c => c.platform === platform && !accountCheck(platform, c, {[PLATFORM_SPECS[platform].accountParam]: scope.account_id}));
     };
     const response = await callPlanSheetTool(name, args, {sql, env, account, accessible, ...(only ? {only} : {})});
-    if (!account.dev) await logToolCall(sql, account.orgId, name, !response.isError);
+    if (!account.dev) await afterResponse(logToolCall(sql, account.orgId, name, !response.isError));
     return response;
   }
   if(Object.hasOwn(alertToolSchemas,name)){
@@ -1866,7 +1874,7 @@ async function callToolInternal(
         next_action: "Call search_skills with the job in plain words, then get_skill with an exact slug.",
       });
     }
-    await logSkillServe(sql, account.orgId, slug);
+    await afterResponse(logSkillServe(sql, account.orgId, slug));
     return text(found);
   }
 
@@ -2008,7 +2016,7 @@ async function callToolInternal(
     );
   }
 
-  const descriptor = allTools().find((t) => t.name === name);
+  const descriptor = toolDescriptor(name);
   if (context.systemRead && descriptor?.write) return fail("Background reads cannot write. No provider request was made.");
 
   const gatewayReason = typeof args.reason === "string" ? reasonInput.safeParse(args.reason) : null;
@@ -2203,7 +2211,7 @@ async function callToolInternal(
       await sql`UPDATE audit_events SET after_state=${JSON.stringify(auditSnapshot({state,response}))}::jsonb,outcome=${result.isError?'failed':'succeeded'} WHERE id=${auditId}`;
       if (!result.isError && memoryReady) await journalChange(sql, account, {platform, accountId: targetAccount, action: name, args, state: stateBefore, reason: journalReason, outcome: "succeeded", auditId, currency});
     }
-    if (!context.systemRead) await logToolCall(sql, account.orgId, name, !result.isError && !googleRevoked);
+    if (!context.systemRead) await afterResponse(logToolCall(sql, account.orgId, name, !result.isError && !googleRevoked));
     if (googleRevoked) return googleReconnect(googleRevoked);
     return PLANS[account.plan].creatives ? withCreatives(name, result, client, args) : result;
   } catch (error) {
@@ -2215,11 +2223,11 @@ async function callToolInternal(
     }
     if(mutationStarted) return refuse(`The write outcome is uncertain. Read the entity before retrying to avoid a duplicate change.${googleRevoked ? ` ${googleReconnectMessage(platform, googleRevoked, inConversation(account, context) ? toolRef(account, "connect_source") : undefined)}` : ""}`,{code:"PLATFORM_ERROR",recoverable:false,human_action_required:true,next_action:"Inspect the current entity state and the audit log before attempting another write."});
     if (googleRevoked) {
-      if (!context.systemRead) await logToolCall(sql, account.orgId, name, false);
+      if (!context.systemRead) await afterResponse(logToolCall(sql, account.orgId, name, false));
       return googleReconnect(googleRevoked);
     }
     console.error(`[tool:${name}]`, error);
-    if (!context.systemRead) await logToolCall(sql, account.orgId, name, false);
+    if (!context.systemRead) await afterResponse(logToolCall(sql, account.orgId, name, false));
     const detail = error instanceof Error ? error.message : String(error);
     return refuse(`${name} failed: ${detail.slice(0, 300)}`, {
       code: "PLATFORM_ERROR",
