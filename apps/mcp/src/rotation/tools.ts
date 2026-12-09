@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zodToJsonSchema } from "../json-schema";
+import { builtOnce, zodToJsonSchema } from "../json-schema";
 import type { Sql } from "../db";
 import type { BoundAccount } from "../types";
 import { nativePayload, type NativeResponse } from "../launcher/engine";
@@ -52,7 +52,7 @@ const descriptions: Record<Name, string> = {
 };
 export const ROTATION_TOOLS = (Object.keys(rotationSchemas) as Name[]).map(name => ({
   name, description: descriptions[name],
-  inputSchema: zodToJsonSchema(rotationSchemas[name], { $refStrategy: "none" }),
+  get inputSchema() { return builtOnce(this, () => zodToJsonSchema(rotationSchemas[name], { $refStrategy: "none" })); },
   annotations: { readOnlyHint: name === "get_ad_rotation", destructiveHint: name === "apply_ad_rotation", idempotentHint: name !== "apply_ad_rotation", openWorldHint: name !== "get_ad_rotation" },
 }));
 export const isRotationTool = (name: string): name is Name => Object.hasOwn(rotationSchemas, name);

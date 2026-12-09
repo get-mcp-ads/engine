@@ -2531,6 +2531,6 @@ rpc("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "Get MCP 
   if (S.kind === "plan") schedulePoll();
 }).catch(function () { if (S.kind === "loading") failEmpty("This card could not connect to the assistant. Continue in the conversation."); });
 })();
-</script>
+</${"script"}>
 </body>
 </html>`;

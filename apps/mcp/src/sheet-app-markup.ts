@@ -1435,7 +1435,7 @@ KIT.eyebrow("Sheets export", null, document.getElementById("brand"));
             problem("This card could not connect to the assistant. Continue in the conversation.", false);
           });
       })();
-    </script>
+    </${"script"}>
   </body>
 </html>
 `;

@@ -1,4 +1,5 @@
 import { afterResponse } from "./after-response";
+import { withLazyInputSchema } from "./json-schema";
 import { dataSourceEnabled, SOURCE_DISABLED_LABEL } from "@get-mcp-ads/data/source-availability";
 import { appUrl, mcpOrigin } from "./urls";
 import { businessSourceError } from "./business-source-error";
@@ -626,7 +627,7 @@ export const ALWAYS = [
 ].map((tool) => {
   const existing = "annotations" in tool ? tool.annotations : undefined;
   const writes = existing ? !existing.readOnlyHint : ["save_creative_view", "delete_creative_view"].includes(tool.name);
-  return { ...tool, inputSchema: workspaceSchema(describeInputSchema(tool.inputSchema)), annotations: { ...toolAnnotations(writes), ...existing, ...((DISCOVERY_TOOLS.has(tool.name) || ["list_workspaces", "list_accounts", "get_creative_gallery", "get_creative_performance", "get_creative_trends", "open_creative_view"].includes(tool.name)) ? { openWorldHint: false } : {}), ...(["get_creative_performance", "get_creative_trends", "open_creative_view"].includes(tool.name) ? { readOnlyHint: false, idempotentHint: false } : {}), ...(writes ? { idempotentHint: false } : {}) }, outputSchema: RESULT_SCHEMA };
+  return Object.assign(withLazyInputSchema(tool, () => workspaceSchema(describeInputSchema(tool.inputSchema))), { annotations: { ...toolAnnotations(writes), ...existing, ...((DISCOVERY_TOOLS.has(tool.name) || ["list_workspaces", "list_accounts", "get_creative_gallery", "get_creative_performance", "get_creative_trends", "open_creative_view"].includes(tool.name)) ? { openWorldHint: false } : {}), ...(["get_creative_performance", "get_creative_trends", "open_creative_view"].includes(tool.name) ? { readOnlyHint: false, idempotentHint: false } : {}), ...(writes ? { idempotentHint: false } : {}) }, outputSchema: RESULT_SCHEMA });
 });
 
 export function undeclaredArguments(name: string, args: Record<string, unknown>): { unknown: string[]; accepted: string[]; required: string[] } | null {

@@ -3,7 +3,7 @@ import { disconnectSource,cancelImport } from "./media-control";
 import { clientSettings, readSettings, saveSettings } from "./settings";
 import { prepareUpload } from "./upload";
 import { z } from 'zod';
-import { zodToJsonSchema } from '../json-schema';
+import { builtOnce, zodToJsonSchema } from '../json-schema';
 import { CLOUD_PROVIDERS, LAUNCHER_LIMITS } from '@get-mcp-ads/db/launcher';
 import type { Sql } from '../db';
 import type { BoundAccount, Env } from '../types';
@@ -52,7 +52,7 @@ const descriptions={
   get_launcher_media_import:'Read saved import progress and ready media IDs. Reference ready IDs as asset.mediaId in a campaign proposal. Failed files and expiry remain visible; never silently omit them.',
   get_launcher_usage:'Read Launcher limits and current reserved/used volume and ad allowance. Sources and workspaces in the same subscribing organization share these quotas. Return limits, renewal date and billing link; never charge or upgrade automatically.',
 };
-export const MEDIA_TOOLS=Object.entries(mediaSchemas).map(([name,schema])=>({name,description:descriptions[name as keyof typeof descriptions],inputSchema:zodToJsonSchema(schema,{$refStrategy:'none'}),annotations:{readOnlyHint:!['prepare_launcher_media_picker','import_launcher_media','import_launcher_media_from_link','prepare_launcher_upload','save_launcher_client_settings','restore_launcher_media','disconnect_launcher_media_source','cancel_launcher_media_import'].includes(name),destructiveHint:["disconnect_launcher_media_source","cancel_launcher_media_import","save_launcher_client_settings"].includes(name),idempotentHint:true,openWorldHint:false}}));
+export const MEDIA_TOOLS=Object.entries(mediaSchemas).map(([name,schema])=>({name,description:descriptions[name as keyof typeof descriptions],get inputSchema() { return builtOnce(this, () => zodToJsonSchema(schema,{$refStrategy:'none'})); },annotations:{readOnlyHint:!['prepare_launcher_media_picker','import_launcher_media','import_launcher_media_from_link','prepare_launcher_upload','save_launcher_client_settings','restore_launcher_media','disconnect_launcher_media_source','cancel_launcher_media_import'].includes(name),destructiveHint:["disconnect_launcher_media_source","cancel_launcher_media_import","save_launcher_client_settings"].includes(name),idempotentHint:true,openWorldHint:false}}));
 export async function mediaWorkspace(name:keyof typeof mediaSchemas,raw:unknown,sql:Sql,env:Env,owner:BoundAccount,call?:ExecuteTool):Promise<Record<string,unknown>> {
   mediaSchemas[name].parse(raw);
   if(name==='import_launcher_media_from_link')return importFromLinks(sql,env,owner,linkImportInput.parse(raw));

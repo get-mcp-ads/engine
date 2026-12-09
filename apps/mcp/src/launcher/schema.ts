@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zodToJsonSchema } from "../json-schema";
+import { builtOnce, zodToJsonSchema } from "../json-schema";
 
 export const platforms = ["meta_ads", "tiktok_ads", "google_ads", "pinterest_ads", "snapchat_ads", "linkedin_ads", "reddit_ads", "bing_ads", "amazon_ads", "apple_ads", "x_ads", "rtb_house", "openai_ads"] as const;
 export const key = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/);
@@ -140,7 +140,7 @@ const descriptions: Record<keyof typeof launcherSchemas, string> = {
   list_campaign_launches: "This user's launches in this workspace, newest first, 50 per page. Open one to inspect, resume (never recreate) or close it.",
 };
 export const LAUNCHER_TOOLS = Object.entries(launcherSchemas).map(([name, schema]) => ({
-  name, description: descriptions[name as keyof typeof descriptions], inputSchema: zodToJsonSchema(schema, { $refStrategy: "none" }),
+  name, description: descriptions[name as keyof typeof descriptions], get inputSchema() { return builtOnce(this, () => zodToJsonSchema(schema, { $refStrategy: "none" })); },
   _meta: launcherFileMeta(name),
   annotations: { readOnlyHint: ["get_launcher_options", "open_campaign_launch", "list_campaign_launches"].includes(name), destructiveHint: ["publish_campaign_launch", "continue_campaign_launch", "revise_campaign_launch", "set_campaign_launch_activation", "set_campaign_launch_destination", "cancel_campaign_launch", "retry_campaign_launch_step"].includes(name), idempotentHint: true, openWorldHint: ["prepare_campaign_launch", "publish_campaign_launch", "continue_campaign_launch", "retry_campaign_launch_step", "set_campaign_launch_destination"].includes(name) },
 }));

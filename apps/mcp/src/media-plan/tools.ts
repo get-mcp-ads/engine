@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zodToJsonSchema } from "../json-schema";
+import { builtOnce, zodToJsonSchema } from "../json-schema";
 import type { Sql } from "../db";
 import type { BoundAccount } from "../types";
 import { launchStore } from "../launcher/store";
@@ -90,7 +90,7 @@ export const MEDIA_PLAN_FILE_META = { "openai/fileParams": ["files"] };
 export const MEDIA_PLAN_TOOLS = Object.entries(mediaPlanSchemas).map(([name, schema]) => ({
   name, description: descriptions[name as keyof typeof descriptions],
   ...(name === "import_media_plan" ? { _meta: MEDIA_PLAN_FILE_META } : {}),
-  inputSchema: zodToJsonSchema(schema, { $refStrategy: "none" }),
+  get inputSchema() { return builtOnce(this, () => zodToJsonSchema(schema, { $refStrategy: "none" })); },
   annotations: { readOnlyHint: !WRITES.has(name), destructiveHint: false, idempotentHint: name !== "launch_media_plan", openWorldHint: name === "launch_media_plan" },
 }));
 export const MEDIA_PLAN_LAUNCH_TOOLS = new Set(["prepare_media_plan_launch", "launch_media_plan"]);

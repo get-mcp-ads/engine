@@ -6231,6 +6231,6 @@ KIT.eyebrow("Creatives", null, document.getElementById("brand"));
     notice("The gallery could not connect to this host. Ask the assistant for the creative performance table in the conversation.");
   });
 })();
-</script>
+</${"script"}>
 </body>
 </html>`;

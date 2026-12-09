@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zodToJsonSchema } from "../json-schema";
+import { builtOnce, zodToJsonSchema } from "../json-schema";
 import { refuse } from "../errors";
 
 export const OPEN_AD_PREVIEW_TOOL = "open_ad_preview";
@@ -35,7 +35,7 @@ export type OpenAdPreviewArgs = z.infer<typeof openAdPreviewSchema>;
 export const OPEN_AD_PREVIEW_DEFINITION = {
   name: OPEN_AD_PREVIEW_TOOL,
   description: "Show how an existing ad looks in its placements, drawn in the Launcher card with the platform's own preview where it has one. Works for any ad of a selected ad account, including ads not created with the Launcher. Changes nothing. Meta, TikTok and Pinterest take adId; Google Ads takes adId, or assetGroupId for a Performance Max asset group.",
-  inputSchema: zodToJsonSchema(openAdPreviewSchema, { $refStrategy: "none" }) as Record<string, unknown>,
+  get inputSchema() { return builtOnce(this, () => zodToJsonSchema(openAdPreviewSchema, { $refStrategy: "none" }) as Record<string, unknown>); },
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
 };
 

@@ -4,7 +4,7 @@ import { metricDefinitions } from "./creative-metrics";
 import { getCreativeTrends } from "./creative-trends";
 import { trendsArgs, type TrendsInput } from "./creative-workspace-schema";
 import { PLATFORM_LABELS } from "./cockpit";
-import { zodToJsonSchema } from "./json-schema";
+import { builtOnce, zodToJsonSchema } from "./json-schema";
 
 export const DAILY_TRENDS_TOOL = "open_daily_trends";
 
@@ -45,7 +45,7 @@ export const DAILY_TRENDS_TOOL_DEFINITION = {
     "Same arguments and figures as get_creative_trends: explicit ad IDs (ChatGPT Ads, TikTok, Meta, Pinterest, Snapchat, Reddit, Amazon Sponsored Products) or one Google Performance Max asset in its asset groups, 1 to 90 days (Amazon: 31). " +
     "Find the IDs first with get_creative_performance (relatedAds, relatedAssetGroups) or the account's ad reads; never guess them. KPIs default to spend, return on spend and click rate when the platform has them. " +
     "Missing days stay empty, not zero; whole-ad results do not isolate one visual; first delivery and fatigue are not inferred. For the numbers alone, without the dashboard, use get_creative_trends.",
-  inputSchema: dailyTrendsSchema(),
+  get inputSchema() { return builtOnce(this, dailyTrendsSchema); },
   annotations: { title: "Daily trends", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
 };
 

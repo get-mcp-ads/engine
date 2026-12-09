@@ -1,7 +1,7 @@
 import { openaiAdAccountId } from "@get-mcp-ads/db/openai-ads";
 import { z } from "zod";
 import { LANDING_SCHEMAS, type LandingConfig, type LandingSourceEvidence } from "./landing-schema";
-import { zodToJsonSchema } from "./json-schema";
+import { builtOnce, zodToJsonSchema } from "./json-schema";
 import { metricDefinitions } from "./creative-metrics";
 import { calendarDate } from "./creative-workspace-schema";
 import { ADJUST_BREAKDOWNS, adjustOptionsSchema } from "@get-mcp-ads/data/adjust";
@@ -64,7 +64,7 @@ const descriptions:Record<string,string>={
  list_business_decisions:"Read the private decision history across reviews of one client, including hypotheses, planned actions, follow-up dates and user-recorded outcomes. Does not infer causality or send notifications.",
 };
 const writes=new Set(["create_landing_page_review","continue_landing_page_review","save_business_client","delete_business_client","create_business_review","continue_business_review","delete_business_review","save_business_decision"]);
-export const BUSINESS_TOOLS=Object.entries(BUSINESS_SCHEMAS).map(([name,schema])=>({name,description:descriptions[name],inputSchema:zodToJsonSchema(schema,{$refStrategy:"none"}),annotations:{readOnlyHint:!writes.has(name),destructiveHint:name.startsWith("delete_")||["save_business_client","save_business_decision"].includes(name),idempotentHint:true,openWorldHint:false}}));
+export const BUSINESS_TOOLS=Object.entries(BUSINESS_SCHEMAS).map(([name,schema])=>({name,description:descriptions[name],get inputSchema() { return builtOnce(this, () => zodToJsonSchema(schema,{$refStrategy:"none"})); },annotations:{readOnlyHint:!writes.has(name),destructiveHint:name.startsWith("delete_")||["save_business_client","save_business_decision"].includes(name),idempotentHint:true,openWorldHint:false}}));
 export type BusinessSource=z.infer<typeof businessSource>;
 export type BusinessProfile=z.infer<typeof businessProfile>;
 export type BusinessClient=BusinessProfile & {id:string;revision:number;updatedAt:string};

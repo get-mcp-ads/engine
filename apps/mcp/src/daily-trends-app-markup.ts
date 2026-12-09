@@ -1956,6 +1956,6 @@ request("ui/initialize", {
   render();
 });
 })();
-</script>
+</${"script"}>
 </body>
 </html>`;
