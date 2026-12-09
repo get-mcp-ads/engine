@@ -25,6 +25,17 @@ export function xFixture(
           tweet_id: "900000000000000001",
         },
       ]),
+      x_ads_get_active_entities: {
+        data: [
+          {
+            entity_id: "cmp2",
+            activity_start_time: args.start_time,
+            activity_end_time: args.end_time,
+            placements: ["ALL_ON_TWITTER"],
+          },
+        ],
+        request: {},
+      },
       x_ads_get_account_stats: {
         time_series_length: 1,
         data: (args.entity_ids ?? "")
@@ -35,7 +46,9 @@ export function xFixture(
               {
                 segment: null,
                 metrics: {
-                  billed_charge_local_micro: [120000000],
+                  ...(args.entity === "ACCOUNT"
+                    ? {}
+                    : { billed_charge_local_micro: [120000000] }),
                   impressions: [1000],
                   clicks: [40],
                   engagements: [100],

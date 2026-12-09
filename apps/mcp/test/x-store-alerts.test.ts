@@ -9,7 +9,7 @@ import { createAlertSourceReader } from "../src/alert-sources";
 import { xAlertValue } from "../src/alert-x";
 import { appleAdId, appleAlertValue, appleMetrics } from "../src/alert-apple";
 import { evaluateMetaScope } from "../src/alert-internal";
-import { xFixture, appleFixture } from "./fixtures/alert-x-apple";
+import { xFixture, appleFixture } from "./fixtures/alert-x-store";
 import { X_ALERT_METRICS } from "../src/sources/x_ads/alert-catalog";
 import { APPLE_ALERT_METRICS } from "../src/sources/apple_ads/alert-catalog";
 const w = { since: "2026-09-01", until: "2026-09-07" };
@@ -58,6 +58,100 @@ it.each(["account", "campaign", "ad_group", "ad"])(
     );
   },
 );
+it("sums X account totals from every campaign active in each window", async () => {
+  const c = config("x_ads", {
+    level: "account",
+    campaign_id: undefined,
+    comparison: "increase_percent",
+    threshold: 30,
+  });
+  const call = xFixture((name, body, args) => {
+    if (name === "x_ads_get_active_entities")
+      return {
+        data: [{ entity_id: "cmp2" }, { entity_id: "cmp7" }, { entity_id: "cmp8" }],
+      };
+    if (name !== "x_ads_get_account_stats") return body;
+    const spend: Record<string, number[] | null> = {
+      cmp2: [500000000],
+      cmp7: [250000000],
+      cmp8: null,
+    };
+    return {
+      time_series_length: 1,
+      data: args.entity_ids.split(",").map((id: string) => ({
+        id,
+        id_data: [
+          {
+            segment: null,
+            metrics: { billed_charge_local_micro: spend[id], impressions: [1] },
+          },
+        ],
+      })),
+    };
+  });
+  const reader = await createAlertSourceReader(call, c),
+    body = await reader.read({ since: "2026-12-01", until: "2026-12-07" });
+  expect(body.data).toHaveLength(1);
+  expect(body.data[0]).toMatchObject({ account_id: "abc1", campaign_id: undefined });
+  expect(body.data[0].spend).toBe(750);
+  expect(call).toHaveBeenCalledWith(
+    "x_ads_get_active_entities",
+    expect.objectContaining({
+      entity: "CAMPAIGN",
+      start_time: "2026-12-01T00:00:00Z",
+      end_time: "2026-12-08T00:00:00Z",
+    }),
+  );
+  expect(call).toHaveBeenCalledWith(
+    "x_ads_get_account_stats",
+    expect.objectContaining({ entity: "CAMPAIGN", entity_ids: "cmp2,cmp7,cmp8" }),
+  );
+  expect(call).not.toHaveBeenCalledWith(
+    "x_ads_get_account_stats",
+    expect.objectContaining({ entity: "ACCOUNT" }),
+  );
+});
+it("sums X account totals across 7-day chunks and 20-campaign batches", async () => {
+  const c = config("x_ads", { level: "account", campaign_id: undefined });
+  const ids = Array.from({ length: 25 }, (_, i) => `c${i}`);
+  const call = xFixture((name, body, args) => {
+    if (name === "x_ads_get_active_entities")
+      return {
+        data: (args.start_time.startsWith("2026-11-01") ? ids : ids.slice(0, 3)).map(
+          (entity_id) => ({ entity_id }),
+        ),
+      };
+    if (name !== "x_ads_get_account_stats") return body;
+    return {
+      time_series_length: 1,
+      data: args.entity_ids.split(",").map((id: string) => ({
+        id,
+        id_data: [
+          { segment: null, metrics: { billed_charge_local_micro: [1000000] } },
+        ],
+      })),
+    };
+  });
+  const reader = await createAlertSourceReader(call, c),
+    body = await reader.read({ since: "2026-11-01", until: "2026-11-10" });
+  expect(body.data[0].spend).toBe(28);
+  const stats = call.mock.calls.filter(([n]) => n === "x_ads_get_account_stats");
+  expect(stats.map(([, a]) => [a.start_time, a.end_time, a.entity_ids.split(",").length])).toEqual([
+    ["2026-11-01T00:00:00Z", "2026-11-08T00:00:00Z", 20],
+    ["2026-11-01T00:00:00Z", "2026-11-08T00:00:00Z", 5],
+    ["2026-11-08T00:00:00Z", "2026-11-11T00:00:00Z", 3],
+  ]);
+});
+it("reports zero X account spend when no campaign was active", async () => {
+  const c = config("x_ads", { level: "account", campaign_id: undefined });
+  const call = xFixture((name, body) =>
+    name === "x_ads_get_active_entities" ? { data: [] } : body,
+  );
+  const reader = await createAlertSourceReader(call, c),
+    body = await reader.read(w);
+  expect(body.data[0].spend).toBe(0);
+  expect(call).not.toHaveBeenCalledWith("x_ads_get_account_stats", expect.anything());
+});
 it.each(["account", "campaign", "ad_group", "ad"])(
   "reads and evaluates Apple %s with native envelopes",
   async (level) => {

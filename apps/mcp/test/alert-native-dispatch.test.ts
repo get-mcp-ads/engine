@@ -47,7 +47,7 @@ it("parses native defaults without network activity or real credentials", () => 
 
 
 it.each(["x_ads", "apple_ads"])("dispatches %s alerts through authorized native schema/gateway/evaluator", async source => {
-  const {xFixture,appleFixture}=await import("./fixtures/alert-x-apple");
+  const {xFixture,appleFixture}=await import("./fixtures/alert-x-store");
   const orgId=crypto.randomUUID(),userId=crypto.randomUUID(),workspaceId=crypto.randomUUID();
   const account_id=source==="x_ads"?"abc1":"1",campaign_id=source==="x_ads"?"cmp2":"2";
   mocked.principal.mockResolvedValue({admin:true,permission:"write",orgId,userId,workspaceId,plan:"enterprise",accounts:[{source,account_id}]});

@@ -187,89 +187,135 @@ export async function createXAlertReader(
       const placements = c.breakdowns?.includes("placement")
         ? ["ALL_ON_TWITTER", "PUBLISHER_NETWORK"]
         : [c.x_placement ?? "ALL_ON_TWITTER"];
+      const iso = (t: number) => new Date(t).toISOString().replace(".000Z", "Z");
+      const finish = Date.parse(w.until) + 86400000;
+      const chunks: [number, number][] = [];
+      for (let start = Date.parse(w.since); start < finish; start += 7 * 86400000)
+        chunks.push([start, Math.min(start + 7 * 86400000, finish)]);
+      async function totals(
+        entity: string,
+        ids: string[],
+        placement: string,
+        [start, end]: [number, number],
+      ) {
+        const body = await call("x_ads_get_account_stats", {
+          ...base,
+          entity,
+          entity_ids: ids.join(","),
+          granularity: "TOTAL",
+          metric_groups,
+          placement,
+          start_time: iso(start),
+          end_time: iso(end),
+        });
+        if (
+          !Array.isArray(body.data) ||
+          body.data.length !== ids.length ||
+          body.time_series_length !== 1 ||
+          body.next_cursor
+        )
+          return fail("X returned an incomplete TOTAL report.");
+        const out = new Map<string, Record<string, number | null>>();
+        for (const r of body.data) {
+          const entityId = id(r.id);
+          if (
+            !ids.includes(entityId) ||
+            out.has(entityId) ||
+            !Array.isArray(r.id_data) ||
+            r.id_data.length !== 1 ||
+            r.id_data[0].segment != null ||
+            !r.id_data[0].metrics
+          )
+            return fail("X returned foreign, duplicate or segmented totals.");
+          out.set(
+            entityId,
+            Object.fromEntries(
+              keys.map((k) => [k, scalar(r.id_data[0].metrics, k)]),
+            ),
+          );
+        }
+        return out;
+      }
       const rows: Row[] = [];
+      const push = (
+        e: Row,
+        values: Record<string, number | null>,
+        placement: string,
+      ) =>
+        rows.push({
+          account_id: c.account_id,
+          account_name: account.name,
+          campaign_id: e._campaign?.id,
+          campaign_name: e._campaign?.name,
+          ad_group_id: e._group?.id,
+          ad_group_name: e._group?.name,
+          ad_id: level === "ad" ? e.id : undefined,
+          ad_name:
+            level === "ad" ? `Promoted post ${e.tweet_id ?? e.id}` : undefined,
+          spend: xAlertValue("spend", values),
+          _alert_value: xAlertValue(c.metric, values),
+          ...(c.breakdowns?.length ? { placement } : {}),
+        });
+      if (level === "account") {
+        const active: string[][] = [];
+        for (const [start, end] of chunks) {
+          const body = await call("x_ads_get_active_entities", {
+            ...base,
+            entity: "CAMPAIGN",
+            start_time: iso(start),
+            end_time: iso(end),
+          });
+          if (!Array.isArray(body.data))
+            return fail("X active campaigns are unavailable.");
+          const ids = [...new Set(body.data.map((r: Row) => id(r.entity_id)))];
+          if (ids.length > 1000)
+            return fail("X account has more than 1,000 active campaigns.");
+          active.push(ids as string[]);
+        }
+        for (const placement of placements) {
+          const sums: Record<string, number | null> = Object.fromEntries(
+            keys.map((k) => [k, 0]),
+          );
+          for (let j = 0; j < chunks.length; j++)
+            for (let i = 0; i < active[j].length; i += 20) {
+              const got = await totals(
+                "CAMPAIGN",
+                active[j].slice(i, i + 20),
+                placement,
+                chunks[j],
+              );
+              for (const values of got.values())
+                for (const k of keys) sums[k] = sums[k]! + (values[k] ?? 0);
+            }
+          push(entities[0], sums, placement);
+        }
+        return { data: rows, reporting_context: { pagination_exhausted: true } };
+      }
+      const entity = (
+        { campaign: "CAMPAIGN", ad_group: "LINE_ITEM", ad: "PROMOTED_TWEET" } as Row
+      )[level];
       for (let i = 0; i < entities.length; i += 20) {
-        const batch = entities.slice(i, i + 20);
+        const batch = entities.slice(i, i + 20),
+          ids = batch.map((e) => id(e.id));
         for (const placement of placements) {
           const sums = new Map(
-            batch.map((e) => [
-              e.id,
+            ids.map((e) => [
+              e,
               Object.fromEntries(keys.map((k) => [k, 0 as number | null])),
             ]),
           );
-          const finish = Date.parse(w.until) + 86400000;
-          for (
-            let start = Date.parse(w.since);
-            start < finish;
-            start += 7 * 86400000
-          ) {
-            const end = Math.min(start + 7 * 86400000, finish);
-            const body = await call("x_ads_get_account_stats", {
-              ...base,
-              entity: (
-                {
-                  account: "ACCOUNT",
-                  campaign: "CAMPAIGN",
-                  ad_group: "LINE_ITEM",
-                  ad: "PROMOTED_TWEET",
-                } as Row
-              )[level],
-              entity_ids: batch.map((e) => e.id).join(","),
-              granularity: "TOTAL",
-              metric_groups,
-              placement,
-              start_time: new Date(start).toISOString().replace(".000Z", "Z"),
-              end_time: new Date(end).toISOString().replace(".000Z", "Z"),
-            });
-            if (
-              !Array.isArray(body.data) ||
-              body.data.length !== batch.length ||
-              body.time_series_length !== 1 ||
-              body.next_cursor
-            )
-              return fail("X returned an incomplete TOTAL report.");
-            const seen = new Set<string>();
-            for (const r of body.data) {
-              const entityId = id(r.id),
-                target = sums.get(entityId);
-              if (
-                !target ||
-                seen.has(entityId) ||
-                !Array.isArray(r.id_data) ||
-                r.id_data.length !== 1 ||
-                r.id_data[0].segment != null ||
-                !r.id_data[0].metrics
-              )
-                return fail(
-                  "X returned foreign, duplicate or segmented totals.",
-                );
-              seen.add(entityId);
-              for (const key of keys) {
-                const n = scalar(r.id_data[0].metrics, key);
+          for (const chunk of chunks) {
+            const got = await totals(entity, ids, placement, chunk);
+            for (const [entityId, values] of got) {
+              const target = sums.get(entityId)!;
+              for (const key of keys)
                 target[key] =
-                  target[key] === null || n === null ? null : target[key]! + n;
-              }
+                  target[key] === null || values[key] === null
+                    ? null
+                    : target[key]! + values[key]!;
             }
           }
-          for (const e of batch) {
-            const values = sums.get(e.id)!;
-            rows.push({
-              account_id: c.account_id,
-              account_name: account.name,
-              campaign_id: e._campaign?.id,
-              campaign_name: e._campaign?.name,
-              ad_group_id: e._group?.id,
-              ad_group_name: e._group?.name,
-              ad_id: level === "ad" ? e.id : undefined,
-              ad_name:
-                level === "ad"
-                  ? `Promoted post ${e.tweet_id ?? e.id}`
-                  : undefined,
-              spend: xAlertValue("spend", values),
-              _alert_value: xAlertValue(c.metric, values),
-              ...(c.breakdowns?.length ? { placement } : {}),
-            });
-          }
+          for (const e of batch) push(e, sums.get(e.id)!, placement);
         }
       }
       if (rows.length > 1000)
