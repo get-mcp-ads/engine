@@ -22,6 +22,7 @@ import {
   alertChannelsSchema,
   alertRecipientsSchema,
   namingAlertSchema,
+  destinationsAlertSchema,
   CHAT_CHANNELS,
   type KindAlertConfig,
   type KindAlertResult,
@@ -664,7 +665,7 @@ export const metricAlertSchema = z
         : undefined,
   }));
 export type MetricAlertConfig = z.infer<typeof metricAlertSchema>;
-export const alertConfigSchema = z.discriminatedUnion("kind", [metricAlertSchema, namingAlertSchema]);
+export const alertConfigSchema = z.discriminatedUnion("kind", [metricAlertSchema, namingAlertSchema, destinationsAlertSchema]);
 export type AlertConfig = MetricAlertConfig | KindAlertConfig;
 export const isMetricAlert = (c: AlertConfig): c is MetricAlertConfig => !c.kind || c.kind === "metric";
 export const alertSubject = (c: AlertConfig): string => (isMetricAlert(c) ? c.metric : c.kind);
@@ -902,8 +903,12 @@ export function evaluateAlert(
 function kindSummary(c: KindAlertConfig): string {
   const where = `${alertSourceName(c.source)} account ${c.account_id}`;
   const channels = c.channels?.filter((x) => x !== "email").length ? ` · also posted to ${c.channels.filter((x) => x !== "email").map((x) => (x === "slack" ? "Slack" : "Microsoft Teams")).join(" and ")}` : "";
-  const levels = (c.levels ?? ["campaign", "adset", "ad"]).map((l) => ({ campaign: "campaigns", adset: "ad sets", ad: "ads" })[l]).join(", ");
-  return `Active ${levels} whose names break the client's naming convention${c.include_rewrite ? " or use an old writing" : ""} · new findings only · ${where} · ${c.cadence}${channels}`;
+  if (c.kind === "naming") {
+    const levels = (c.levels ?? ["campaign", "adset", "ad"]).map((l) => ({ campaign: "campaigns", adset: "ad sets", ad: "ads" })[l]).join(", ");
+    return `Active ${levels} whose names break the client's naming convention${c.include_rewrite ? " or use an old writing" : ""} · new findings only · ${where} · ${c.cadence}${channels}`;
+  }
+  const what = c.findings.map((f) => ({ broken: "broken landing pages", utm: "UTM parameters that differ from the client's template", no_destination: "ads without a landing page" })[f]).join(", ");
+  return `Ads that delivered in the last 7 days with ${what} · new findings only · ${where} · ${c.cadence}${channels}`;
 }
 export function alertSummary(config: AlertConfig) {
   if (!isMetricAlert(config)) return kindSummary(config);

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DESTINATIONS_MAX_PAGES, DESTINATIONS_TOOL, checkDestinations, checkUtm, destinationsArgs, googleUrls, metaUrls, tiktokUrls, withQuery } from "../src/ad-destinations";
+import { DESTINATIONS_MAX_PAGES, DESTINATIONS_TOOL, checkDestinations, checkUtm, destinationsArgs, googleUrls, metaFound, metaUrls, readGoogle, readTiktok, templateQuery, tiktokFound, tiktokUrls, withQuery } from "../src/ad-destinations";
 import { gatewayCatalogue, ALWAYS } from "../src/gateway";
 import { DIRECTORY_DESCRIPTIONS } from "../src/directory-descriptions";
 
@@ -117,5 +117,81 @@ describe("check_ad_destinations in the catalogues", () => {
     expect(tool.annotations).toMatchObject({ readOnlyHint: true });
     expect(ALWAYS.some((t) => t.name === DESTINATIONS_TOOL)).toBe(false);
     expect(DIRECTORY_DESCRIPTIONS[DESTINATIONS_TOOL]).toMatch(/^Audits the landing pages/);
+  });
+});
+
+describe("destinations as the platforms store them", () => {
+  const ADVERTISER = "7000000000000000001";
+  const LANDING = "https://shop.example/h/winter?utm_source=tiktok&utm_id=__CAMPAIGN_ID__&utm_campaign=Paid_Social__CAMPAIGN_NAME__&utm_medium=paid";
+  const ADS = [
+    { ad_id: "101", smart_plus_ad_id: "900", campaign_automation_type: "UPGRADED_SMART_PLUS_CREATIVE" },
+    { ad_id: "102", smart_plus_ad_id: "900", campaign_automation_type: "UPGRADED_SMART_PLUS_CREATIVE" },
+    { ad_id: "103", smart_plus_ad_id: "901", campaign_automation_type: "UPGRADED_SMART_PLUS_CREATIVE" },
+    { ad_id: "104", smart_plus_ad_id: "0", ad_format: "SINGLE_VIDEO", landing_page_url: "https://shop.example/?utm_source=tiktok" },
+  ];
+  const PARENTS = [
+    { smart_plus_ad_id: "900", landing_page_url_list: [{ landing_page_url: LANDING }], ad_configuration: { product_set_id: "0", utm_params: [] }, creative_list: [] },
+    { smart_plus_ad_id: "901", landing_page_url_list: [], ad_configuration: { product_info_enabled: "CATALOG", utm_params: [] }, creative_list: [{ smart_plus_creative_id: "103", creative_info: { ad_format: "CAROUSEL_ADS" } }] },
+  ];
+  const tiktokCall = (ads: Record<string, unknown>[]) => vi.fn(async (name: string, args: Record<string, unknown>) => {
+    if (name === "tiktok_get_entities_raw") {
+      const ids = (args.filtering as { ad_ids: string[] }).ad_ids;
+      return { result: { data: { code: 0, data: { list: ads.filter((a) => ids.includes(String(a.ad_id))) } } } };
+    }
+    if (name === "tiktok_get_read_endpoint") {
+      const ids = ((args.parameters as { filtering: { smart_plus_ad_ids: string[] } }).filtering).smart_plus_ad_ids;
+      return { result: { data: { code: 0, data: { list: PARENTS.filter((p) => ids.includes(p.smart_plus_ad_id)).map((p) => ({ ...p, advertiser_id: ADVERTISER })) } } } };
+    }
+    throw new Error(`unexpected ${name}`);
+  });
+
+  it("follows upgraded Smart+ ads to their parent, and calls a catalog ad a catalog ad", async () => {
+    const call = tiktokCall(ADS);
+    const found = await readTiktok(call, ADVERTISER, ADS.map((a) => a.ad_id));
+    expect(found.size).toBe(4);
+    expect(found.get("101")?.urls).toEqual([LANDING]);
+    expect(found.get("102")?.urls).toEqual([LANDING]);
+    expect(found.get("103")).toEqual({ urls: [], kind: "catalog" });
+    expect(found.get("104")?.urls).toEqual(["https://shop.example/?utm_source=tiktok"]);
+    expect(call.mock.calls.filter(([name]) => name === "tiktok_get_read_endpoint")).toHaveLength(1);
+  });
+
+  it("reads TikTok's own macros as dynamic values and adds utm_params the URL lacks", () => {
+    expect(checkUtm("https://s.example/?utm_campaign=Paid_Social__CAMPAIGN_NAME__", { utm_campaign: "{campaign}" }, {}).dynamic).toEqual(["utm_campaign"]);
+    expect(tiktokFound({ landing_page_url: "https://s.example/p", utm_params: [{ key: "utm_source", value: "tiktok" }, { key: "utm_campaign", value: "__CAMPAIGN_NAME__" }] }).urls).toEqual(["https://s.example/p?utm_source=tiktok&utm_campaign=__CAMPAIGN_NAME__"]);
+    expect(tiktokFound({ ad_format: "SINGLE_VIDEO", page_id: "7000" })).toEqual({ urls: [], kind: "hosted" });
+    expect(tiktokFound({ ad_format: "SINGLE_VIDEO" })).toEqual({ urls: [] });
+    expect(tiktokFound({ ad_id: "105", ad_format: "CAROUSEL_ADS", landing_page_url: "", landing_page_urls: null, page_id: null, campaign_automation_type: "SMART_PLUS" })).toEqual({ urls: [] });
+  });
+
+  it("calls a Meta dynamic product ad without a link a catalog ad, never a missing destination", () => {
+    expect(metaFound({ creative: { object_story_spec: { template_data: { message: "x", multi_share_end_card: false } }, product_set_id: "123" } })).toEqual({ urls: [], kind: "catalog" });
+    expect(metaFound({ creative: { object_story_spec: { template_data: { link: "http://www.shop.example/" } }, url_tags: "utm_source=facebook&utm_content={{ad.id}}" } }).urls).toEqual(["http://www.shop.example/?utm_source=facebook&utm_content={{ad.id}}"]);
+    expect(metaFound({ creative: { object_story_spec: { link_data: {} } } })).toEqual({ urls: [] });
+  });
+
+  it("calls a Google Shopping product ad a catalog ad and reads UTMs from the tracking template", async () => {
+    const call = vi.fn(async () => ({ data: [
+      { campaign: { trackingUrlTemplate: "{lpurl}?utm_source=google&utm_medium=cpc" }, adGroupAd: { ad: { type: "SHOPPING_PRODUCT_AD", id: "500000000001" } } },
+      { campaign: { trackingUrlTemplate: "{lpurl}?utm_source=google&utm_medium=cpc" }, adGroupAd: { ad: { type: "RESPONSIVE_SEARCH_AD", id: "500000000002", finalUrls: ["https://www.shop.example/"] } } },
+    ] }));
+    const found = await readGoogle(call, "123-456-7890", ["500000000001", "500000000002"], []);
+    expect(found.get("500000000001")).toEqual({ urls: [], kind: "catalog" });
+    expect(found.get("500000000002")?.urls).toEqual(["https://www.shop.example/?utm_source=google&utm_medium=cpc"]);
+    expect(checkUtm(found.get("500000000002")!.urls[0], null, {}).none).toBeUndefined();
+    expect(templateQuery("https://track.example/?u={lpurl}")).toBeUndefined();
+    expect(googleUrls({ "ad_group_ad.ad.final_urls": ["https://s.example/"], "ad_group.final_url_suffix": "utm_source=g", "customer.tracking_url_template": "{lpurl}&utm_medium=cpc" })).toEqual(["https://s.example/?utm_source=g&utm_medium=cpc"]);
+  });
+
+  it("leaves ads without spend out and lists catalog ads apart from problems", async () => {
+    const call = metaCall([adRow("a1", "DPA", 100), adRow("a2", "Paused", 0), adRow("a3", "Link", 10)], {
+      a1: { id: "a1", creative: { object_story_spec: { template_data: { message: "x" } }, product_set_id: "9" } },
+      a2: { id: "a2", creative: { object_story_spec: { link_data: {} } } },
+      a3: { id: "a3", creative: { link_url: "https://shop.example/x?utm_source=facebook" } },
+    });
+    const result = await checkDestinations(call, { ...ARGS, check_pages: false }, async () => null);
+    expect(result.rows.map((r) => [r.id, r.verdict])).toEqual([["a1", "catalog"], ["a3", "ok"]]);
+    expect(result.summary.catalog).toEqual({ ads: 1, spend: 100 });
+    expect(result.summary.noDestination.ads).toBe(0);
   });
 });

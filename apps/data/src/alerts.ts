@@ -30,6 +30,7 @@ import {
   ALERT_KINDS,
   ALERT_KIND_CADENCE,
   NAMING_ALERT_SOURCES,
+  DESTINATION_ALERT_SOURCES,
   CHAT_CHANNELS,
   type AlertRule,
   type AnyAlertResult,
@@ -550,6 +551,13 @@ const ALERT_KIND_OPTIONS = {
     behaviour: "Active objects (Meta, Google Ads, TikTok: those that delivered in the last 7 complete days) checked against the saved naming convention. Only new findings reopen an incident. Tool answers list the 20 findings with the most spend with exact totals per verdict; the email lists them all.",
     example: { kind: "naming", name: "Naming audit", source: "google_ads", account_id: "1234567890", cadence: "weekly" },
   },
+  destinations: {
+    sources: DESTINATION_ALERT_SOURCES,
+    cadence: ALERT_KIND_CADENCE.destinations,
+    fields: { cadence: "daily or weekly (default)", findings: "broken, utm, no_destination (default broken and utm)" },
+    behaviour: "Ads that delivered in the last 7 complete days; landing pages read (25 with the most spend), UTM parameters compared with the client's saved template (Google tracking templates and TikTok utm_params and macros included). Catalog ads that send to product pages from the feed, and destinations the platform hosts (instant pages, app stores), are counted apart and never reported. Only new findings reopen an incident. Tool answers list the 20 findings with the most spend with exact totals per verdict; the email lists them all.",
+    example: { kind: "destinations", name: "Landing pages", source: "meta_ads", account_id: "act_1", cadence: "daily" },
+  },
   kinds: ALERT_KINDS,
 };
 
@@ -637,6 +645,7 @@ export async function dispatchAlerts(sql: Sql, env: Env) {
   ), advance AS (
     UPDATE alert_rules a SET next_run_at=now()+CASE a.config->>'kind'
       WHEN 'naming' THEN CASE WHEN a.config->>'cadence'='daily' THEN interval '1 day' ELSE interval '7 days' END
+      WHEN 'destinations' THEN CASE WHEN a.config->>'cadence'='daily' THEN interval '1 day' ELSE interval '7 days' END
       ELSE interval '1 hour' END
     FROM due WHERE a.id=due.id RETURNING a.id,a.revision
   ) INSERT INTO alert_runs(rule_id,revision,scheduled_at) SELECT id,revision,now() FROM advance ON CONFLICT DO NOTHING`;
