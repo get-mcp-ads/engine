@@ -1,5 +1,5 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
-import { sqlFor } from "./db";
+import { DB_BACKGROUND_DEADLINE_MS, sqlFor } from "./db";
 import { readAlertMeta, type AlertReadInput } from './alert-internal';
 import {
   extractInternalSegment,
@@ -11,12 +11,12 @@ import type { Env } from "./types";
 export { default } from "./index";
 export class DataSourceGateway extends WorkerEntrypoint<Env> {
   async alertRead(input:AlertReadInput) {
-    const sql=sqlFor(this.env);
+    const sql=sqlFor(this.env, DB_BACKGROUND_DEADLINE_MS);
     if(!sql)throw new Error('SOURCE_UNAVAILABLE');
     return readAlertMeta(sql as unknown as Sql,this.env,input);
   }
   async extract(input: SourceSegment): Promise<SourceReply> {
-    const sql = sqlFor(this.env);
+    const sql = sqlFor(this.env, DB_BACKGROUND_DEADLINE_MS);
     if (!sql)
       return {
         error: {

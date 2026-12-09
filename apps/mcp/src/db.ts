@@ -4,17 +4,18 @@ import { pgSql, usesPostgresDriver } from "./pg-sql";
 
 export type Sql = NeonQueryFunction<false, false>;
 
-export function sqlFor(env: Env): Sql | null {
+export function sqlFor(env: Env, deadlineMs = DB_QUERY_DEADLINE_MS): Sql | null {
   if (env.GMA_RELEASE_MAINTENANCE === "1") throw new Error("RELEASE_MAINTENANCE");
   if (!env.DATABASE_URL) return null;
   const client = usesPostgresDriver(env.DATABASE_URL, env.DB_DRIVER)
-    ? (pgSql(env.DATABASE_URL) as unknown as Sql)
-    : neon(env.DATABASE_URL);
+    ? (pgSql(env.DATABASE_URL, deadlineMs) as unknown as Sql)
+    : neonWithDeadline(env.DATABASE_URL, deadlineMs);
 
   const retrying = (async (...args: Parameters<Sql>) => {
     try {
       return await (client as (...a: Parameters<Sql>) => Promise<unknown>)(...args);
     } catch (error) {
+      if (isDeadline(error)) throw new Error(`Database query exceeded ${deadlineMs} ms`, { cause: error });
       if (!isTransient(error)) throw error;
       console.warn("[db] retrying after transient failure", describe(error));
       await new Promise((resolve) => setTimeout(resolve, 150));
@@ -23,6 +24,20 @@ export function sqlFor(env: Env): Sql | null {
   }) as unknown as Sql;
 
   return Object.assign(retrying, client);
+}
+
+export const DB_QUERY_DEADLINE_MS = 10_000;
+export const DB_BACKGROUND_DEADLINE_MS = 30_000;
+
+export function neonWithDeadline(url: string, ms: number) {
+  return neon(url, { fetchOptions: { get signal() { return AbortSignal.timeout(ms); } } });
+}
+
+export function isDeadline(error: unknown): boolean {
+  const source = (error as { sourceError?: unknown } | null)?.sourceError ?? error;
+  const name = typeof source === "object" && source !== null ? (source as { name?: unknown }).name : undefined;
+  const code = typeof error === "object" && error !== null ? (error as { code?: unknown }).code : undefined;
+  return name === "TimeoutError" || name === "AbortError" || code === "57014";
 }
 
 export function isTransient(error: unknown): boolean {

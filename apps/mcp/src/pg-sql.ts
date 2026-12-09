@@ -10,9 +10,9 @@ export function usesPostgresDriver(url: string, driver?: string): boolean {
   }
 }
 
-export function pgSql(url: string) {
+export function pgSql(url: string, deadlineMs?: number) {
   const run = async (text: string, params: unknown[]) => {
-    const client = new Client({ connectionString: url });
+    const client = new Client({ connectionString: url, ...(deadlineMs ? { statement_timeout: deadlineMs } : {}) });
     await client.connect();
     try {
       return (await client.query(text, params as unknown[])).rows;
