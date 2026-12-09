@@ -109,14 +109,14 @@ export function SourceActions({
             <DialogTitle>Disconnect {name}?</DialogTitle>
             <DialogDescription>
               {connectionId ? "Only this connection will be removed. Other connections for this source will be kept. " : "All connections for this source will be removed. "}
-              {platform === "adjust" ? "Your stored Adjust token and the selected applications are removed from this connection. The API token remains valid in Adjust. Resetting it in Adjust also affects other integrations using the same token." : platform === "rtb_house" ? "Your stored RTB House credentials are deleted and your selected accounts are removed. Any API token remains valid at RTB House until you revoke it there." : <>Stored credentials and the selections attached to the removed connection are deleted. You can select the accounts again through another connection that has access. This does not revoke the
+              {platform === "appsflyer" ? "Your stored AppsFlyer tokens and the selected applications are removed from this connection. The API token remains valid at AppsFlyer until an administrator revokes it in Security center. Revoking it also affects other integrations using the same token." : platform === "adjust" ? "Your stored Adjust token and the selected applications are removed from this connection. The API token remains valid in Adjust. Resetting it in Adjust also affects other integrations using the same token." : platform === "rtb_house" ? "Your stored RTB House credentials are deleted and your selected accounts are removed. Any API token remains valid at RTB House until you revoke it there." : <>Stored credentials and the selections attached to the removed connection are deleted. You can select the accounts again through another connection that has access. This does not revoke the
               authorisation at {name}: only their own page does that, and it is linked below.</>}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="sm:justify-between">
             <Button variant="link" asChild className="text-note">
               <a href={revocationHref} target="_blank" rel="noreferrer">
-                {platform === "adjust" ? "Open Adjust" : platform === "rtb_house" ? "Open RTB House" : "Revoke at the source"}
+                {platform === "appsflyer" ? "Open AppsFlyer" : platform === "adjust" ? "Open Adjust" : platform === "rtb_house" ? "Open RTB House" : "Revoke at the source"}
                 <ArrowUpRightIcon className="size-3.5" />
               </a>
             </Button>

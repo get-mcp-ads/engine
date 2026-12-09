@@ -30,7 +30,7 @@ import { AMAZON_REPORT_CATALOG } from "../src/sources/amazon_ads/catalog";
 import { X_REPORT_CATALOG } from "../src/sources/x_ads/catalog";
 const day = "2026-09-01";
 const accountFor = (source: string) =>
-  source === "openai_ads" ? "adacct_test123" : source === "amazon_ads"
+  source === "openai_ads" ? "adacct_test123" : source === "appsflyer" ? "com.synthetic.app" : source === "amazon_ads"
     ? "EU:1234567890"
     : source === "snapchat_ads"
       ? "12345678-1234-4234-8234-123456789012"
@@ -99,10 +99,11 @@ describe("Export source catalogs", () => {
   });
   it("exposes every source and validates every default", () => {
     expect(Object.keys(REPORT_CATALOG).sort()).toEqual([...SOURCES].sort());
-    expect(SOURCES).toHaveLength(16);
+    expect(SOURCES).toHaveLength(17);
     const published = SOURCES.filter(s => dataSourceEnabled(s, {}));
-    expect(published).toHaveLength(15);
+    expect(published).toHaveLength(16);
     expect(published).not.toContain("openai_ads");
+    expect(published).toContain("appsflyer");
     for (const source of SOURCES) {
       const c = REPORT_CATALOG[source]!;
       expect(() =>

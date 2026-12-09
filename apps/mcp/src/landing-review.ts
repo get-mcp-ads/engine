@@ -39,9 +39,11 @@ export function normalizeLandingUrl(value:unknown, origin:string, relative=false
 
 export function newLandingReview(client:BusinessClient, input:LandingConfig & {since:string;until:string;title?:string}):BusinessReview {
   const excludesAdjust = client.sources.some(s => s.platform === "adjust");
-  client = { ...client, sources: client.sources.filter(s => s.platform !== "adjust") };
+  const excludesAppsFlyer = client.sources.some(s => s.platform === "appsflyer");
+  client = { ...client, sources: client.sources.filter(s => s.platform !== "adjust" && s.platform !== "appsflyer") };
   if (!client.sources.length) throw new Error("Landing-page reviews need a web analytics or advertising source. Adjust attribution is available in business reviews and reports.");
   const review = newBusinessReview(client,input);
+  if (excludesAppsFlyer) review.methodology = [...review.methodology, "AppsFlyer applications have no web landing-page evidence and are excluded from this page diagnosis. Their attribution remains available in this client's business review."];
   if (excludesAdjust) review.methodology = [...review.methodology, "Adjust applications have no web landing-page evidence and are excluded from this page diagnosis. Their attribution and revenue remain available in this client's business review."];
   return {...review,kind:"landing_pages",title:input.title??`${client.name} · Landing pages`,landingConfig:{site_origin:input.site_origin,min_sessions:input.min_sessions,page_limit:input.page_limit??12,...(input.key_event?{key_event:input.key_event}:{})},methodology:[...review.methodology,...METHODS],sources:review.sources.sort((a,b)=>Number(["ga4","search_console"].includes(a.source.platform))-Number(["ga4","search_console"].includes(b.source.platform))).map(s=>({...s,breakdown:{dimension:"Landing page",rows:[],limit:PAGE_LIMIT,partial:false}}))};
 }
@@ -182,6 +184,7 @@ export function put(map:Map<string,LandingRecord>,rec:LandingRecord,values:Value
 }
 
 export async function loadLandingSource(call:ToolCall,source:BusinessSource,period:Period,comparisonPeriod:Period,config:LandingConfig,resume?:SourceResult,focusUrls:string[]=[]):Promise<SourceResult> {
+  if (source.platform === "appsflyer") throw new Error("AppsFlyer applications do not expose web landing-page evidence. Use a business review.");
   if (source.platform === "adjust") throw new Error("Adjust applications do not expose web landing-page evidence. Use a business review.");
   const shell:SourceResult={key:`${source.platform}:${source.account_id}`,source,status:"error",currency:null,timezone:null,fetchedAt:new Date().toISOString(),metrics:[],breakdown:{dimension:"Landing page",rows:[],limit:PAGE_LIMIT,partial:false},warnings:[],attribution:source.platform==="pinterest_ads"?"30-day click, 30-day engagement, 1-day view; ad-action time; Pinterest reporting timezone.":source.platform==="ga4"?"GA4 session landing page and hostname-filtered site evidence; key-event session rates retain GA4 measurement.":source.platform==="search_console"?"Web search, canonical indexed pages. Page-level evidence, not property totals.":"Platform-reported outcomes and attribution settings; never deduplicated with other sources.",findings:[],error:null,landing:{records:[],coverage:emptyCoverage(["ga4","search_console","google_ads"].includes(source.platform)?PAGE_LIMIT:ADS_LIMIT),metadataAsOf:null,warnings:[]}};
   const info:Awaited<ReturnType<typeof businessAccountInfo>>=resume?.reportState?{currency:resume.currency,timezone:resume.timezone,warnings:[]}:await businessAccountInfo(call,source);Object.assign(shell,info);

@@ -34,6 +34,7 @@ export async function GET(request: NextRequest) {
     const connection = claim.connectionId ? `&connection=${claim.connectionId}` : "";
     if (claim.platform === "openai_ads") path = `/dashboard/sources/chatgpt-ads?return=${back}${connection}`;
     else if (claim.platform === "adjust") path = `/dashboard/sources/adjust?return=${back}${connection}`;
+    else if (claim.platform === "appsflyer") path = `/dashboard/sources/appsflyer?return=${back}${claim.connectionId ? `&connection=${claim.connectionId}` : ""}`;
     else if (claim.platform === "rtb_house") path = `/dashboard/sources/rtb-house?return=${back}`;
     else if (!claim.platform || !(isPlatformId(claim.platform) || claim.platform === "bing_ads")) return done("unknown_platform");
     else if (claim.platform === "apple_ads") path = `/dashboard/sources/apple-ads?return=${back}`;

@@ -13,6 +13,7 @@ export const PROVIDERS = [
   "x_ads",
   "rtb_house",
   "adjust",
+  "appsflyer",
   "shopify",
   "ga4",
   "search_console",

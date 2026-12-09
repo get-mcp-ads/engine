@@ -45,7 +45,7 @@ export function daysOf(q: ReportQuery): string[] {
   );
 }
 export function segmentDates(q: ReportQuery): string[] {
-  return q.dimensions.includes("date") ? daysOf(q) : [q.date_range.start];
+  return q.source !== "appsflyer" && q.dimensions.includes("date") ? daysOf(q) : [q.date_range.start];
 }
 export function segmentRange(q: ReportQuery, date: string) {
   if (!segmentDates(q).includes(date))
@@ -54,7 +54,7 @@ export function segmentRange(q: ReportQuery, date: string) {
       "This segment is outside the report period.",
       422,
     );
-  return q.dimensions.includes("date")
+  return q.source !== "appsflyer" && q.dimensions.includes("date")
     ? { start: date, end: date }
     : q.date_range;
 }
@@ -65,6 +65,7 @@ export function validateBudget(
 ): void {
   const days = daysOf(q),
     limits = limitsFor(p.plan);
+  if (q.source === "appsflyer" && days.length > 31) throw new DataError("DATE_RANGE_TOO_LARGE", "AppsFlyer Master reports support 1–31 days per extraction.", 422);
   if (days.length > limits.historyDays)
     throw new DataError(
       "HISTORY_LIMIT",

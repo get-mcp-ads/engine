@@ -33,6 +33,7 @@ export const platformEnum = pgEnum("platform", [
   "x_ads",
   "rtb_house",
   "adjust",
+  "appsflyer",
   "shopify",
   "google_ads",
   "meta_ads",

@@ -1,7 +1,7 @@
 const SOURCES: [prefix: string, label: string][] = [
   ["google_ads_", "Google Ads"], ["amazon_ads_", "Amazon Ads"], ["apple_ads_", "Apple Ads"], ["openai_ads_", "ChatGPT Ads"],
   ["rtb_house_", "RTB House"], ["pinterest_", "Pinterest"], ["snapchat_", "Snapchat"], ["linkedin_", "LinkedIn"],
-  ["tiktok_", "TikTok"], ["reddit_", "Reddit"], ["adjust_", "Adjust"], ["shopify_", "Shopify"], ["x_ads_", "X Ads"], ["meta_", "Meta"],
+  ["tiktok_", "TikTok"], ["reddit_", "Reddit"], ["adjust_", "Adjust"], ["appsflyer_", "AppsFlyer"], ["shopify_", "Shopify"], ["x_ads_", "X Ads"], ["meta_", "Meta"],
   ["bing_", "Microsoft Advertising"], ["ga4_", "Google Analytics"], ["gsc_", "Search Console"],
 ];
 

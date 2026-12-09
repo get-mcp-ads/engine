@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { openaiAdsAttributionSchema, type OpenAIAdsAttribution, type OpenAIAdsBreakdown } from "@get-mcp-ads/db/openai-ads";
 import { adjustOptionsSchema, adjustMetric } from "./adjust";
+import { appsFlyerOptionsSchema } from "./appsflyer";
 
 export type Sql = <T = Record<string, unknown>>(
   strings: TemplateStringsArray,
@@ -23,6 +24,7 @@ export const SOURCES = [
   "apple_ads",
   "amazon_ads",
   "adjust",
+  "appsflyer",
 ] as const;
 export const sourceSchema = z.enum(SOURCES);
 export type Source = z.infer<typeof sourceSchema>;
@@ -144,6 +146,7 @@ export const reportObjectSchema = z
       .enum(["omni_purchase", "offsite_conversion.fb_pixel_purchase"])
       .optional(),
     adjust_options: adjustOptionsSchema.optional().describe("Adjust measurement settings, retained on saved reports and every refresh. Currency defaults to the application's native currency."),
+    appsflyer_options: appsFlyerOptionsSchema.optional().describe("AppsFlyer Master currency, timezone and native filters, retained for every refresh. USD and UTC by default."),
     openai_ads_options: openaiAdsAttributionSchema.optional().describe("ChatGPT Ads reporting attribution, retained on every export and refresh. Click: 7/14/30 days; view: 0/1 day; dates: ad_event_time/conversion_time. Defaults: 30/1/ad_event_time. Does not modify campaign goals."),
     filters: z.array(filterSchema).max(QUERY_LIMITS.filters).default([]),
     filter_groups: z
@@ -203,7 +206,7 @@ export type ReportResult = {
     measurement?: {
       environment: "sandbox" | "production"; currency: string | null; utc_offset: string;
       attribution: import("@get-mcp-ads/db/adjust").AdjustReport["attribution"]; os_names: string[];
-    };
+    } | { api: "master"; currencyMode: "USD" | "preferred"; timezoneMode: "UTC" | "preferred"; dateBasis: string; freshness: string; nativeColumns?: Record<string, string>; currency: string | null; timezone: string | null };
     native_totals?: Record<string, number | null>;
     openai_ads?: { attribution: OpenAIAdsAttribution; breakdown: OpenAIAdsBreakdown | null };
   };

@@ -12,6 +12,7 @@
     "./format": "./src/format.ts",
     "./catalog": "./src/catalog.ts",
     "./adjust": "./src/adjust.ts",
+    "./appsflyer": "./src/appsflyer.ts",
     "./meta-values": "./src/meta-values.ts",
     "./google": "./src/google.ts",
     "./sheets": "./src/sheets.ts",

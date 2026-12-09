@@ -2796,7 +2796,7 @@ function viewJson() {
       out.entity = { level: r.level, kind: (hit && hit.row.kind) || r.kind || null, id: r.id, name: (hit && hit.row.name) || r.title || null, campaignId: (hit && hit.row.campaignId) || r.campaignId || null, adsetId: (hit && hit.row.adsetId) || r.adsetId || null,
         figures: hit ? entityMetrics(acc, hit).slice(0, 8).map(function (m) { var k = str(m.key); return { key: k, label: str(m.label), format: str(m.format), current: num(hit.row.current[k]), previous: hit.row.previous ? num(hit.row.previous[k]) : null }; }) : null };
     }
-    if (["ga4", "adjust"].indexOf(acc.platform) >= 0 && S.dims[acc.key]) out.breakdown = S.dims[acc.key];
+    if (["ga4", "adjust", "appsflyer"].indexOf(acc.platform) >= 0 && S.dims[acc.key]) out.breakdown = S.dims[acc.key];
     if (!scope && (tab === "adset" || tab === "ad")) { var f = entFilter(acc, tab); out.narrowedTo = { campaignIds: idsOf(f.campaigns), adsetIds: idsOf(f.adsets) }; }
     if (tab === "products") out.groupBy = drillOf(acc).groupBy || "product";
     if (tab === "creatives" && canReport(acc)) { var c = crOf(acc, scope); out.creativeReport = { since: c.since, until: c.until, kpis: crShown(c).slice(), comparison: c.compare, sortedBy: c.sort, scope: scope ? { level: scope.level, id: scope.id } : null }; }
@@ -4239,7 +4239,7 @@ function tileAccounts() {
     n++; return n <= OVERVIEW_FIGURES || !!s;
   });
 }
-var ANALYTICS = ["ga4", "search_console", "adjust"];
+var ANALYTICS = ["ga4", "search_console", "adjust", "appsflyer"];
 function findMetric(ms, keys) { return ms.find(function (m) { return keys.indexOf(str(m.key)) >= 0; }) || null; }
 function costMetric(ms) { return ms.find(function (m) { var k = str(m.key), l = str(m.label).toLowerCase(); return k === "cpa" || k === "cost_per_result" || (/cost per/.test(l) && !/click|impression|1,?000|thousand|view|mille/.test(l)); }) || null; }
 function resultMetric(ms) { return findMetric(ms, ["conversions", "results", "purchases", "checkouts"]); }
@@ -4533,7 +4533,7 @@ function accountBody(acc, opts) {
   var wrap = h("div", { class: "acct-body" }), s = snapOf(acc), d = s && s.status === "ready" ? s.data : null;
   if (noFigures(acc)) { wrap.appendChild(noFiguresBlock(acc)); return wrap; }
   var tabs = S.host.tools ? accountTabs(acc) : [], tab = activeTab(acc), page = !opts.panel;
-  if (["ga4", "adjust"].indexOf(acc.platform) >= 0) loadOptions(acc);
+  if (["ga4", "adjust", "appsflyer"].indexOf(acc.platform) >= 0) loadOptions(acc);
   var row = h("div", { class: "lv-tools" + (page ? " page" : "") });
   if (tabs.length > 1) row.appendChild(tabStrip(tabs, tab, { label: function (x) { return tabLabel(acc, x, d); }, count: function (x) { return tabCount(acc, x, d); }, pick: function (x) { setTab(acc, x); } }));
   var dim = tab === "breakdown" && S.host.tools ? breakdownMenu(acc, d) : null;
@@ -5533,7 +5533,7 @@ function productsPanel(panel, acc) {
 }
 
 function loadOptions(acc) {
-  if (!S.host.tools || ["ga4", "adjust"].indexOf(acc.platform) < 0 || S.bopts[acc.key]) return;
+  if (!S.host.tools || ["ga4", "adjust", "appsflyer"].indexOf(acc.platform) < 0 || S.bopts[acc.key]) return;
   var o = S.bopts[acc.key] = { status: "loading", data: null };
   callTool("get_breakdown_options", { workspace_id: acc.ws, platform: acc.platform, account_id: acc.accountId }, 30000).then(function (d) {
     o.status = "ready"; o.data = { def: str(d.default), dims: arr(d.dimensions).map(obj).filter(function (x) { return x && str(x.key); }).map(function (x) { return { key: str(x.key, 160), label: str(x.label, 120) || str(x.key), group: str(x.group, 60) }; }) };
@@ -5542,7 +5542,7 @@ function loadOptions(acc) {
 function breakdownMenu(acc, d) {
   var o = S.bopts[acc.key]; if (!o || o.status !== "ready" || o.data.dims.length < 2) return null;
   var cur = S.dims[acc.key] || o.data.def || o.data.dims[0].key, hit = o.data.dims.find(function (x) { return x.key === cur; });
-  return menuButton({ id: acc.platform === "adjust" ? "adjust-dim" : "ga4-dim", cls: "dim", label: hit ? hit.label : dimLabel(d), aria: t("breakdownBy"), value: cur, minWidth: 260,
+  return menuButton({ id: acc.platform === "appsflyer" ? "appsflyer-dim" : acc.platform === "adjust" ? "adjust-dim" : "ga4-dim", cls: "dim", label: hit ? hit.label : dimLabel(d), aria: t("breakdownBy"), value: cur, minWidth: 260,
     options: o.data.dims.map(function (x) { return { value: x.key, label: x.label, group: x.group || null }; }),
     onChange: function (v) { S.dims[acc.key] = v === o.data.def ? "" : v; loadSnapshot(acc, true); render(); scheduleContext(false); } });
 }
@@ -6816,7 +6816,7 @@ function normMemory(d) {
       var dir = str(x.direction); return { id: str(x.id) || str(x.metric), metric: str(x.metric), value: num(x.value), direction: dir === "min" || dir === "exact" ? dir : "max", currency: isCurrency(x.currency) ? str(x.currency) : null, label: str(x.label, 80), platform: str(x.platform), account: str(x.account_id), scope: str(x.scope) }; }),
     line: num(obj(d.limits) && d.limits.line) || MEM_LINE, editUrl: httpsUrl(d.editUrl) };
 }
-function normAcct(platform, id) { return ["search_console", "adjust"].indexOf(platform) >= 0 ? str(id) : str(id).replace(/^(customers\/|properties\/|act_)/, "").replace(/-/g, ""); }
+function normAcct(platform, id) { return ["search_console", "adjust", "appsflyer"].indexOf(platform) >= 0 ? str(id) : str(id).replace(/^(customers\/|properties\/|act_)/, "").replace(/-/g, ""); }
 function memAccount(ws, scope) { return scope ? S.accounts.find(function (a) { return a.ws === ws && a.platform === scope.platform && normAcct(a.platform, a.accountId) === normAcct(scope.platform, scope.account); }) || null : null; }
 function dayLabel(day) { return day === utcDay(0) ? t("today") : day === utcDay(-1) ? t("yesterday") : fmtDay(day, day.slice(0, 4) !== utcDay(0).slice(0, 4)); }
 function whenLabel(j) { return j.starts === j.ends ? dayLabel(j.starts) : rangeLabel({ since: j.starts, until: j.ends }); }

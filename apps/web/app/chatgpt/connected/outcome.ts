@@ -83,7 +83,7 @@ function reasonSentence(reason: string, name: string): string {
 
 function chatgptOutcome(params: Params): Outcome {
   const { status, platform, name, raw, reference, count, known, ticked } = read(params);
-  const applications = platform?.id === "adjust";
+  const applications = platform?.id === "adjust" || platform?.id === "appsflyer";
   const item = applications ? "application" : "ad account";
   const host: Host = {
     tab: "Back to ChatGPT",

@@ -35,6 +35,7 @@ import { sourceReportError } from "./data-provider-errors";
 import type { Sql } from "./db";
 import type { Env } from "./types";
 import { extractAdjustReport } from "./adjust-data";
+import { extractAppsFlyerReport } from "./appsflyer-data";
 import { parseNativeArguments } from "./registry";
 
 type Row = Record<string, any>;
@@ -118,6 +119,7 @@ export async function extractSourceReport(
     );
   const range = segmentRange(q, date);
   if (q.source === "adjust") return extractAdjustReport(call, q, accountId, range, accountMetadata);
+  if (q.source === "appsflyer") return extractAppsFlyerReport(call, q, accountId, range);
   const daily = q.dimensions.includes("date");
   const metrics = nativeMetrics(q),
     max = 10000;

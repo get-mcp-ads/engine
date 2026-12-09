@@ -44,12 +44,16 @@ export async function saveConnection(
     : null;
   const adjustEnvironment = platform === "adjust" ? tokens.raw.environment : null;
   if (platform === "adjust" && adjustEnvironment !== "production" && adjustEnvironment !== "sandbox") throw new Error("Adjust requires an explicit reporting environment.");
+  const appsflyerMcpToken = platform === "appsflyer" ? tokens.raw.appsflyerMcpToken : undefined;
+  if (appsflyerMcpToken !== undefined && (typeof appsflyerMcpToken !== "string" || !appsflyerMcpToken || appsflyerMcpToken.length > 16384 || /\s/.test(appsflyerMcpToken) || appsflyerMcpToken === tokens.accessToken)) throw new Error("AppsFlyer requires a separate MCP token.");
+  const encryptedMcpToken = typeof appsflyerMcpToken === "string" ? encryptToken(appsflyerMcpToken, key) : null;
 
   const status = platform === "reddit_ads" && process.env.ADS_REDDIT_MCP_ENABLED !== "true" ? "pending" as const : "active" as const;
   const metadata = {
     ...(platform === "openai_ads" ? { openaiAdAccountId: tokens.raw.openaiAdAccountId, currency: tokens.raw.currency, timezone: tokens.raw.timezone, writesRequireApproval: true } : {}),
     ...(platform === "rtb_house" ? { authMethod: rtbAuthMethod(tokens.accessToken) } : {}),
     ...(platform === "adjust" ? { environment: adjustEnvironment } : {}),
+    ...(platform === "appsflyer" && encryptedMcpToken ? { encryptedMcpToken } : {}),
     ...(platform === "apple_ads" ? { appleUserId: tokens.raw.appleUserId, appleOrgId: tokens.raw.appleOrgId } : {}),
     ...(platform === "shopify" ? { shop: shopifyShop, refreshExpiresAt: tokens.raw.refreshExpiresAt } : {}),
     ...(isGoogleOAuthPlatform(platform) ? { oauthClient: parseGoogleOAuthClient(tokens.oauthClient) } : {}),
@@ -91,7 +95,7 @@ export async function autoSelectSingleAccount(
   if (available.length !== 1) return null;
   const [only] = available;
   if (only.manager) return null;
-  if (platform === "reddit_ads" || platform === "bing_ads" || platform === "adjust" || platform === "openai_ads") return null;
+  if (platform === "reddit_ads" || platform === "bing_ads" || platform === "adjust" || platform === "appsflyer" || platform === "openai_ads") return null;
 
   const rows = await db().execute<{ id: string }>(sql`
     SELECT id FROM (SELECT ad_auto_select_account(${orgId}::uuid,${platform}::platform,${connectionId ?? null}::uuid,${only.id}) AS id) selected WHERE id IS NOT NULL
@@ -113,6 +117,7 @@ export async function disconnectPlatform(orgId: string, platform: PlatformId, co
 export const REVOCATION_PAGE: Record<PlatformId, string> = {
   openai_ads: "https://ads.openai.com/settings",
   adjust: "https://suite.adjust.com/",
+  appsflyer: "https://hq1.appsflyer.com/security-center/api-tokens",
   rtb_house: "https://panel.rtbhouse.com/",
   amazon_ads: "https://www.amazon.com/ap/adam",
   apple_ads: "https://ui.ads.apple.com/",

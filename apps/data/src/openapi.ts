@@ -233,6 +233,14 @@ export function openapi(origin = "") {
                 attribution_time_basis: { type: "string", enum: ["ad_event_time", "conversion_time"], default: "ad_event_time" },
               },
             },
+            appsflyer_options: {
+              type: "object", additionalProperties: false, description: "AppsFlyer Master only. Saved currency, timezone and native filters are reused on each refresh. Each account is one selected app; date breakdowns separate activity-date and install-date metrics.",
+              properties: {
+                currency: { type: "string", enum: ["USD", "preferred"], default: "USD" },
+                timezone: { type: "string", enum: ["UTC", "preferred"], default: "UTC" },
+                native_filters: { type: "object", additionalProperties: false, properties: Object.fromEntries(["pid", "c", "af_prt", "af_channel", "af_siteid", "geo"].map(k => [k, { type: "array", minItems: 1, maxItems: 100, items: { type: "string", minLength: 1, maxLength: 500 } }])) },
+              },
+            },
             adjust_options: {
               type: "object", additionalProperties: false, description: "Adjust only. Saved measurement settings are reused on every export and refresh; reporting environment comes from the selected connection.",
               properties: {

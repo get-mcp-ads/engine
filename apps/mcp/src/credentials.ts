@@ -183,6 +183,12 @@ export async function configFor(
     if (typeof verifiedAccountId !== "string" || !/^adacct_[A-Za-z0-9_-]{1,128}$/.test(verifiedAccountId) || !connection.account_ids?.includes(verifiedAccountId)) throw new CredentialError("Reconnect ChatGPT Ads and select its verified ad account.");
     return openaiAdsRuntime({ accessToken, verifiedAccountId, allowedAccountIds: connection.account_ids }, env, connection, orgId, sql, workspaceId, actor);
   }
+  if (platform === "appsflyer") {
+    const encryptedMcpToken = connection.metadata?.encryptedMcpToken;
+    if (encryptedMcpToken !== undefined && encryptedMcpToken !== null && (typeof encryptedMcpToken !== "string" || !encryptedMcpToken)) throw new CredentialError("Reconnect AppsFlyer to validate the native MCP token.");
+    const mcpToken = typeof encryptedMcpToken === "string" ? await decrypt(encryptedMcpToken) : undefined;
+    return { accessToken, allowedAppIds: connection.account_ids ?? [], ...(mcpToken ? { mcpToken } : {}) };
+  }
   if (platform === "adjust") {
     const environment = connection.metadata?.environment;
     if (environment !== "production" && environment !== "sandbox") throw new CredentialError("Reconnect Adjust to choose its reporting environment.");

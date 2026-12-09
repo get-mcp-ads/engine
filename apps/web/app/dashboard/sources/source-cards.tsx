@@ -127,13 +127,13 @@ export function SourceControl({
         scroll={false}
         aria-label={
           empty
-            ? `Choose the ${source.id === "adjust" ? "applications" : source.id === "shopify" ? "store" : "ad accounts"} ${source.name} may answer for`
+            ? `Choose the ${source.id === "adjust" || source.id === "appsflyer" ? "applications" : source.id === "shopify" ? "store" : "ad accounts"} ${source.name} may answer for`
             : mayPick
-              ? `Change which of ${accounts} ${source.name} ${source.id === "adjust" ? "applications" : source.id === "shopify" ? "stores" : "accounts"} are reachable`
-              : `View which of ${accounts} ${source.name} ${source.id === "adjust" ? "applications" : source.id === "shopify" ? "stores" : "accounts"} are reachable`
+              ? `Change which of ${accounts} ${source.name} ${source.id === "adjust" || source.id === "appsflyer" ? "applications" : source.id === "shopify" ? "stores" : "accounts"} are reachable`
+              : `View which of ${accounts} ${source.name} ${source.id === "adjust" || source.id === "appsflyer" ? "applications" : source.id === "shopify" ? "stores" : "accounts"} are reachable`
         }
       >
-        {source.id === "shopify" ? state === "empty" ? "Choose store" : mayPick ? "Manage store" : "View store" : source.id === "adjust" ? state === "empty" ? "Choose applications" : mayPick ? "Manage applications" : "View applications" : state === "empty" ? "Choose accounts" : mayPick ? "Manage accounts" : "View accounts"}
+        {source.id === "shopify" ? state === "empty" ? "Choose store" : mayPick ? "Manage store" : "View store" : source.id === "adjust" || source.id === "appsflyer" ? state === "empty" ? "Choose applications" : mayPick ? "Manage applications" : "View applications" : state === "empty" ? "Choose accounts" : mayPick ? "Manage accounts" : "View accounts"}
       </Link>
     </Button>
   );

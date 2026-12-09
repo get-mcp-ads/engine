@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { zodToJsonSchema } from "./json-schema";
 import { adjustOptionsSchema } from "@get-mcp-ads/data/adjust";
+import { appsFlyerOptionsSchema } from "@get-mcp-ads/data/appsflyer";
 import { previousPeriod } from "./creative-trends";
 import { changeHistory } from "./change-history";
 import { changeWorkspace, type WorkspaceChange } from "./plugin-account";
@@ -81,6 +82,7 @@ const snapshotArgs = z.object({
   until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   dimension: z.string().regex(/^[A-Za-z0-9_:]+$/).max(120).optional(),
   adjust_options: adjustOptionsSchema.optional(),
+  appsflyer_options: appsFlyerOptionsSchema.optional(),
 }).strict();
 const uuidArg = z.string().guid();
 const clientsArgs = z.discriminatedUnion("action", [
@@ -189,6 +191,7 @@ export const CHATGPT_TOOL_DEFINITIONS = [
         until: { type: "string", description: "YYYY-MM-DD, with since, instead of period." },
         dimension: { type: "string", description: "GA4 or Adjust: choose a breakdown from get_breakdown_options. Adjust supports os_name, network, campaign and country_code." },
         adjust_options: { ...zodToJsonSchema(adjustOptionsSchema, { $refStrategy: "none" }), description: "Adjust only. Explicit currency, UTC offset, attribution, OS, revenue and cohort settings." },
+        appsflyer_options: { ...zodToJsonSchema(appsFlyerOptionsSchema, { $refStrategy: "none" }), description: "AppsFlyer only. Master currency, timezone and native reporting filters." },
       },
       required: ["platform", "account_id"],
       additionalProperties: false,
@@ -334,7 +337,7 @@ export const CHATGPT_TOOL_DEFINITIONS = [
     inputSchema: {
       type: "object",
       properties: {
-        platform: { type: "string", enum: ["meta_ads", "google_ads", "tiktok_ads", "pinterest_ads", "snapchat_ads", "linkedin_ads", "reddit_ads", "x_ads", "amazon_ads", "apple_ads", "bing_ads", "rtb_house", "ga4", "search_console", "adjust", "openai_ads"], description: "Platform to connect." },
+        platform: { type: "string", enum: ["meta_ads", "google_ads", "tiktok_ads", "pinterest_ads", "snapchat_ads", "linkedin_ads", "reddit_ads", "x_ads", "amazon_ads", "apple_ads", "bing_ads", "rtb_house", "ga4", "search_console", "adjust", "appsflyer", "openai_ads"], description: "Platform to connect." },
         reconnect: { type: "boolean", description: "True to repair this platform's connection that needs reconnecting. Without it, and without connection_id, the link adds another login to the platform." },
         connection_id: { type: "string", description: "One connection from get_sources (connections[].id) to reconnect, when the platform has several." },
         finish: { type: "string", enum: ["close"], description: "Only for an app that opens the link in a tab of its own and reads the result with get_sources: the tab then ends on a blank page that closes itself, instead of the return page." },
@@ -369,7 +372,7 @@ export const CHATGPT_TOOL_DEFINITIONS = [
     inputSchema: {
       type: "object",
       properties: {
-        platform: { type: "string", enum: ["meta_ads", "google_ads", "tiktok_ads", "pinterest_ads", "snapchat_ads", "linkedin_ads", "reddit_ads", "x_ads", "amazon_ads", "apple_ads", "bing_ads", "rtb_house", "ga4", "search_console", "adjust", "openai_ads"], description: "Platform to disconnect." },
+        platform: { type: "string", enum: ["meta_ads", "google_ads", "tiktok_ads", "pinterest_ads", "snapchat_ads", "linkedin_ads", "reddit_ads", "x_ads", "amazon_ads", "apple_ads", "bing_ads", "rtb_house", "ga4", "search_console", "adjust", "appsflyer", "openai_ads"], description: "Platform to disconnect." },
         connection_id: { type: "string", description: "One connection from get_sources (connections[].id) to remove. Without it, every login of the platform is removed." },
       },
       required: ["platform"],
@@ -601,6 +604,8 @@ export async function callChatgptTool(name: string, rawArgs: Row, deps: ChatgptD
     if (!isPlatformKey(args.platform)) return failure("Unknown source.");
     if (args.platform === "openai_ads" && deps.env.ADS_OPENAI_ENABLED !== "true") return failure("ChatGPT Ads is not enabled on this deployment.");
     if (args.adjust_options && args.platform !== "adjust") return failure("adjust_options are only used by Adjust snapshots.");
+    if (args.appsflyer_options && args.platform !== "appsflyer") return failure("appsflyer_options are only used by AppsFlyer snapshots.");
+    if (args.platform === "appsflyer" && args.dimension && !["pid", "campaign", "geo", "af_channel"].includes(args.dimension)) return failure("Choose an AppsFlyer breakdown from get_breakdown_options.");
     if (args.platform === "adjust" && args.dimension && !["os_name", "network", "campaign", "country_code"].includes(args.dimension)) return failure("Choose an Adjust breakdown from get_breakdown_options.");
     if (Boolean(args.since) !== Boolean(args.until) || (args.since && args.until && args.since > args.until)) return failure("Provide since and until together, since on or before until.");
     const inventory = await deps.inventory();
@@ -615,7 +620,7 @@ export async function callChatgptTool(name: string, rawArgs: Row, deps: ChatgptD
     try {
       const snapshot = await accountSnapshot(deps.call(workspace.id), {
         platform: args.platform as PlatformKey, account_id: args.account_id, since: period.since, until: period.until,
-        previous: settings.comparePrevious ? period.previous ?? null : null, dimension: args.dimension, adjust_options: args.adjust_options,
+        previous: settings.comparePrevious ? period.previous ?? null : null, dimension: args.dimension, adjust_options: args.adjust_options, appsflyer_options: args.appsflyer_options,
       }, { sql, account, workspaceId: workspace.id, accountName, env: deps.env });
       const label = `${snapshot.platformLabel} ${accountName ?? args.account_id}`;
       return json(snapshot as unknown as Row, snapshot.supported

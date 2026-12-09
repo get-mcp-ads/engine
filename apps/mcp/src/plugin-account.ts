@@ -8,7 +8,7 @@ import { appBaseUrl } from "./urls";
 const HANDOFF_TTL = 10 * 60_000;
 const SELECTION_TTL = 60_000;
 
-const SOURCES = ["meta_ads", "google_ads", "tiktok_ads", "pinterest_ads", "snapchat_ads", "linkedin_ads", "reddit_ads", "x_ads", "amazon_ads", "apple_ads", "bing_ads", "rtb_house", "ga4", "search_console", "adjust", "openai_ads"] as const;
+const SOURCES = ["meta_ads", "google_ads", "tiktok_ads", "pinterest_ads", "snapchat_ads", "linkedin_ads", "reddit_ads", "x_ads", "amazon_ads", "apple_ads", "bing_ads", "rtb_house", "ga4", "search_console", "adjust", "appsflyer", "openai_ads"] as const;
 export type SourcePlatform = (typeof SOURCES)[number];
 export const isSourcePlatform = (value: unknown): value is SourcePlatform => typeof value === "string" && (SOURCES as readonly string[]).includes(value);
 
@@ -136,6 +136,7 @@ function appBase(env: Env) {
 }
 
 export function consentNotice(platform: SourcePlatform): string | null {
+  if (platform === "appsflyer") return "Connect AppsFlyer in Get MCP Ads with your API V2 reporting token, then choose the applications to read.";
   if (platform === "adjust") return "Connect Adjust in Get MCP Ads with your reporting API token, then choose the applications to read.";
   return null;
 }

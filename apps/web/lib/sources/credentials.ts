@@ -1,4 +1,6 @@
 import { AdjustError } from "@get-mcp-ads/db/adjust";
+import { AppsFlyerError } from "@get-mcp-ads/db/appsflyer";
+import { AppsFlyerDashboardClient } from "@get-mcp-ads/db/appsflyer-mcp";
 import { OpenAIAdsClient, OpenAIAdsError } from "@get-mcp-ads/db/openai-ads";
 import { encodeRtbBasicCredentials, RtbHouseClient, RtbHouseError } from "@get-mcp-ads/db/rtbhouse";
 import { validateConnectionTarget } from "@/lib/oauth/connection-intent";
@@ -57,6 +59,38 @@ export async function checkAdjust(orgId: string, token: string, connectionTarget
     return { ok: true, connectionId, available: apps, tokens: { accessToken: token, refreshToken: null, expiresIn: null, scope: null, raw: { environment } } };
   } catch (error) {
     return { ok: false, reason: "connection_failed", error: error instanceof AdjustError ? error.message : "Adjust could not be connected. Try again." };
+  }
+}
+
+export function appsFlyerTokenProblem(token: string, mcpToken: string): string | null {
+  if (!token || token.length > 16384 || /\s/.test(token)) return "Paste your AppsFlyer API V2 reporting token.";
+  if (mcpToken && (mcpToken.length > 16384 || /\s/.test(mcpToken) || mcpToken === token)) return "Use a separate AppsFlyer token of type MCP for dashboard analytics.";
+  return null;
+}
+
+let appsFlyerPlatformReady: Promise<unknown> | null = null;
+function appsFlyerPlatform() {
+  appsFlyerPlatformReady ??= workspaceSql`ALTER TYPE platform ADD VALUE IF NOT EXISTS 'appsflyer'`.catch(() => {
+    appsFlyerPlatformReady = null;
+  });
+  return appsFlyerPlatformReady;
+}
+
+export async function checkAppsFlyer(orgId: string, token: string, mcpToken: string, connectionTarget?: string | null, owner?: string): Promise<CredentialCheck> {
+  const problem = appsFlyerTokenProblem(token, mcpToken);
+  if (problem) return { ok: false, reason: "connection_failed", error: problem };
+  await appsFlyerPlatform();
+  try {
+    const connectionId = await validateConnectionTarget(orgId, "appsflyer", connectionTarget ?? "", owner);
+    const apps = await listAvailableAccounts("appsflyer", token);
+    if (!apps.length) return { ok: false, reason: "no_accounts", error: "No applications are accessible with this token. Ask your AppsFlyer administrator for API access to the applications you need." };
+    if (mcpToken) {
+      const dashboard = new AppsFlyerDashboardClient(mcpToken, { allowedAppIds: apps.map(app => app.id) });
+      try { await dashboard.verify(); } finally { await dashboard.close(); }
+    }
+    return { ok: true, connectionId, available: apps, tokens: { accessToken: token, refreshToken: null, expiresIn: null, scope: null, raw: mcpToken ? { appsflyerMcpToken: mcpToken } : {} } };
+  } catch (error) {
+    return { ok: false, reason: "connection_failed", error: error instanceof AppsFlyerError ? error.message : "AppsFlyer could not be connected. Try again." };
   }
 }
 

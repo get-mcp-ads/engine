@@ -4,6 +4,7 @@ import { aggregateMetrics, apiMetrics, metricDefinitions, normalizeMetricRow, nu
 import { payloadWarnings, type ToolCall } from "./creative-performance";
 import { previousPeriod } from "./creative-trends";
 import { adjustBreakdownLabel, adjustBusinessDefinitions, loadAdjustBusinessSource } from "./adjust-business";
+import { appsFlyerBreakdownLabel, appsFlyerBusinessDefinitions, loadAppsFlyerBusinessSource } from "./appsflyer-business";
 import { businessProgress, sourceKey, sourceLabels, type BusinessClient, type BusinessReview, type BusinessSource, type SourceResult, type Period, type Metric, type Finding, type Decision } from "./business-schema";
 
 type Row=Record<string,unknown>;
@@ -18,7 +19,7 @@ const gaMetrics=(s:BusinessSource)=>(s as BusinessSource&GaTotals).ga4Totals?GA_
 const LIMIT=30;
 const gaDimension=(s:BusinessSource)=>s.dimension??"sessionDefaultChannelGroup";
 const GA_DIMENSION_LABELS:Record<string,string>={sessionDefaultChannelGroup:"Session channel",sessionSourceMedium:"Source / medium",sessionCampaignName:"Campaign",landingPage:"Landing page",deviceCategory:"Device",country:"Country"};
-export const breakdownLabel=(s:BusinessSource)=>s.platform==="adjust"?adjustBreakdownLabel(s):s.platform==="ga4"?GA_DIMENSION_LABELS[gaDimension(s)]??(gaDimension(s).startsWith("sessionCustomChannelGroup:")?"Custom channel group":gaDimension(s)):s.platform==="search_console"?"Page":"Campaign";
+export const breakdownLabel=(s:BusinessSource)=>s.platform==="appsflyer"?appsFlyerBreakdownLabel(s):s.platform==="adjust"?adjustBreakdownLabel(s):s.platform==="ga4"?GA_DIMENSION_LABELS[gaDimension(s)]??(gaDimension(s).startsWith("sessionCustomChannelGroup:")?"Custom channel group":gaDimension(s)):s.platform==="search_console"?"Page":"Campaign";
 const METHODOLOGY=[
  "The equal-length previous period is compared using the same selected accounts. Dates use each source's reporting timezone, not an invented shared timezone.",
  "Totals are separate account/property reports, never sums of top campaigns, channels, pages or creative cards. Missing data is not zero; change from a zero base is undefined.",
@@ -35,6 +36,7 @@ export function sourceReportRequest(s:BusinessSource,p:Period,detail:boolean):{n
  const common={startDate:p.since,endDate:p.until,limit:detail?LIMIT:1};
  switch(s.platform){
  case "openai_ads":return {name:"openai_ads_get_insights",arguments:{adAccountId:s.account_id,...p,level:detail?"campaign":"ad_account",metrics:openaiAdsBusinessDefinitions().map(d=>d.key),timeGranularity:"none",maxRows:detail?LIMIT:2}};
+ case "appsflyer":throw new Error("AppsFlyer reviews use native Master app totals.");
  case "adjust":throw new Error("Adjust business reviews use native report totals and explicit measurement settings.");
  case "tiktok_ads":return {name:"tiktok_get_insights",arguments:{...common,advertiserId:s.account_id,dataLevel:detail?"AUCTION_CAMPAIGN":"AUCTION_ADVERTISER",dimensions:[detail?"campaign_id":"advertiser_id"],metrics:apiMetrics(adsMetrics(s),s.platform)}};
  case "meta_ads":return {name:"meta_get_insights",arguments:{adAccountId:s.account_id,level:detail?"campaign":"account",metrics:apiMetrics(adsMetrics(s),s.platform),timeRange:p,timeIncrement:"all_days",limit:detail?LIMIT:1}};
@@ -54,6 +56,7 @@ export function businessValues(row:Row,s:BusinessSource):Record<string,number|nu
 }
 export function businessDefinitions(s:BusinessSource):{key:string;label:string;format:Metric["format"];definition:string}[]{
  if(s.platform==="openai_ads")return openaiAdsBusinessDefinitions();
+ if(s.platform==="appsflyer")return appsFlyerBusinessDefinitions(s);
  if(s.platform==="adjust")return adjustBusinessDefinitions(s);
  if(s.platform==="ga4")return [
  {key:"sessions",label:"Sessions",format:"number",definition:"Sessions reported by GA4."},
@@ -113,6 +116,7 @@ export function diagnoseMetrics(metrics:Metric[],key:string):Finding[]{
 }
 export async function loadBusinessSource(call:ToolCall,source:BusinessSource,period:Period,comparisonPeriod:Period,resume?:SourceResult):Promise<SourceResult>{
  if(source.platform==="openai_ads"){const result=await loadOpenAIAdsBusinessSource(call,source,period,comparisonPeriod);result.findings=diagnoseMetrics(result.metrics,result.key);return result;}
+ if(source.platform==="appsflyer"){const result=await loadAppsFlyerBusinessSource(call,source,period,comparisonPeriod);result.findings=diagnoseMetrics(result.metrics,result.key);return result;}
  if(source.platform==="adjust"){const result=await loadAdjustBusinessSource(call,source,period,comparisonPeriod);result.findings=diagnoseMetrics(result.metrics,result.key);return result;}
  const key=sourceKey(source),shell:SourceResult={key,source,status:"error",currency:null,timezone:null,fetchedAt:new Date().toISOString(),metrics:[],breakdown:{dimension:breakdownLabel(source),rows:[],limit:LIMIT,partial:false},warnings:[],attribution:source.platform==="pinterest_ads"?"30-day click, 30-day engagement, 1-day view; ad-action time; Pinterest reporting timezone.":source.platform==="search_console"?"Web search only; Search Console property totals and page breakdowns use different aggregation scopes. Recent data can be delayed.":source.platform==="ga4"?"GA4 property reporting, with session-scoped channel grouping. Key events and purchases retain GA4 measurement and attribution.":"Platform-reported results using source attribution settings; not deduplicated against other platforms.",findings:[],error:null};
  const info=resume?.reportState?{currency:resume.currency,timezone:resume.timezone,warnings:resume.currency?[]:["Account currency is unavailable."]}:await businessAccountInfo(call,source);Object.assign(shell,{currency:info.currency,timezone:info.timezone,warnings:info.warnings});
