@@ -441,6 +441,19 @@ export function prefetchReportMemory(sql: Sql, account: BoundAccount, name: stri
   }
 }
 
+export const REPORT_MEMORY_WAIT_MS = 1500;
+const MEMORY_LATE = Symbol("late");
+
+async function withinReportMemoryWait<T>(read: Promise<T>): Promise<T | typeof MEMORY_LATE> {
+  read.catch(() => undefined);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([read, new Promise<typeof MEMORY_LATE>((resolve) => { timer = setTimeout(() => resolve(MEMORY_LATE), REPORT_MEMORY_WAIT_MS); })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function withReportMemory<T extends ToolAnswer>(sql: Sql, account: BoundAccount, name: string, args: Record<string, unknown>, result: T, prefetched?: ReportMemoryPrefetch): Promise<T> {
   try {
     if (result.isError || !memoryAllowed(account.plan)) return result;
@@ -468,7 +481,12 @@ export async function withReportMemory<T extends ToolAnswer>(sql: Sql, account: 
     if (!period && !LISTINGS.test(tool)) return result;
     const scope = result._meta?.["getmcpads/workspace"] as { id?: string } | undefined;
     const workspaceId = scope?.id ?? account.workspaceId ?? account.orgId;
-    const memory = await (prefetched && prefetched.key === reportMemoryKey(workspaceId, platform, String(accountId), period) ? prefetched.memory : reportMemory(sql, account, workspaceId, platform, String(accountId), period));
+    const read = prefetched && prefetched.key === reportMemoryKey(workspaceId, platform, String(accountId), period) ? prefetched.memory : reportMemory(sql, account, workspaceId, platform, String(accountId), period);
+    const memory = await withinReportMemoryWait(read);
+    if (memory === MEMORY_LATE) {
+      console.warn(`[client-memory] report context skipped: no answer within ${REPORT_MEMORY_WAIT_MS} ms`);
+      return result;
+    }
     if (!memory) return result;
     return {
       ...result,

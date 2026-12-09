@@ -286,7 +286,9 @@ async function executeToolCall(
   if (result.resultType === "input_required") {
     return { resultType: "input_required", ...(result.inputRequests ? { inputRequests: result.inputRequests } : {}), ...(result.requestState ? { requestState: result.requestState } : {}) };
   }
+  const memoryStarted = Date.now();
   if (sql && !result.isError && result.content) result = await withReportMemory(sql, account, name, args, result as ToolResult & { content: unknown[] }, memory);
+  const memoryWaitMs = Date.now() - memoryStarted;
   if (!client.ui && /(?:alert|sheet_export|campaign_launch|launcher_media)/.test(name === "run_tool" ? String(args.name ?? "") : name) && !result.isError) {
     result = {...result, content:[...(result.content ?? []),{type:"text" as const,text:TEXT_WORKFLOWS}]};
   }
@@ -296,6 +298,7 @@ async function executeToolCall(
     JSON.stringify({
       tool: name,
       ms: Date.now() - started,
+      memoryWaitMs,
       bytes: new TextEncoder().encode(JSON.stringify(result)).byteLength,
       accept: request.headers.get("accept"),
       ui: client.ui,

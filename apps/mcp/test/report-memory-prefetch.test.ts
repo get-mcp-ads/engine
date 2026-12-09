@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as memoryDb from "@get-mcp-ads/db/client-memory";
-import { prefetchReportMemory, withReportMemory } from "../src/client-memory-tools";
+import { prefetchReportMemory, REPORT_MEMORY_WAIT_MS, withReportMemory } from "../src/client-memory-tools";
 import { ensureChatgptSchema, resetChatgptSchemaCache } from "../src/chatgpt-schema";
 import type { Sql } from "../src/db";
 import type { BoundAccount } from "../src/types";
@@ -35,6 +35,51 @@ describe("report memory read during the provider call", () => {
     expect(prefetchReportMemory({} as Sql, account, "meta_get_insights", { ...args, workspace_id: "w9" })).toBeUndefined();
     expect(prefetchReportMemory({} as Sql, account, "meta_update_campaign_status", { adAccountId: "act_1", workspace_id: "w1" })).toBeUndefined();
     expect(prefetchReportMemory({} as Sql, account, "meta_get_insights", { adAccountId: "act_1", workspace_id: "w1" })).toBeUndefined();
+  });
+});
+
+describe("report memory wait", () => {
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+  it("returns the report without memory when the read hangs past the limit", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(memoryDb, "ensureClientMemorySchema").mockReturnValue(new Promise(() => {}));
+    const prefetch = prefetchReportMemory({} as Sql, account, "meta_get_insights", args)!;
+    const report = answer("w1");
+    const pending = withReportMemory({} as Sql, account, "meta_get_insights", args, report, prefetch);
+    await vi.advanceTimersByTimeAsync(REPORT_MEMORY_WAIT_MS - 1);
+    let done = false;
+    void pending.then(() => { done = true; });
+    await Promise.resolve();
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    const out = await pending;
+    expect(out).toBe(report);
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("no answer within"));
+  });
+  it("still joins a memory that answers just before the limit", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(memoryDb, "ensureClientMemorySchema").mockImplementation(() => new Promise((r) => setTimeout(() => r(true), REPORT_MEMORY_WAIT_MS - 100)));
+    vi.spyOn(memoryDb, "listEntries").mockImplementation(async (_sql, scope) => objective(scope.workspaceId));
+    vi.spyOn(memoryDb, "readJournal").mockResolvedValue([]);
+    const pending = withReportMemory({} as Sql, account, "meta_get_insights", args, answer("w1"));
+    await vi.advanceTimersByTimeAsync(REPORT_MEMORY_WAIT_MS);
+    const out = await pending;
+    expect((out.structuredContent as { clientMemory: { objective: string[] } }).clientMemory.objective).toEqual(["Objective of w1"]);
+  });
+  it("does not leave a rejected read unhandled after the limit", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    vi.spyOn(memoryDb, "ensureClientMemorySchema").mockImplementation(() => new Promise((_, reject) => setTimeout(() => reject(new Error("HTTP status 520")), REPORT_MEMORY_WAIT_MS * 10)));
+    const pending = withReportMemory({} as Sql, account, "meta_get_insights", args, answer("w1"));
+    await vi.advanceTimersByTimeAsync(REPORT_MEMORY_WAIT_MS * 10);
+    await pending;
+    vi.useRealTimers();
+    await new Promise((r) => setTimeout(r, 20));
+    process.off("unhandledRejection", unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
   });
 });
 
