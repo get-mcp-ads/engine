@@ -238,7 +238,7 @@ async function executeAlertOperation(
       ...(source === "x_ads"
         ? {
             limitations:
-              "Synchronous additive engagement, billing, video and explicit website conversion counts; calculated rates/costs. Complete UTC days only. ad_group means line item; ad means promoted-post association, not tweet ID. Default ALL_ON_TWITTER; set x_placement=PUBLISHER_NETWORK for that network, or breakdowns=[placement] to monitor both separately. Other demographic/product breakdowns, mobile conversion groups, reach/frequency and conversion revenue/ROAS are not exposed. Missing values remain unavailable; no top-N truncation.",
+              "Synchronous additive engagement, billing, video and explicit website conversion counts; calculated rates/costs. Complete UTC days only. X has no billing metrics at account level, so account totals sum every campaign active in each window, including campaigns that started, ended or were deleted. ad_group means line item; ad means promoted-post association, not tweet ID. Default ALL_ON_TWITTER; set x_placement=PUBLISHER_NETWORK for that network, or breakdowns=[placement] to monitor both separately. Other demographic/product breakdowns, mobile conversion groups, reach/frequency and conversion revenue/ROAS are not exposed. Missing values remain unavailable; no top-N truncation.",
           }
         : {}),
       ...(source === "apple_ads"
