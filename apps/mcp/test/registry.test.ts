@@ -22,7 +22,7 @@ const EXPECTED: Record<string, number> = {
   apple_ads: 19,
   rtb_house: 7, x_ads: 56,
   search_console: 18, ga4: 27, google_ads: 60,
-  meta_ads: 111, tiktok_ads: 82, pinterest_ads: 64, snapchat_ads: 53, reddit_ads: 57,
+  meta_ads: 112, tiktok_ads: 82, pinterest_ads: 64, snapchat_ads: 53, reddit_ads: 57,
 
   bing_ads: 51, linkedin_ads: 31,
 };

@@ -83,6 +83,8 @@ import {
 import type { BoundAccount, Env } from "./types";
 import { CREATIVE_APP_RESOURCE, creativeAppContents, creativeUiMeta, isCreativeAppUri } from "./creative-app";
 import { DAILY_TRENDS_APP_RESOURCE, dailyTrendsAppContents, dailyTrendsUiMeta, isDailyTrendsAppUri } from "./daily-trends-app";
+import { PRODUCT_SET_APP_RESOURCE, productSetAppContents, productSetUiMeta, isProductSetAppUri } from "./product-set-app";
+import { OPEN_PRODUCT_SET_DEFINITION, OPEN_PRODUCT_SET_TOOL, openProductSet } from "./product-set";
 import { DAILY_TRENDS_TOOL, DAILY_TRENDS_TOOL_DEFINITION, dailyTrendsInput, dailyTrendsModelText, openDailyTrends } from "./daily-trends";
 import { ROTATION_TOOLS, isRotationTool, rotationError, rotationTool } from "./rotation/tools";
 import { MEDIA_PLAN_APP_TOOL, MEDIA_PLAN_FILE_META, MEDIA_PLAN_TOOLS, isMediaPlanTool, mediaPlanError, mediaPlanModelText, mediaPlanSchemas, mediaPlanTool } from "./media-plan/tools";
@@ -426,6 +428,7 @@ function renamingReport(platform?: PlatformKey) {
 export const ALWAYS = [
   ...LAUNCHER_TOOLS,
   OPEN_AD_PREVIEW_DEFINITION,
+  OPEN_PRODUCT_SET_DEFINITION,
   ...MEDIA_TOOLS,
   {
     name: "get_capabilities",
@@ -753,7 +756,7 @@ export async function accountPlatforms(sql: Sql | null, account: BoundAccount, c
 }
 
 function mediaPlanToolMeta(name:string) { const app={ui:{visibility:["model","app"]}}; return name===MEDIA_PLAN_APP_TOOL?{_meta:mediaPlanUiMeta()}:{_meta:{...app,...(name==="import_media_plan"?MEDIA_PLAN_FILE_META:{})}}; }
-function toolUiMeta(name:string) { if(name===OPEN_AD_PREVIEW_TOOL)return {_meta:launcherUiMeta()}; if(CARD_FOLLOW_UPS.has(name))return {_meta:{ui:{visibility:["model","app"]},...launcherFileMeta(name)}}; if(["get_launcher_media_selection","list_launcher_source_files","list_launcher_account_media","import_launcher_media","import_launcher_media_from_link","get_launcher_media_import"].includes(name))return {_meta:sourceUiMeta()}; if (Object.hasOwn(launcherSchemas,name) && !["get_launcher_options","list_campaign_launches"].includes(name)) return {_meta:{...launcherUiMeta(),...launcherFileMeta(name)}}; if(["prepare_sheet_export","open_sheet_export","update_sheet_export","start_sheet_export","manage_sheet_export"].includes(name))return {_meta:sheetUiMeta()}; if(name===DAILY_TRENDS_TOOL)return {_meta:dailyTrendsUiMeta()}; if(isMediaPlanTool(name))return mediaPlanToolMeta(name); return ["create_business_review","open_business_review","create_landing_page_review","open_landing_page_review"].includes(name) ? {_meta:businessUiMeta()} : hasGallery(name)?{_meta:creativeUiMeta()}:{}; }
+function toolUiMeta(name:string) { if(name===OPEN_AD_PREVIEW_TOOL)return {_meta:launcherUiMeta()}; if(CARD_FOLLOW_UPS.has(name))return {_meta:{ui:{visibility:["model","app"]},...launcherFileMeta(name)}}; if(["get_launcher_media_selection","list_launcher_source_files","list_launcher_account_media","import_launcher_media","import_launcher_media_from_link","get_launcher_media_import"].includes(name))return {_meta:sourceUiMeta()}; if (Object.hasOwn(launcherSchemas,name) && !["get_launcher_options","list_campaign_launches"].includes(name)) return {_meta:{...launcherUiMeta(),...launcherFileMeta(name)}}; if(["prepare_sheet_export","open_sheet_export","update_sheet_export","start_sheet_export","manage_sheet_export"].includes(name))return {_meta:sheetUiMeta()}; if(name===DAILY_TRENDS_TOOL)return {_meta:dailyTrendsUiMeta()}; if(name===OPEN_PRODUCT_SET_TOOL)return {_meta:productSetUiMeta()}; if(isMediaPlanTool(name))return mediaPlanToolMeta(name); return ["create_business_review","open_business_review","create_landing_page_review","open_landing_page_review"].includes(name) ? {_meta:businessUiMeta()} : hasGallery(name)?{_meta:creativeUiMeta()}:{}; }
 function hasGallery(name: string): boolean {
   return isCreativeTool(name) || name === "get_creative_performance" || name === "get_creative_gallery" || name === "open_creative_view" || name === "create_creative_review" || name === "open_creative_review";
 }
@@ -952,6 +955,7 @@ HOST_DEFERRED.add(AGENCY_BRAND_TOOL);
 for (const tool of PLAN_SHEET_TOOLS) HOST_DEFERRED.add(tool.name);
 HOST_DEFERRED.add("manage_alert_channel");
 HOST_DEFERRED.add(OPEN_AD_PREVIEW_TOOL);
+HOST_DEFERRED.add(OPEN_PRODUCT_SET_TOOL);
 
 export const HOST_INSTRUCTIONS =
   "Get MCP Ads: start with list_accounts. Apply a change only after the person confirms its preview.";
@@ -1173,6 +1177,7 @@ export function preflight(name: string, account: BoundAccount, args: Record<stri
     ALERT_TOOLS.some(t => t.name === name) ||
     LAUNCHER_TOOLS.some(t => t.name === name) ||
     name === OPEN_AD_PREVIEW_TOOL ||
+    name === OPEN_PRODUCT_SET_TOOL ||
     MEDIA_TOOLS.some(t => t.name === name) ||
     CHATGPT_TOOL_NAMES.has(name) ||
     CLIENT_MEMORY_TOOL_NAMES.has(name) ||
@@ -1360,6 +1365,27 @@ async function callToolInternal(
       },
     })) as Content;
     return result.isError ? result : { ...result, _meta: { ...result._meta, ...launcherUiMeta() } };
+  }
+  if (name === OPEN_PRODUCT_SET_TOOL) {
+    if (!sql) return fail("Product set previews require an authenticated workspace and configured database.");
+    const result = (await openProductSet(args, {
+      workspaceId: account.workspaceId ?? account.orgId,
+      accountName: async (accountId) => {
+        const id = accountId.startsWith("act_") ? accountId : `act_${accountId}`;
+        const name = (await accountInventory(sql, account, context, "meta_ads", env)).flatMap(w => w.connections).flatMap(c => c.accounts).find(a => a.id === id)?.name;
+        return name && name !== id ? name : null;
+      },
+      admit: async (accountId) => {
+        if (only && only !== "meta_ads") return refuse(`This endpoint only serves ${only}. Use the full MCP endpoint to preview a Meta product set.`, { code: "TOOL_NOT_ON_ENDPOINT", recoverable: true, human_action_required: false, next_action: "Retry the same call on the full endpoint." });
+        const accountArgs = { [PLATFORM_SPECS.meta_ads.accountParam]: accountId };
+        const connections = (await visibleConnections(sql, account, context)).filter(c => c.platform === "meta_ads");
+        if (!connections.length) return refuse("No active Meta connection in this workspace. Nothing was read.", { code: "PLATFORM_NOT_CONNECTED", recoverable: false, human_action_required: true, next_action: "Connect Meta for this workspace, then retry." });
+        if (connections.some(c => !accountCheck("meta_ads", c, accountArgs))) return null;
+        return refuse(`${accountCheck("meta_ads", connections[0], accountArgs)} Nothing was read.`, { code: "ACCOUNT_NOT_ALLOWED", recoverable: false, human_action_required: false, next_action: "Call list_accounts and retry with one of the selected accounts of this workspace." });
+      },
+      call: async (tool, nativeArgs) => callToolInternal(tool, nativeArgs, account, sql, env, only, { ui: false }, context),
+    })) as Content;
+    return result.isError || !client.ui ? result : { ...result, _meta: { ...result._meta, ...productSetUiMeta() } };
   }
   if (Object.hasOwn(launcherSchemas, name)) {
     if (name === "get_launcher_options") {
@@ -2324,6 +2350,7 @@ export async function listResources(sql: Sql | null, account: BoundAccount, env:
   const out: { uri: string; name: string; mimeType: string; description: string }[] = [
     CREATIVE_APP_RESOURCE,
     DAILY_TRENDS_APP_RESOURCE,
+    PRODUCT_SET_APP_RESOURCE,
     MEDIA_PLAN_APP_RESOURCE,
     BUSINESS_APP_RESOURCE,
     SHEET_APP_RESOURCE,
@@ -2352,6 +2379,7 @@ export async function readResource(sql: Sql | null, account: BoundAccount, uri: 
   if (isBusinessAppUri(uri)) return businessAppContents(uri, env);
   if (isCreativeAppUri(uri)) return creativeAppContents(uri);
   if (isDailyTrendsAppUri(uri)) return dailyTrendsAppContents(uri);
+  if (isProductSetAppUri(uri)) return productSetAppContents(uri);
   if (isMediaPlanAppUri(uri)) return mediaPlanAppContents(uri);
   if (isCockpitAppUri(uri)) return cockpitAppContents(uri, env);
   if (isMentionUri(uri)) return readMention(sql, account, await accountInventory(sql, account, {}, undefined, env), uri);

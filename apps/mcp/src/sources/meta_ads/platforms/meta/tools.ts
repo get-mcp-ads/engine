@@ -5,6 +5,7 @@ import { getBusinessAssets } from "./business-assets.js";
 import { instagramInsightMetrics } from "./organic-insights.js";
 import { metaCreativeMedia, metaImageFileUrl } from "./creative-media.js";
 import { AD_PREVIEW_FORMATS, AD_PREVIEW_LABELS, DEFAULT_AD_PREVIEW_FORMATS, adPreviewFrame } from "./ad-preview.js";
+import { readProductSetPage } from "./product-set.js";
 import { META_PRODUCT_FIELDS, META_RENDER_CREATIVE_FIELDS, metaImagesFrom, metaProductsFrom, metaRender, metaRenderNeeds, metaVideoCover, type MetaRender, type MetaRenderImage } from "./ad-render.js";
 import { accountIsSelected } from "../../../../account-scope.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -1965,18 +1966,21 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
       }
 
       if (productIds && productIds.length > 0) {
-        const products = await fetchGraphWithFallback(
-          client,
-          "catalog_product_ids",
-          graphUrl(client, "", { ids: productIds.join(","), fields: productFields }),
-          graphUrl(client, "", { ids: productIds.join(","), fields: productFallbackFields }),
-          warnings,
-          "Product Item reads may require catalog asset access. Verify catalog permissions if rich fields are unavailable.",
-        );
-        for (const product of Object.values(products ?? {}).filter(isRecord)) {
-          const normalized = normalizeProductItem(product, "ids");
-          if (productSearchMatches(normalized, search)) {
-            productsById.set(String(normalized.id ?? normalized.retailer_id), normalized);
+        const ids = [...new Set(productIds)];
+        for (let i = 0; i < ids.length; i += 5) {
+          const batch = await Promise.all(ids.slice(i, i + 5).map((id) => fetchGraphWithFallback(
+            client,
+            `catalog_product:${id}`,
+            graphUrl(client, `/${encodeURIComponent(id)}`, { fields: productFields }),
+            graphUrl(client, `/${encodeURIComponent(id)}`, { fields: productFallbackFields }),
+            warnings,
+            "Product Item reads may require catalog asset access. Verify catalog permissions if rich fields are unavailable.",
+          )));
+          for (const product of batch.filter(isRecord)) {
+            const normalized = normalizeProductItem(product, "ids");
+            if (productSearchMatches(normalized, search)) {
+              productsById.set(String(normalized.id ?? normalized.retailer_id), normalized);
+            }
           }
         }
       }
@@ -2080,6 +2084,33 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
         paging,
         warnings,
       });
+    },
+  );
+
+  server.tool(
+    "meta_get_product_set_products",
+    "Page through the products of one catalog product set, or of a whole catalog, with thumbnail, price, sale price, availability and each product's eligibility for ads (eligible, issues, not approved, pending) with Meta's issue labels. The catalog must be owned by or shared with the Business of the selected ad account. Cursor paging: pass paging.after for the next page. To go back, call again with the after cursor that led to the previous page (none for the first): Meta's before cursor on this edge does not page back.",
+    {
+      adAccountId: adAccountIdSchema,
+      productSetId: z.string().regex(/^\d{1,30}$/).optional().describe("Product set ID. Pass this or catalogId."),
+      catalogId: z.string().regex(/^\d{1,30}$/).optional().describe("Catalog ID, to page through the whole catalog. Pass this or productSetId."),
+      limit: z.number().int().min(1).max(100).optional().default(25),
+      after: z.string().max(2000).optional().describe("paging.after from the previous response, for the next page."),
+      before: z.string().max(2000).optional().describe("Meta's before cursor. It does not page back on product set edges; prefer the after cursor that led to the previous page."),
+    },
+    async ({ adAccountId, productSetId, catalogId, limit, after, before }) => {
+      const get = (path: string, params: Record<string, string | number | undefined>) => client.fetchUrl(graphUrl(client, path, params));
+      const args = { adAccountId, productSetId, catalogId, limit, after, before };
+      try {
+        return ok(await readProductSetPage(get, args));
+      } catch (error) {
+        if (!(error instanceof MetaApiException)) return ok({ error: error instanceof Error ? error.message : String(error) });
+        try {
+          return ok({ ...(await readProductSetPage(get, args, true)), warnings: [warningFromError("product_set_products", error, "Issue and image status fields were not returned; eligibility comes from review status only.")] });
+        } catch (fallbackError) {
+          return ok({ error: warningFromError("product_set_products", fallbackError, "Check that this connection can read the catalog.") });
+        }
+      }
     },
   );
 
