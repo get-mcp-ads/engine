@@ -1,7 +1,7 @@
 import { tokenWorkspaceAccess, type WorkspaceAccess, type WorkspaceSql } from "@get-mcp-ads/db/workspaces";
 import { sha256Hex, type Sql } from "./db";
 import type { BoundAccount, Env } from "./types";
-import { OAUTH_SCOPES, canonicalResource, ensureOAuthResourceSchema, normalizeOAuthScope, hasScope, oidcClaims, type OidcIdentity } from "@get-mcp-ads/db/oauth";
+import { OAUTH_SCOPES, READ_ONLY_SCOPE, canonicalResource, ensureOAuthResourceSchema, normalizeOAuthScope, hasScope, oidcClaims, type OidcIdentity } from "@get-mcp-ads/db/oauth";
 import { oidcEnabled, oidcJwks, signIdToken } from "./oidc";
 import { PLATFORM_SPECS } from "./registry";
 import { SELF_HOSTED_PLAN } from "@get-mcp-ads/db/plans";
@@ -592,6 +592,9 @@ export async function authenticateBearer(
     grants = Array.isArray(joined) ? joined : await tokenWorkspaceAccess(sql as unknown as WorkspaceSql, row);
   } catch { return null; }
   if (!grants.length) return null;
+  const readOnly = hasScope(row.oauth_scope ?? "mcp", READ_ONLY_SCOPE);
+  const writableMember = readOnly && grants.some((grant) => grant.permission === "write");
+  if (readOnly) grants = grants.map((grant) => ({ ...grant, permission: "read" as const }));
   if (row.resource == null) await bindLegacyResource(sql, row.id, target, env);
   return {
     workspaces: grants.map(w => ({id: w.id, name: w.name, permission: w.permission})),
@@ -606,6 +609,8 @@ export async function authenticateBearer(
     dev: false,
     tokenId: row.id,
     ...(row.client_id ? { clientId: row.client_id } : {}),
+    ...(readOnly ? { readOnly: true } : {}),
+    ...(writableMember ? { writableMember: true } : {}),
     toolsSeen: row.tools_version,
   };
 }

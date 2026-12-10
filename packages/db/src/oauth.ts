@@ -1,5 +1,9 @@
 export const OAUTH_SCOPES = ["mcp", "openid", "email"] as const;
 
+export const READ_ONLY_SCOPE = "read_only";
+export const PERSONAL_TOKEN_CLIENT = "personal_access_token";
+export const PERSONAL_TOKEN_PREFIX = "gma_pat_";
+
 export type OidcIdentity = {
   sub: string;
   email?: string;
