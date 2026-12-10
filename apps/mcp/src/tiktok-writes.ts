@@ -5,6 +5,7 @@ import specs from './generated/tiktok-write-specs.json';
 import {tiktokWriteApi} from './tiktok-write-api';
 import {mp3Info,MP3_MAX_BYTES,MP3_MIN_SECONDS} from './mp3';
 import {hashedMembers,memberCounts,toDigests} from './audience-members';
+import {assertLegacyFlowOpen,legacyCutoffPassed} from './tiktok-legacy-flow';
 type Row=Record<string,any>;
 type Collector={tool:(name:string,description:string,shape:ToolShape,handler:(args:Row)=>Promise<unknown>)=>void};
 const id=z.string().regex(/^\d+$/).describe('Exact TikTok numeric ID as a string, never a rounded JavaScript number.');
@@ -383,6 +384,7 @@ export function registerTikTokExtendedWrites(c:Collector,config:Record<string,st
    if(group.creative_material_mode==='DYNAMIC')throw new Error('This ad group uses Automated Creative Optimization, which TikTok no longer supports. Create a new classic ad group.');
    if(group.operation_status!=='DISABLE')throw new Error('Smart Creative ads are created under a paused ad group, so nothing delivers before review. Pause the ad group first. Nothing was changed.');
    const campaign=await api.entity(a.advertiserId,'campaign',String(group.campaign_id));
+   assertLegacyFlowOpen(campaign,`Campaign ${group.campaign_id}`);
    if(campaign.objective_type&&!SMART_CREATIVE_OBJECTIVES.includes(campaign.objective_type))throw new Error(`Smart Creative works with ${SMART_CREATIVE_OBJECTIVES.join(', ')} campaigns, not ${campaign.objective_type}. Nothing was changed.`);
   },verify:async()=>{
    let record:Row|undefined;
@@ -527,6 +529,7 @@ export function registerTikTokExtendedWrites(c:Collector,config:Record<string,st
     if(!allowed.includes(p.budget_mode))throw new Error('Budget mode is incompatible with the Smart+ CBO setting.');
     if(p.budget_mode!=='BUDGET_MODE_INFINITE'&&!(p.budget>0))throw new Error('An explicit positive Smart+ budget is required for this budget mode.');
    }
+   if(!smart&&create&&level==='campaign')assertLegacyFlowOpen(p,'This campaign');
    if(smart&&level==='adgroup')smartPlusTargeting(p);
    if(!smart&&create&&level==='campaign')p.budget_mode??=p.budget_optimize_on?'BUDGET_MODE_DYNAMIC_DAILY_BUDGET':'BUDGET_MODE_INFINITE';
    if(!smart&&create&&level==='adgroup'&&p.promotion_type==null&&p.app_id==null&&['CLICK','CONVERT','VALUE'].includes(p.optimization_goal))p.promotion_type='WEBSITE';
@@ -547,12 +550,13 @@ export function registerTikTokExtendedWrites(c:Collector,config:Record<string,st
      cr.image_ids=[imageId];
     }
     if(level==='adgroup'&&p.pixel_id!=null&&!/^\d+$/.test(String(p.pixel_id)))p.pixel_id=await pixelIdOf(a.advertiserId,String(p.pixel_id));
-    if(p.campaign_id){const parent=await api.entity(a.advertiserId,'campaign',p.campaign_id,smart);if(level==='adgroup'){
+    if(p.campaign_id){const parent=await api.entity(a.advertiserId,'campaign',p.campaign_id,smart);if(!smart&&create&&level==='adgroup')assertLegacyFlowOpen(parent,`Campaign ${p.campaign_id}`);if(level==='adgroup'){
      if(p.budget_mode&&parent.budget_mode==='BUDGET_MODE_DAY'&&p.budget_mode==='BUDGET_MODE_TOTAL')throw new Error('A daily-budget campaign requires daily-budget ad groups.');
      if(parent.budget_optimize_on&&Number(p.budget)>0)throw new Error('Campaign budget optimization is enabled; omit the ad group budget.');
      if(create&&!parent.budget_optimize_on&&!(Number(p.budget)>0))throw new Error('An ad group budget is required when the campaign does not own its budget.');
     }}
     if(p.adgroup_id){const group=await api.entity(a.advertiserId,'adgroup',p.adgroup_id,smart);
+     if(!smart&&create&&level==='ad'&&legacyCutoffPassed()&&group.campaign_id!=null)assertLegacyFlowOpen(await api.entity(a.advertiserId,'campaign',String(group.campaign_id),false),`Campaign ${group.campaign_id}`);
      if(!create&&level==='adgroup'){
       if(p.budget!==undefined||p.budget_mode!==undefined){const parent=await api.entity(a.advertiserId,'campaign',String(group.campaign_id),smart);if(parent.budget_optimize_on)throw new Error('Campaign budget optimization is enabled; edit the campaign budget instead.');if(parent.budget_mode==='BUDGET_MODE_DAY'&&p.budget_mode==='BUDGET_MODE_TOTAL')throw new Error('A daily-budget campaign requires daily-budget ad groups.');}
       const merged={...group,...p};if(merged.schedule_start_time&&merged.schedule_end_time&&merged.schedule_end_time<=merged.schedule_start_time)throw new Error('Resulting end time must follow the existing start time.');

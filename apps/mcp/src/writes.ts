@@ -15,6 +15,7 @@ import { registerRtbWrites, type RtbConfig } from "./sources/rtb_house/tools";
 import { registerShopifyWrites, type ShopifyConfig } from "./sources/shopify/tools";
 import { googleRateLimited, registerGoogleExtendedWrites } from "./google-ads-writes";
 import { registerTikTokExtendedWrites } from "./tiktok-writes";
+import { assertLegacyFlowOpen } from "./tiktok-legacy-flow";
 import { tiktokWriteApi } from "./tiktok-write-api";
 import { z } from "zod";
 import { metaRateLimited, registerMetaExtendedWrites, verifyMetaWriteScope } from "./meta-writes";
@@ -731,6 +732,7 @@ function registerTikTokWrites(c: Collector, config: Record<string, string>): voi
     },
     async (a) => {
       const { advertiserId, name, objective, budget, budgetMode, confirm } = a as Record<string, unknown>;
+      assertLegacyFlowOpen({ objective_type: objective }, "This campaign");
       const mode = String(budgetMode ?? "BUDGET_MODE_DAY");
       if (!confirm) {
         return preview("tiktok_create_campaign", { advertiser: advertiserId, name, objective, budget, budgetMode: mode, status: "DISABLE" });

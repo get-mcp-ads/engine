@@ -2,6 +2,7 @@ import { META_CTAS, tiktokCta } from "./cta";
 import type { PlanDocument } from "./document";
 import type { AdSetPlan, CampaignPlan, Issue } from "./translate";
 import { OTHER_TARGETS } from "./targets";
+import { SMART_PLUS_ONLY_OBJECTIVES, TIKTOK_LEGACY_CUTOFF, legacyCutoffPassed } from "../tiktok-legacy-flow";
 import { copyTarget, metaCopies, type CopyBuild } from "./copies";
 import { budgetOf, key, pacedWarning, pickFile, ref, type Asset, type BuildContext, type Built, type FilePick, type Group, type LaunchPlanInput, type ResolvedAccount, type Target } from "./targets/shared";
 
@@ -42,7 +43,11 @@ const TIKTOK_GOAL: Record<string, [string, string] | undefined> = { reach: ["REA
 const EU = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO".split(" "));
 const MAX_STEPS = 1100, MAX_TARGETS = 12, MAX_ASSETS = 190, MAX_BRIEF = 7800;
 const MAX_GROUPS = 200, MAX_USES = 200, MAX_FIELDS = 1000;
-const TIKTOK_ADS_PER_CALL = 20, TIKTOK_ADS_PER_ADGROUP = 50, META_ADSETS_PER_CAMPAIGN = 200;
+const TIKTOK_ADS_PER_CALL = 20, TIKTOK_ADS_PER_ADGROUP = 50, SMART_PLUS_ADS_PER_ADGROUP = 30, META_ADSETS_PER_CAMPAIGN = 200;
+const SMART_PLUS_PLANNED = new Set(["WEB_CONVERSIONS"]);
+const SMART_PLUS_GOALS = new Set(["CONVERT", "VALUE"]);
+const SMART_PLUS_DYNAMIC_CTA = new Set(["TT_USER", "BC_AUTH_TT", "AUTH_CODE"]);
+const smartPlusRequestId = () => String(BigInt("0x" + crypto.randomUUID().replace(/-/g, "").slice(0, 15)) + 1n);
 
 function metaTarget(doc: PlanDocument, campaigns: CampaignPlan[], account: ResolvedAccount, targetId: string, assets: Map<string, Asset>, refText: string, copies?: Map<string, CopyBuild>): Built {
   const feeds = new Map<AdSetPlan["ads"][number], Record<string, unknown>>(), instagram = new Map<AdSetPlan["ads"][number], unknown>();
@@ -318,33 +323,47 @@ function tiktokTarget(doc: PlanDocument, campaigns: CampaignPlan[], account: Res
   };
   campaigns.forEach((c, ci) => {
     const cs = key(`c${ci}`);
-    const conf: Record<string, unknown> = { campaign_name: c.campaignName, objective_type: c.objective, budget_optimize_on: c.budget.level === "campaign" };
+    const smart = SMART_PLUS_PLANNED.has(c.objective);
+    if (!smart && SMART_PLUS_ONLY_OBJECTIVES.has(c.objective)) {
+      const closed = legacyCutoffPassed();
+      for (const lineId of new Set(c.adSets.map(s => s.lineId))) out.issues.push({ code: "TIKTOK_LEGACY_FLOW", blocking: closed, lineId, message: closed
+        ? `TikTok no longer creates classic ${c.objective} campaigns since ${TIKTOK_LEGACY_CUTOFF}, and this objective is not prepared as Smart+ from a plan yet. Launch this line in Ads Manager or with the Smart+ tools.`
+        : `TikTok stops creating classic ${c.objective} campaigns, and ad groups or ads under them, on ${TIKTOK_LEGACY_CUTOFF}. Publish this launch before then, or build it as Smart+.` });
+      if (closed) return;
+    }
+    const conf: Record<string, unknown> = { campaign_name: c.campaignName, objective_type: c.objective, budget_optimize_on: c.budget.level === "campaign", ...(smart ? { sales_destination: "WEBSITE", request_id: smartPlusRequestId() } : {}) };
     if (c.budget.level === "campaign") {
-      conf.budget_mode = c.budget.mode === "daily" ? "BUDGET_MODE_DAY" : "BUDGET_MODE_TOTAL";
+      conf.budget_mode = c.budget.mode === "daily" ? smart ? "BUDGET_MODE_DYNAMIC_DAILY_BUDGET" : "BUDGET_MODE_DAY" : "BUDGET_MODE_TOTAL";
+      if (smart && c.budget.mode === "daily") for (const lineId of new Set(c.adSets.map(s => s.lineId))) out.issues.push({ code: "SMART_PLUS_DAILY_AVERAGE", blocking: false, lineId, message: `${c.campaignName}: a Smart+ campaign budget is a daily average over the week, so a single day can spend more than ${c.budget.dailyBudget}.` });
       conf.budget = c.budget.mode === "daily" ? c.budget.dailyBudget : c.budget.lifetimeBudget;
       if (c.budget.mode === "daily") out.daily += c.budget.dailyBudget; else out.lifetime = true;
       out.provenance[`${targetId}/${cs}/configuration/budget`] = { source: "user", reference: refText };
     } else conf.budget_mode = "BUDGET_MODE_INFINITE";
-    out.steps.push({ id: cs, label: `Campaign ${c.campaignName}`, tool: "tiktok_create_campaign_advanced", arguments: { currency: account.currency, configuration: conf } });
+    out.steps.push({ id: cs, label: `Campaign ${c.campaignName}`, tool: smart ? "tiktok_create_smart_plus_campaign" : "tiktok_create_campaign_advanced", arguments: { currency: account.currency, configuration: conf } });
     out.fields.push({ targetId, stepId: cs, path: "/configuration/campaign_name", value: c.campaignName, reason: `Name from the media plan (${refText}).` });
     c.adSets.forEach((s, si) => {
       const ss = key(`c${ci}s${si}`);
       const goal = TIKTOK_GOAL[s.optimizationGoal];
       const line = doc.lines.find(l => l.id === s.lineId);
       if (!goal) { out.issues.push({ code: "GOAL_NOT_PREPARED", blocking: true, lineId: s.lineId, message: `${s.optimizationGoal} ad groups are not prepared on TikTok yet.` }); return; }
+      if (smart && !SMART_PLUS_GOALS.has(goal[0])) { out.issues.push({ code: "GOAL_NOT_PREPARED", blocking: true, lineId: s.lineId, message: `${s.name}: a Smart+ ${c.objective} ad group optimizes for conversions or value, not ${s.optimizationGoal}.` }); return; }
+      if (smart && s.ads.length > SMART_PLUS_ADS_PER_ADGROUP) { out.issues.push({ code: "TIKTOK_ADGROUP_TOO_MANY_ADS", blocking: true, lineId: s.lineId, message: `${s.name}: ${s.ads.length} ads, and a TikTok Smart+ ad group holds at most ${SMART_PLUS_ADS_PER_ADGROUP}. Split this line into several ad groups of ${SMART_PLUS_ADS_PER_ADGROUP} ads or fewer in the plan.` }); return; }
+      if (smart && s.brandSafety) out.issues.push({ code: "BRAND_SAFETY_SMART_PLUS", blocking: false, lineId: s.lineId, ruleIds: s.brandSafety.ruleIds, message: `${s.name}: a TikTok Smart+ ad group takes no inventory filter of its own; it applies the ad account's Brand Safety Hub setting. Check there that it matches rule ${s.brandSafety.ruleIds.join(", ")} (${s.brandSafety.native.brand_safety_type}).` });
       if (s.ads.length > TIKTOK_ADS_PER_ADGROUP) { out.issues.push({ code: "TIKTOK_ADGROUP_TOO_MANY_ADS", blocking: true, lineId: s.lineId, message: `${s.name}: ${s.ads.length} ads, and a TikTok ad group holds at most ${TIKTOK_ADS_PER_ADGROUP}. Split this line into several ad groups of ${TIKTOK_ADS_PER_ADGROUP} ads or fewer in the plan.` }); return; }
       const t = s.targeting.native as Record<string, unknown>;
+      const who: Record<string, unknown> = { location_ids: t.location_ids, gender: t.gender ?? "GENDER_UNLIMITED" };
+      for (const k of ["zipcode_ids", "age_groups", "languages", "operating_systems", "audience_ids", "excluded_audience_ids"]) if (t[k] != null) who[k] = t[k];
       const g: Record<string, unknown> = {
         campaign_id: ref(cs, "/result/campaign_id"), adgroup_name: s.name, ...s.placements.native,
-        location_ids: t.location_ids, gender: t.gender ?? "GENDER_UNLIMITED",
+        ...(smart ? { request_id: smartPlusRequestId(), targeting_optimization_mode: "MANUAL", targeting_spec: who } : who),
         schedule_type: "SCHEDULE_START_END", schedule_start_time: s.flight.startUtc, schedule_end_time: s.flight.endUtc,
-        optimization_goal: goal[0], billing_event: goal[1], pacing: "PACING_MODE_SMOOTH", ...s.bid.native,
+        optimization_goal: goal[0], billing_event: goal[1], ...(smart ? {} : { pacing: "PACING_MODE_SMOOTH" }), ...s.bid.native,
       };
-      for (const k of ["zipcode_ids", "age_groups", "languages", "operating_systems", "audience_ids", "excluded_audience_ids"]) if (t[k] != null) g[k] = t[k];
+      if (smart && goal[0] === "VALUE" && g.bid_type === "BID_TYPE_NO_BID") g.deep_bid_type = "VO_HIGHEST_VALUE";
       if (["CLICK", "CONVERT", "VALUE"].includes(goal[0]) && line?.destination.type !== "app") g.promotion_type = "WEBSITE";
       if (s.frequencyCap && goal[0] === "REACH") Object.assign(g, s.frequencyCap.native);
       if (s.conversion && ["CONVERT", "VALUE"].includes(goal[0])) { g.pixel_id = s.conversion.pixel; if (s.conversion.event) g.optimization_event = s.conversion.event; }
-      if (s.brandSafety) {
+      if (s.brandSafety && !smart) {
         g.brand_safety_type = s.brandSafety.native.brand_safety_type;
         if (!["REACH", "VIDEO_VIEWS"].includes(c.objective)) out.issues.push({ code: "BRAND_SAFETY_ALLOWLIST", blocking: false, lineId: s.lineId, message: `${s.name}: TikTok applies inventory filters (${s.brandSafety.ruleIds.join(", ")}) to ${c.objective.toLowerCase()} campaigns for allowlisted advertisers only, and refuses the ad group otherwise. If the account is not, limit the rule to the other platforms in the plan file and import it again.` });
       }
@@ -352,10 +371,11 @@ function tiktokTarget(doc: PlanDocument, campaigns: CampaignPlan[], account: Res
       const budget = budgetOf(doc, s);
       if (budget && "daily" in budget) { g.budget_mode = "BUDGET_MODE_DAY"; g.budget = budget.daily; out.daily += budget.daily; }
       else if (budget) { g.budget_mode = "BUDGET_MODE_TOTAL"; g.budget = budget.lifetime; out.lifetime = true; if (budget.paced) out.issues.push(pacedWarning(s)); }
-      out.steps.push({ id: ss, label: `Ad group ${s.name}`, tool: "tiktok_create_adgroup", arguments: { currency: account.currency, configuration: g } });
+      out.steps.push({ id: ss, label: `Ad group ${s.name}`, tool: smart ? "tiktok_create_smart_plus_adgroup" : "tiktok_create_adgroup", arguments: { currency: account.currency, configuration: g } });
       out.fields.push({ targetId, stepId: ss, path: "/configuration/adgroup_name", value: s.name, reason: `Name from the media plan (${refText}).` });
-      if (Array.isArray(t.location_ids)) out.fields.push({ targetId, stepId: ss, path: "/configuration/location_ids", value: t.location_ids as string[], reason: `Market of line ${s.lineId}${s.targeting.place ? ", found in TikTok's location catalogue" : ""}.` });
-      if (Array.isArray(t.zipcode_ids)) out.provenance[`${targetId}/${ss}/configuration/zipcode_ids`] = { source: "provider", reference: `TikTok targeting search (tiktok_search_locations), postal codes of the market of line ${s.lineId}` };
+      const where = smart ? "/configuration/targeting_spec" : "/configuration";
+      if (Array.isArray(t.location_ids)) out.fields.push({ targetId, stepId: ss, path: `${where}/location_ids`, value: t.location_ids as string[], reason: `Market of line ${s.lineId}${s.targeting.place ? ", found in TikTok's location catalogue" : ""}.` });
+      if (Array.isArray(t.zipcode_ids)) out.provenance[`${targetId}/${ss}${where}/zipcode_ids`] = { source: "provider", reference: `TikTok targeting search (tiktok_search_locations), postal codes of the market of line ${s.lineId}` };
       if (g.budget != null) out.provenance[`${targetId}/${ss}/configuration/budget`] = { source: "user", reference: `${refText}, line ${s.lineId}` };
       const brand = doc.brands.find(b => b.id === line?.brandId);
       const identity = brand?.identities.find(i => i.platform === "tiktok_ads" && (!i.accountRef || i.accountRef === c.accountRef)) as { identityType: string; identityId: string; authorizedBcId?: string } | undefined;
@@ -373,10 +393,25 @@ function tiktokTarget(doc: PlanDocument, campaigns: CampaignPlan[], account: Res
         if (!copy?.primaryText) { out.issues.push({ code: "COPY_MISSING", blocking: true, lineId: s.lineId, creativeId: cr.id, message: `${cr.name}: no ad text in ${ad.language}.` }); continue; }
         const cta = tiktokCta(copy.cta ?? "LEARN_MORE");
         if (!cta) { out.issues.push({ code: "CTA_UNSUPPORTED", blocking: true, lineId: s.lineId, creativeId: cr.id, message: `${cr.name}: TikTok has no ${copy.cta} button. Use one of LEARN_MORE, SIGN_UP, SHOP_NOW, CONTACT_US, DOWNLOAD_NOW, BOOK_NOW, GET_QUOTE, SUBSCRIBE.` }); continue; }
-        creatives.push({ ad_name: ad.name, ad_format: "SINGLE_VIDEO", video_id: media(main), image_ids: [media(cover)], identity_type: identity.identityType, identity_id: identity.identityId, ...(identity.authorizedBcId ? { identity_authorized_bc_id: identity.authorizedBcId } : {}), ad_text: copy.primaryText.slice(0, 100), ...(ad.url ? { landing_page_url: ad.url } : {}), call_to_action: cta });
+        const who = { identity_type: identity.identityType, identity_id: identity.identityId, ...(identity.authorizedBcId ? { identity_authorized_bc_id: identity.authorizedBcId } : {}) };
+        creatives.push(smart
+          ? { ad_name: ad.name, creative_list: [{ creative_info: { ad_format: "SINGLE_VIDEO", video_info: { video_id: media(main) }, image_info: [{ web_uri: media(cover) }], ...who } }], ad_text_list: [{ ad_text: copy.primaryText.slice(0, 100) }], ...(ad.url ? { landing_page_url_list: [{ landing_page_url: ad.url }] } : {}), ...(SMART_PLUS_DYNAMIC_CTA.has(identity.identityType) ? {} : { call_to_action_list: [{ call_to_action: cta }] }), ad_configuration: { creative_auto_add_toggle: false, creative_auto_enhancement_strategy_list: [], product_info_enabled: "UNSET" } }
+          : { ad_name: ad.name, ad_format: "SINGLE_VIDEO", video_id: media(main), image_ids: [media(cover)], ...who, ad_text: copy.primaryText.slice(0, 100), ...(ad.url ? { landing_page_url: ad.url } : {}), call_to_action: cta });
         groups.push({ id: "", label: cr.name.slice(0, 200), format: "video", media: [{ assetId: main.assetId, role: "variant" }, { assetId: cover.assetId, role: "cover" }], uses: [] });
       }
       if (!creatives.length) return;
+      if (smart && SMART_PLUS_DYNAMIC_CTA.has(identity.identityType)) out.issues.push({ code: "SMART_PLUS_DYNAMIC_CTA", blocking: false, lineId: s.lineId, message: `${s.name}: with a ${identity.identityType} identity TikTok Smart+ refuses a fixed button and shows its own dynamic call to action instead of the plan's.` });
+      if (smart) {
+        creatives.forEach((cr, i) => {
+          const as = key(`${ss}ad${i + 1}`);
+          out.steps.push({ id: as, label: `Ad ${String(cr.ad_name)}`, tool: "tiktok_create_smart_plus_ad", arguments: { configuration: { adgroup_id: ref(ss, "/result/adgroup_id"), ...cr } } });
+          out.fields.push({ targetId, stepId: as, path: "/configuration/ad_name", value: String(cr.ad_name), reason: `Name from the media plan (${refText}).` });
+          out.groups.push({ ...groups[i], id: key(`g_${as}`), uses: [{ targetId, stepId: as, path: "/configuration/creative_list/0" }] });
+          out.provenance[`${targetId}/${as}/configuration/ad_text_list/0/ad_text`] = { source: "user", reference: `${refText}, creative copy` };
+        });
+        out.ads += creatives.length;
+        return;
+      }
       const parts = Math.ceil(creatives.length / TIKTOK_ADS_PER_CALL);
       for (let k = 0; k < parts; k++) {
         const as = key(`${ss}ads${k ? k + 1 : ""}`), slice = creatives.slice(k * TIKTOK_ADS_PER_CALL, (k + 1) * TIKTOK_ADS_PER_CALL);

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { nativePayload, type ExecuteTool } from "./engine";
 import type { LaunchPlan, Step, Target } from "./schema";
 import { modelSchema } from "../tiktok-writes";
+import { TIKTOK_LEGACY_CUTOFF, legacyFlowClosed } from "../tiktok-legacy-flow";
 import { OPENAI_ADS_DEFINITIONS, openaiAdsWriteBidding } from "@get-mcp-ads/db/openai-ads";
 import { REDDIT_SCHEMA, validateNative } from "../sources/reddit_ads/validation";
 import { toMinorUnits } from "../money";
@@ -302,6 +303,7 @@ export async function tiktokDuplicatePlan(input: DuplicateRequest, call: Execute
   const source = await read("campaign", campaignId);
   if (!source) throw new Error(`Campaign ${campaignId} is not in the selected TikTok advertiser ${advertiserId}. Nothing was prepared.`);
   const { row: campaign, smart } = source;
+  if (!smart && legacyFlowClosed(campaign)) throw new Error(`Campaign ${campaignId} is a classic ${String(campaign.objective_type)} campaign, and since ${TIKTOK_LEGACY_CUTOFF} TikTok no longer creates classic campaigns of this objective outside Search, nor ad groups or ads under them. Rebuild it as upgraded Smart+ (tiktok_create_smart_plus_campaign, tiktok_create_smart_plus_adgroup, tiktok_create_smart_plus_ad) in prepare_campaign_launch. Nothing was prepared.`);
   const info = (await tiktokPages(call, "advertiser/info", { advertiser_ids: [advertiserId], fields: ["advertiser_id", "currency"] }, 1)).find(a => String(a.advertiser_id) === advertiserId);
   const currency = typeof info?.currency === "string" ? info.currency : "";
   if (!/^[A-Z]{3}$/.test(currency)) throw new Error("TikTok did not return the advertiser currency. Nothing was prepared.");
