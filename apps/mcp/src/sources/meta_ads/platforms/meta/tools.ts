@@ -6,7 +6,7 @@ import { instagramInsightMetrics } from "./organic-insights.js";
 import { metaCreativeMedia, metaImageFileUrl } from "./creative-media.js";
 import { AD_PREVIEW_FORMATS, AD_PREVIEW_LABELS, DEFAULT_AD_PREVIEW_FORMATS, adPreviewFrame } from "./ad-preview.js";
 import { readProductSetPage } from "./product-set.js";
-import { PRODUCT_GROUPINGS, PRODUCT_SORTS, asyncReportParams, decodeCursor, encodeCursor, lastDaysRange, mergeProductRows, todayIn, presentRow, rangeBlocks, selectRows, totalsOf, type ProductCursor } from "./product-insights.js";
+import { PRODUCT_GROUPINGS, PRODUCT_SORTS, aggregateCsv, asyncReportParams, decodeCursor, encodeCursor, lastDaysRange, todayIn, presentRow, rangeBlocks, selectRows, totalsOf, type CsvPlan, type ProductCursor, type ProductRow } from "./product-insights.js";
 import { META_PRODUCT_FIELDS, META_RENDER_CREATIVE_FIELDS, metaImagesFrom, metaProductsFrom, metaRender, metaRenderNeeds, metaVideoCover, type MetaRender, type MetaRenderImage } from "./ad-render.js";
 import { accountIsSelected } from "../../../../account-scope.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -201,8 +201,6 @@ const PRODUCT_REPORT_WAIT_MS = 40_000;
 function isTransientMeta(error: MetaApiException): boolean {
   return [1, 2, 4, 17, 32, 80000, 80004, 613].includes(error.code ?? -1) || (error.code ?? 0) >= 500;
 }
-const PRODUCT_REPORT_PAGE = 2_000;
-const PRODUCT_REPORT_MAX_ROWS = 100_000;
 
 function ok(data: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(redactSensitive(withAgentResponseContract(data)), null, 2) }] };
@@ -2984,7 +2982,7 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
 
   server.tool(
     "meta_get_product_insights",
-    "Meta catalog product performance, like Ads Manager Product insights: spend, impressions, clicks, purchases and purchase value per product, product group, brand or category. Runs Meta asynchronous reports in blocks of up to 30 days and adds them up. Returns one page sorted by sortBy; pass next_cursor to load more, or to collect a report still running. match keeps rows whose key contains the text (for example a brand).",
+    "Meta catalog product performance, like Ads Manager Product insights: spend, impressions, clicks, purchases and purchase value per product, product group, brand or category. Runs Meta asynchronous CSV exports in blocks of up to 30 days and adds them up. Returns one page sorted by sortBy; pass next_cursor to load more, or to collect a report still running. match keeps rows whose key contains the text (for example a brand).",
     {
       adAccountId: adAccountIdSchema,
       groupBy: z.enum(PRODUCT_GROUPINGS).default("product_id").describe("product_id (variant), product_group_content_id_breakdown (product), product_brand_breakdown or product_category_breakdown."),
@@ -3059,9 +3057,12 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
             instruction: "Meta is still building the report. Call meta_get_product_insights again with next_cursor to collect it.",
           });
         }
-        const readSlot = insightsSlots();
-        const blockRows = await settledInOrder(state.blocks.map((b) => readSlot(() => client.getAsyncReportResults(b.run, { pageSize: PRODUCT_REPORT_PAGE, maxRows: PRODUCT_REPORT_MAX_ROWS, maxPages: Math.ceil(PRODUCT_REPORT_MAX_ROWS / PRODUCT_REPORT_PAGE) }))));
-        const all = selectRows(mergeProductRows(blockRows as Record<string, unknown>[][], state.group), state.sort, state.match);
+        const merged = new Map<string, ProductRow>();
+        const read: Array<{ records: number; plan: CsvPlan | null }> = [];
+        for (const block of state.blocks) read.push(await aggregateCsv(await client.downloadAsyncReportCsv(block.run), state.group, merged));
+        const plan = read.find((r) => r.plan)?.plan ?? null;
+        const missing = plan ? (["spend", "impressions", "clicks", "purchases", "purchase_value"] as const).filter((m) => plan.metrics[m] === undefined) : [];
+        const all = selectRows([...merged.values()], state.sort, state.match);
         const page = all.slice(state.offset, state.offset + state.size);
         const nextOffset = state.offset + page.length;
         return ok({
@@ -3075,7 +3076,8 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
           row_range: { from: all.length ? state.offset + 1 : 0, to: nextOffset, of: all.length },
           totals: totalsOf(all),
           next_cursor: nextOffset < all.length ? encodeCursor({ ...state, offset: nextOffset }) : null,
-          blocks: state.blocks.map((b, i) => ({ since: b.since, until: b.until, rows: blockRows[i].length })),
+          blocks: state.blocks.map((b, i) => ({ since: b.since, until: b.until, rows: read[i].records })),
+          ...(missing.length && plan ? { missing_metrics: missing, csv_columns: plan.headers } : {}),
           elapsed_seconds: Math.round((Date.now() - state.started) / 1000),
           notes: [
             "Purchases, add to cart and view content are Meta omni_ action types under the ad sets' attribution settings.",

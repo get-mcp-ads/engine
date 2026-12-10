@@ -716,6 +716,55 @@ export class MetaClient {
     return allRows;
   }
 
+  async downloadAsyncReportCsv(reportRunId: string): Promise<ReadableStream<Uint8Array>> {
+    if (!/^\d+$/.test(reportRunId)) throw new Error("Invalid report run ID.");
+    const run = (await this.request(`/${reportRunId}`, { fields: "async_report_url" })) as { async_report_url?: unknown };
+    let url: URL;
+    const source = typeof run.async_report_url === "string" && /^https:\/\//.test(run.async_report_url) ? "async_report_url" : "export_report";
+    if (source === "async_report_url" && typeof run.async_report_url === "string") {
+      url = new URL(run.async_report_url);
+    } else {
+      url = new URL("https://www.facebook.com/ads/ads_insights/export_report");
+      url.searchParams.set("report_run_id", reportRunId);
+      url.searchParams.set("format", "csv");
+    }
+    if (url.hostname === "facebook.com" || url.hostname.endsWith(".facebook.com")) url.searchParams.set("access_token", this.accessToken);
+    return this.rateLimiter.execute(async () => {
+      for (let hop = 0; hop < 4; hop++) {
+        const host = url.hostname;
+        const trusted = url.protocol === "https:" && (host === "www.facebook.com" || host.endsWith(".facebook.com") || host.endsWith(".fbcdn.net") || host.endsWith(".fbsbx.com"));
+        if (!trusted) throw new Error("Meta redirected the report download to an untrusted host.");
+        if (host !== "facebook.com" && !host.endsWith(".facebook.com")) url.searchParams.delete("access_token");
+        let response: Response;
+        try {
+          const meta = host === "facebook.com" || host.endsWith(".facebook.com");
+          response = await fetch(url.toString(), { redirect: "manual", signal: AbortSignal.timeout(120_000), headers: { "User-Agent": "Mozilla/5.0 (compatible; GetMCPAds/1.0; +https://www.getmcpads.com)", Accept: "text/csv,*/*", ...(meta ? { Authorization: `Bearer ${this.accessToken}` } : {}) } });
+        } catch {
+          throw new Error("Meta could not be reached to download this report.");
+        }
+        if (response.status >= 300 && response.status < 400) {
+          const next = response.headers.get("location");
+          await response.body?.cancel();
+          if (!next) throw new Error("Meta redirected the report download without a location.");
+          url = new URL(next, url);
+          continue;
+        }
+        if (!response.ok || !response.body) {
+          await response.body?.cancel();
+          throw new MetaApiException(this.safeApiError({ message: `Meta refused the report download (HTTP ${response.status}).`, type: "OAuthException", code: response.status }, response.status));
+        }
+        const type = response.headers.get("content-type") ?? "";
+        if (type.includes("text/html") || type.includes("json")) {
+          const head = (await response.text().catch(() => "")).slice(0, 20_000);
+          const title = (/<title[^>]*>([^<]{0,120})/i.exec(head)?.[1] ?? "").replace(/\s+/g, " ").trim();
+          throw new Error(`Meta answered the report download with something other than a CSV file (${type.split(";")[0] || "no content type"} from ${url.hostname}${url.pathname}, via ${source}, ${hop} redirects${title ? `, page "${title}"` : ""}).`);
+        }
+        return response.body;
+      }
+      throw new Error("Meta redirected the report download too many times.");
+    });
+  }
+
   async startAsyncInsights(adAccountId: string, params: Record<string, string>): Promise<string> {
     const accountId = adAccountId.startsWith("act_") ? adAccountId : `act_${adAccountId}`;
     return this.rateLimiter.execute(async () => {

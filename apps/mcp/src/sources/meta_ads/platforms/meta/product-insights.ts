@@ -93,6 +93,7 @@ export function asyncReportParams(group: ProductGrouping, range: DateRange, camp
     breakdowns: group,
     time_range: JSON.stringify(range),
     time_increment: "all_days",
+    export_format: "csv",
     ...(campaignIds.length ? { filtering: JSON.stringify([{ field: "campaign.id", operator: "IN", value: campaignIds }]) } : {}),
   };
 }
@@ -202,4 +203,124 @@ export function decodeCursor(value: string): ProductCursor {
     && typeof c.started === "number";
   if (!ok) throw new Error("The cursor is not valid; start the report again without it.");
   return c as ProductCursor;
+}
+
+type Metric = Exclude<keyof ProductRow, "key">;
+const METRICS: Metric[] = ["spend", "impressions", "clicks", "purchases", "purchase_value", "add_to_cart", "view_content"];
+
+const KEY_PATTERNS: Record<ProductGrouping, RegExp[]> = {
+  product_id: [/^product[ _]id$/, /^product$/],
+  product_group_content_id_breakdown: [/^product[ _]group[ _]content[ _]id/, /^product[ _]group/, /item[ _]group/],
+  product_brand_breakdown: [/^product[ _]brand/, /^brand$/],
+  product_category_breakdown: [/^product[ _]category/, /^category$/],
+};
+
+const NAME_PATTERNS = [/^product[ _]name$/, /^product[ _]title$/, /^title$/];
+
+const METRIC_PATTERNS: Record<Metric, RegExp[]> = {
+  spend: [/^amount spent/, /^spend$/],
+  impressions: [/^impressions$/],
+  clicks: [/^clicks \(all\)$/, /^clicks$/],
+  purchases: [/^(actions?[:_ ])?omni_purchase$/, /^purchases$/],
+  purchase_value: [/^action[ _]values?[:_ ]omni_purchase$/, /^purchases conversion value$/],
+  add_to_cart: [/^(actions?[:_ ])?omni_add_to_cart$/, /^adds to cart$/],
+  view_content: [/^(actions?[:_ ])?omni_view_content$/, /^content views$/],
+};
+
+export interface CsvPlan {
+  key: number;
+  name: number | null;
+  metrics: Partial<Record<Metric, number>>;
+  headers: string[];
+}
+
+const normalizeHeader = (header: string) => header.replace(/^\uFEFF/, "").trim().toLowerCase();
+
+function findColumn(headers: string[], patterns: RegExp[], taken: Set<number>): number {
+  for (const pattern of patterns) {
+    const index = headers.findIndex((header, i) => !taken.has(i) && pattern.test(header));
+    if (index >= 0) return index;
+  }
+  return -1;
+}
+
+export function csvPlan(rawHeaders: string[], group: ProductGrouping): CsvPlan {
+  const headers = rawHeaders.map(normalizeHeader);
+  const taken = new Set<number>();
+  const key = findColumn(headers, KEY_PATTERNS[group], taken);
+  if (key < 0) throw new Error(`Meta's CSV has no ${group} column (columns: ${rawHeaders.slice(0, 40).join(" | ")}).`);
+  taken.add(key);
+  const nameIndex = group === "product_id" ? findColumn(headers, NAME_PATTERNS, taken) : -1;
+  if (nameIndex >= 0) taken.add(nameIndex);
+  const metrics: Partial<Record<Metric, number>> = {};
+  for (const metric of ["purchase_value", ...METRICS.filter((m) => m !== "purchase_value")] as Metric[]) {
+    const index = findColumn(headers, METRIC_PATTERNS[metric], new Set([...taken, ...headers.flatMap((h, i) => (/cost|roas|\bcp[cma]\b|ctr|rate|per /.test(h) ? [i] : []))]));
+    if (index >= 0) { metrics[metric] = index; taken.add(index); }
+  }
+  return { key, name: nameIndex >= 0 ? nameIndex : null, metrics, headers: rawHeaders };
+}
+
+export function csvNumber(value: string | undefined): number {
+  if (!value) return 0;
+  const parsed = Number(value.replace(/[\s,]/g, ""));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+export function addCsvRecord(into: Map<string, ProductRow>, plan: CsvPlan, record: string[]): void {
+  const id = record[plan.key]?.trim();
+  if (!id && record.every((cell) => !cell.trim())) return;
+  const name = plan.name === null ? "" : (record[plan.name] ?? "").trim();
+  const key = !id ? "(not set)" : name && !id.includes(name) ? `${id}, ${name}` : id;
+  const row = into.get(key) ?? { key, spend: 0, impressions: 0, clicks: 0, purchases: 0, purchase_value: 0, add_to_cart: 0, view_content: 0 };
+  for (const metric of METRICS) {
+    const index = plan.metrics[metric];
+    if (index !== undefined) row[metric] += csvNumber(record[index]);
+  }
+  into.set(key, row);
+}
+
+export async function* csvRecords(stream: ReadableStream<Uint8Array>): AsyncGenerator<string[]> {
+  const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
+  let field = "";
+  let record: string[] = [];
+  let quoted = false;
+  let pendingQuote = false;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      for (const char of value) {
+        if (quoted) {
+          if (pendingQuote) {
+            pendingQuote = false;
+            if (char === '"') { field += '"'; continue; }
+            quoted = false;
+          } else if (char === '"') { pendingQuote = true; continue; } else { field += char; continue; }
+        }
+        if (char === '"' && field === "") { quoted = true; continue; }
+        if (char === ",") { record.push(field); field = ""; continue; }
+        if (char === "\r") continue;
+        if (char === "\n") { record.push(field); yield record; record = []; field = ""; continue; }
+        field += char;
+      }
+    }
+    if (field !== "" || record.length) { record.push(field); yield record; }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+export const MAX_CSV_KEYS = 150_000;
+
+export async function aggregateCsv(stream: ReadableStream<Uint8Array>, group: ProductGrouping, into: Map<string, ProductRow>): Promise<{ plan: CsvPlan | null; records: number }> {
+  let plan: CsvPlan | null = null;
+  let records = 0;
+  for await (const record of csvRecords(stream)) {
+    if (!plan) { plan = csvPlan(record, group); continue; }
+    addCsvRecord(into, plan, record);
+    records += 1;
+    if (into.size > MAX_CSV_KEYS) throw new Error(`The report has more than ${MAX_CSV_KEYS} rows; use a shorter period, fewer campaigns or a coarser grouping.`);
+  }
+  return { plan, records };
 }
