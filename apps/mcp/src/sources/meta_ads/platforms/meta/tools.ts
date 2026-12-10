@@ -6,6 +6,7 @@ import { instagramInsightMetrics } from "./organic-insights.js";
 import { metaCreativeMedia, metaImageFileUrl } from "./creative-media.js";
 import { AD_PREVIEW_FORMATS, AD_PREVIEW_LABELS, DEFAULT_AD_PREVIEW_FORMATS, adPreviewFrame } from "./ad-preview.js";
 import { readProductSetPage } from "./product-set.js";
+import { PRODUCT_GROUPINGS, PRODUCT_SORTS, asyncReportParams, decodeCursor, encodeCursor, lastDaysRange, mergeProductRows, todayIn, presentRow, rangeBlocks, selectRows, totalsOf, type ProductCursor } from "./product-insights.js";
 import { META_PRODUCT_FIELDS, META_RENDER_CREATIVE_FIELDS, metaImagesFrom, metaProductsFrom, metaRender, metaRenderNeeds, metaVideoCover, type MetaRender, type MetaRenderImage } from "./ad-render.js";
 import { accountIsSelected } from "../../../../account-scope.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -194,6 +195,14 @@ function insightsSlots(limit = INSIGHTS_CONCURRENCY) {
     else waiting.push(run);
   });
 }
+
+const PRODUCT_REPORT_WAIT_MS = 40_000;
+
+function isTransientMeta(error: MetaApiException): boolean {
+  return [1, 2, 4, 17, 32, 80000, 80004, 613].includes(error.code ?? -1) || (error.code ?? 0) >= 500;
+}
+const PRODUCT_REPORT_PAGE = 2_000;
+const PRODUCT_REPORT_MAX_ROWS = 100_000;
 
 function ok(data: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(redactSensitive(withAgentResponseContract(data)), null, 2) }] };
@@ -2966,6 +2975,112 @@ export function registerMetaTools(server: McpServer, config: MetaConfig): void {
             warnings: plan.warnings,
             calculatedMetrics: plan.calculatedMetrics,
           },
+        });
+      } catch (e) {
+        return formatMcpToolError(e);
+      }
+    },
+  );
+
+  server.tool(
+    "meta_get_product_insights",
+    "Meta catalog product performance, like Ads Manager Product insights: spend, impressions, clicks, purchases and purchase value per product, product group, brand or category. Runs Meta asynchronous reports in blocks of up to 30 days and adds them up. Returns one page sorted by sortBy; pass next_cursor to load more, or to collect a report still running. match keeps rows whose key contains the text (for example a brand).",
+    {
+      adAccountId: adAccountIdSchema,
+      groupBy: z.enum(PRODUCT_GROUPINGS).default("product_id").describe("product_id (variant), product_group_content_id_breakdown (product), product_brand_breakdown or product_category_breakdown."),
+      lastDays: z.union([z.literal(7), z.literal(14), z.literal(30), z.literal(60), z.literal(90)]).optional().describe("Days ending yesterday. Default 30."),
+      timeRange: timeRangeSchema.describe("Custom range, at most 92 days. Overrides lastDays."),
+      campaignIds: z.array(z.string().regex(/^\d+$/)).min(1).max(100).optional(),
+      sortBy: z.enum(PRODUCT_SORTS).default("spend"),
+      match: z.string().min(1).max(200).optional().describe("Case-insensitive text the row key must contain."),
+      pageSize: z.number().int().min(1).max(500).default(50),
+      cursor: z.string().max(4000).optional().describe("next_cursor from a previous call; other arguments are then ignored except adAccountId."),
+    },
+    async ({ adAccountId, groupBy = "product_id", lastDays, timeRange, campaignIds, sortBy = "spend", match, pageSize = 50, cursor }) => {
+      const accountToday = async (account: string) => {
+        const info = await client.fetchUrl(graphUrl(client, `/${account}`, { fields: "timezone_name" }));
+        return todayIn(typeof info.timezone_name === "string" ? info.timezone_name : "UTC", new Date());
+      };
+      try {
+        const account = formatAdAccountId(adAccountId);
+        let state: ProductCursor;
+        if (cursor) {
+          state = decodeCursor(cursor);
+          if (state.account !== account) throw new Error("This cursor belongs to another ad account.");
+        } else {
+          const range = timeRange ?? lastDaysRange(lastDays ?? 30, await accountToday(account));
+          const blocks = rangeBlocks(range);
+          const slot = insightsSlots();
+          const runs = await settledInOrder(blocks.map((block) => slot(() => client.startAsyncInsights(account, asyncReportParams(groupBy, block, campaignIds ?? [])))));
+          state = { v: 1, account, group: groupBy, sort: sortBy, match: match ?? null, size: pageSize, offset: 0, campaigns: campaignIds ?? [], blocks: blocks.map((b, i) => ({ ...b, run: runs[i] })), started: Date.now() };
+        }
+        const accountNumber = account.replace(/^act_/, "");
+        const readStatuses = async () => {
+          const read = await Promise.all(state.blocks.map((b) => client.getAsyncReportStatus(b.run)));
+          if (read.some((s) => String(s.account_id ?? "") !== accountNumber)) throw new Error("This cursor belongs to another ad account.");
+          return read;
+        };
+        const period = { since: state.blocks[0].since, until: state.blocks[state.blocks.length - 1].until };
+        const deadline = Date.now() + PRODUCT_REPORT_WAIT_MS;
+        let statuses: Awaited<ReturnType<typeof readStatuses>> | null = null;
+        let pollError: string | null = null;
+        try {
+          statuses = await readStatuses();
+          while (statuses.some((s) => s.async_status !== "Job Completed") && Date.now() < deadline) {
+            const broken = statuses.find((s) => s.async_status === "Job Failed" || s.async_status === "Job Skipped");
+            if (broken) throw new Error(`Meta could not build this report (${broken.async_status}). Try a shorter period or fewer campaigns.`);
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+            statuses = await readStatuses();
+          }
+        } catch (error) {
+          if (!(error instanceof MetaApiException) || !isTransientMeta(error)) throw error;
+          pollError = error.message.slice(0, 200);
+        }
+        if (!statuses || pollError) {
+          return ok({
+            status: "running",
+            group_by: state.group,
+            period,
+            meta_error: pollError,
+            next_cursor: encodeCursor(state),
+            instruction: "Meta answered with a temporary error while the report was building. Call meta_get_product_insights again with next_cursor in a few seconds.",
+          });
+        }
+        if (statuses.some((s) => s.async_status !== "Job Completed")) {
+          const broken = statuses.find((s) => s.async_status === "Job Failed" || s.async_status === "Job Skipped");
+          if (broken) throw new Error(`Meta could not build this report (${broken.async_status}). Try a shorter period or fewer campaigns.`);
+          return ok({
+            status: "running",
+            group_by: state.group,
+            period,
+            progress: statuses.map((s, i) => ({ ...state.blocks[i], status: s.async_status, percent: s.async_percent_completion })),
+            elapsed_seconds: Math.round((Date.now() - state.started) / 1000),
+            next_cursor: encodeCursor(state),
+            instruction: "Meta is still building the report. Call meta_get_product_insights again with next_cursor to collect it.",
+          });
+        }
+        const readSlot = insightsSlots();
+        const blockRows = await settledInOrder(state.blocks.map((b) => readSlot(() => client.getAsyncReportResults(b.run, { pageSize: PRODUCT_REPORT_PAGE, maxRows: PRODUCT_REPORT_MAX_ROWS, maxPages: Math.ceil(PRODUCT_REPORT_MAX_ROWS / PRODUCT_REPORT_PAGE) }))));
+        const all = selectRows(mergeProductRows(blockRows as Record<string, unknown>[][], state.group), state.sort, state.match);
+        const page = all.slice(state.offset, state.offset + state.size);
+        const nextOffset = state.offset + page.length;
+        return ok({
+          status: "complete",
+          ad_account_id: account,
+          group_by: state.group,
+          period,
+          sorted_by: state.sort,
+          match: state.match,
+          rows: page.map(presentRow),
+          row_range: { from: all.length ? state.offset + 1 : 0, to: nextOffset, of: all.length },
+          totals: totalsOf(all),
+          next_cursor: nextOffset < all.length ? encodeCursor({ ...state, offset: nextOffset }) : null,
+          blocks: state.blocks.map((b, i) => ({ since: b.since, until: b.until, rows: blockRows[i].length })),
+          elapsed_seconds: Math.round((Date.now() - state.started) / 1000),
+          notes: [
+            "Purchases, add to cart and view content are Meta omni_ action types under the ad sets' attribution settings.",
+            ...(state.blocks.length > 1 ? ["Blocks are added up: counts and amounts are summed, ratios are recomputed from the sums."] : []),
+          ],
         });
       } catch (e) {
         return formatMcpToolError(e);
