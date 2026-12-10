@@ -666,14 +666,16 @@ export class MetaClient {
       | "Job Failed"
       | "Job Skipped";
     async_percent_completion: number;
+    account_id?: string;
   }> {
     return this.request(`/${reportRunId}`, {
-      fields: "id,async_status,async_percent_completion",
+      fields: "id,account_id,async_status,async_percent_completion",
     });
   }
 
   async getAsyncReportResults(
     reportRunId: string,
+    { pageSize = 500, maxRows = MAX_PAGINATION_ROWS, maxPages = MAX_PAGINATION_PAGES }: { pageSize?: number; maxRows?: number; maxPages?: number } = {},
   ): Promise<InsightRow[]> {
     const allRows: InsightRow[] = [];
     let nextUrl: string | undefined;
@@ -682,16 +684,16 @@ export class MetaClient {
 
     const firstResponse = await this.request<InsightsApiResponse>(
       `/${reportRunId}/insights`,
-      { limit: "500" },
+      { limit: String(pageSize) },
     );
 
-    allRows.push(...firstResponse.data.slice(0, MAX_PAGINATION_ROWS));
+    allRows.push(...firstResponse.data.slice(0, maxRows));
     nextUrl = firstResponse.paging?.next;
 
     while (
       nextUrl
-      && pageCount < MAX_PAGINATION_PAGES
-      && allRows.length < MAX_PAGINATION_ROWS
+      && pageCount < maxPages
+      && allRows.length < maxRows
     ) {
       const data = await this.fetchPaginatedUrl<
         InsightsApiResponse & { error?: MetaApiError }
@@ -701,7 +703,7 @@ export class MetaClient {
         throw new MetaApiException(data.error);
       }
 
-      const remainingRows = MAX_PAGINATION_ROWS - allRows.length;
+      const remainingRows = maxRows - allRows.length;
       allRows.push(...data.data.slice(0, remainingRows));
       nextUrl = data.paging?.next;
       pageCount += 1;
@@ -712,6 +714,37 @@ export class MetaClient {
     }
 
     return allRows;
+  }
+
+  async startAsyncInsights(adAccountId: string, params: Record<string, string>): Promise<string> {
+    const accountId = adAccountId.startsWith("act_") ? adAccountId : `act_${adAccountId}`;
+    return this.rateLimiter.execute(async () => {
+      let response: Response;
+      try {
+        response = await fetch(`${this.getBaseUrl()}/${accountId}/insights`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Authorization: `Bearer ${this.accessToken}`,
+          },
+          body: new URLSearchParams(params).toString(),
+          signal: AbortSignal.timeout(META_REQUEST_TIMEOUT_MS),
+        });
+      } catch {
+        throw new Error("Meta could not be reached to start this report.");
+      }
+      let data: Record<string, unknown>;
+      try { data = await response.json() as Record<string, unknown>; }
+      catch { throw new Error("Meta returned an unreadable response when starting this report."); }
+      if (!response.ok || data?.error) {
+        const safeError = this.safeApiError((data?.error ?? {}) as MetaApiError, response.status);
+        logger.error("meta", `API error starting async insights on ${accountId}`, safeError);
+        throw new MetaApiException(safeError);
+      }
+      const id = data.report_run_id;
+      if (typeof id !== "string" && typeof id !== "number") throw new Error("Meta did not return a report run ID.");
+      return String(id);
+    });
   }
 
   async waitForAsyncReport(
