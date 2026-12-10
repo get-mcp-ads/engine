@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { collect } from "../src/registry";
-import { decodeCursor, encodeCursor, lastDaysRange, todayIn, mergeProductRows, rangeBlocks, selectRows } from "../src/sources/meta_ads/platforms/meta/product-insights";
+import { aggregateCsv, csvPlan, decodeCursor, encodeCursor, lastDaysRange, todayIn, mergeProductRows, rangeBlocks, selectRows, type ProductRow } from "../src/sources/meta_ads/platforms/meta/product-insights";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
@@ -74,8 +74,13 @@ describe("meta_get_product_insights", () => {
       if (c.method === "POST" && c.url.pathname.endsWith("/act_1/insights")) return { report_run_id: String(++seq) };
       if (c.url.pathname.endsWith("/act_1")) return { timezone_name: "Europe/Paris" };
       if (/^\/v[\d.]+\/\d+$/.test(c.url.pathname)) return { id: "x", account_id: "1", async_status: "Job Completed", async_percent_completion: 100 };
-      if (c.url.pathname.endsWith("/1/insights")) return { data: [row("A", 10, 100, 5, 1, 50), row("B", 1, 10, 1)], paging: {} };
-      if (c.url.pathname.endsWith("/2/insights")) return { data: [row("A", 5, 50, 5), row("C", 8, 80, 4, 2, 90)], paging: {} };
+      if (c.url.pathname === "/ads/ads_insights/export_report") {
+        const head = "\uFEFFReporting starts,Reporting ends,Product ID,Amount spent (EUR),Impressions,Clicks (all),Purchases,Purchases conversion value\r\n";
+        const lines = c.url.searchParams.get("report_run_id") === "1"
+          ? ["2026-01-01,2026-01-30,A,10,100,5,1,50", "2026-01-01,2026-01-30,B,1,10,1,,"]
+          : ["2026-01-31,2026-02-28,A,5,50,5,0,0", "2026-01-31,2026-02-28,C,\"8\",80,4,2,90"];
+        return new Response(head + lines.join("\r\n") + "\r\n", { headers: { "content-type": "text/csv" } });
+      }
       throw new Error(c.url.pathname);
     });
     const first = await run({ adAccountId: "act_1", lastDays: 60, pageSize: 2 });
@@ -84,6 +89,7 @@ describe("meta_get_product_insights", () => {
     const body = new URLSearchParams(posts[0].body);
     expect(body.get("breakdowns")).toBe("product_id");
     expect(body.get("level")).toBe("account");
+    expect(body.get("export_format")).toBe("csv");
     expect(JSON.parse(body.get("time_range")!).since).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(first.status).toBe("complete");
     expect(first.rows.map((r: any) => [r.key, r.spend])).toEqual([["A", 15], ["C", 8]]);
@@ -96,6 +102,21 @@ describe("meta_get_product_insights", () => {
     expect(second.rows.map((r: any) => r.key)).toEqual(["B"]);
     expect(second.next_cursor).toBeNull();
     await expect(run({ adAccountId: "act_2", cursor: first.next_cursor })).resolves.toMatchObject({ error: expect.stringMatching(/another ad account/) });
+  });
+
+  it("downloads from async_report_url without sending the token outside facebook.com", async () => {
+    const calls = graph((c) => {
+      if (c.method === "POST") return { report_run_id: "9" };
+      if (c.url.pathname.endsWith("/act_1")) return { timezone_name: "Europe/Paris" };
+      if (/^\/v[\d.]+\/9$/.test(c.url.pathname) && c.url.searchParams.get("fields") === "async_report_url") return { async_report_url: "https://scontent.fbcdn.net/r/9.csv?sig=x" };
+      if (/^\/v[\d.]+\/9$/.test(c.url.pathname)) return { id: "9", account_id: "1", async_status: "Job Completed", async_percent_completion: 100 };
+      if (c.url.hostname === "scontent.fbcdn.net") return new Response("Product brand,Amount spent (EUR)\nContoso Sport,12.5\n", { headers: { "content-type": "text/csv" } });
+      throw new Error(c.url.toString());
+    });
+    const out = await run({ adAccountId: "act_1", lastDays: 7, groupBy: "product_brand_breakdown", match: "contoso" });
+    expect(out.rows).toEqual([expect.objectContaining({ key: "Contoso Sport", spend: 12.5 })]);
+    const cdn = calls.find((c) => c.url.hostname === "scontent.fbcdn.net")!;
+    expect(cdn.url.searchParams.get("access_token")).toBeNull();
   });
 
   it("hands back a cursor while Meta is still building the report", async () => {
@@ -133,5 +154,34 @@ describe("meta_get_product_insights", () => {
     const out = await run({ adAccountId: "act_1", lastDays: 30 });
     expect(out.status).toBe("running");
     expect(decodeCursor(out.next_cursor).blocks[0].run).toBe("8");
+  });
+});
+
+describe("product insights CSV", () => {
+  const stream = (text: string, chunk = 3) => new ReadableStream<Uint8Array>({
+    start(controller) {
+      const bytes = new TextEncoder().encode(text);
+      for (let i = 0; i < bytes.length; i += chunk) controller.enqueue(bytes.slice(i, i + chunk));
+      controller.close();
+    },
+  });
+
+  it("parses quoted fields across chunks and joins the product name to the id", async () => {
+    const merged = new Map<string, ProductRow>();
+    const csv = 'Product ID,Product name,Amount spent (EUR),Impressions,Clicks (all),Purchases,Purchases conversion value\n12,"Bag ""Nova"", leather",1,234.5,10,2,1,99.9\n12,"Bag ""Nova"", leather",2,10,1,0,0\n';
+    const out = await aggregateCsv(stream(csv.replace("1,234.5", "\"1,234.5\"")), "product_id", merged);
+    expect(out.records).toBe(2);
+    expect([...merged.values()]).toEqual([{ key: '12, Bag "Nova", leather', spend: 1236.5, impressions: 20, clicks: 3, purchases: 1, purchase_value: 99.9, add_to_cart: 0, view_content: 0 }]);
+  });
+
+  it("finds brand and category columns and reports a missing grouping column", () => {
+    expect(csvPlan(["Product brand", "Amount spent (EUR)"], "product_brand_breakdown").key).toBe(0);
+    expect(csvPlan(["Reporting starts", "Product category"], "product_category_breakdown").key).toBe(1);
+    expect(() => csvPlan(["Impressions"], "product_brand_breakdown")).toThrow(/no product_brand_breakdown column/);
+  });
+
+  it("never reads cost or ROAS columns as counts", () => {
+    const plan = csvPlan(["Product ID", "Cost per action type:omni_purchase", "Purchase ROAS:omni_purchase", "actions:omni_purchase", "action_values:omni_purchase", "Cost per action type:omni_add_to_cart", "actions:omni_add_to_cart"], "product_id");
+    expect(plan.metrics).toMatchObject({ purchases: 3, purchase_value: 4, add_to_cart: 6 });
   });
 });
