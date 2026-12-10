@@ -58,6 +58,8 @@ export function followGuidance(name: string): string | null {
 const AD_PREVIEW_CARD =
   "The person sees this ad in the card, placement by placement. Answer in one or two sentences with what stands out; do not describe each placement or repeat its links. " +
   "When the card shows no preview, say why from preview.warnings.";
+const PRODUCT_SET_CARD =
+  "The person sees the products of this set in the card, with their eligibility, prices and availability, and pages through them there. Answer in one or two sentences; do not list the products, prices or issues again.";
 const DONE_IN_CARD = " Actions the person already took in the card are in its context; do not repeat them.";
 
 const GUIDANCE: Record<string, string> = {
@@ -66,6 +68,7 @@ const GUIDANCE: Record<string, string> = {
   prepare_campaign_launch: LAUNCH_CARD,
   open_campaign_launch: LAUNCH_CARD,
   open_ad_preview: AD_PREVIEW_CARD,
+  open_product_set: PRODUCT_SET_CARD,
   open_daily_trends: FIGURES_CARD,
   get_creative_gallery: FIGURES_CARD,
   get_creative_performance: FIGURES_CARD,
