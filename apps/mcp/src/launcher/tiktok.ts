@@ -1,5 +1,6 @@
 import type { Step, Target } from "./schema";
 import { smartPlusManualCriteria } from "../tiktok-writes";
+import { assertLegacyFlowOpen } from "../tiktok-legacy-flow";
 
 type Row = Record<string, any>;
 
@@ -7,6 +8,7 @@ export function validateTikTokLaunchStep(target: Target, step: Step, args: Row) 
   const configuration = (args.configuration ?? {}) as Row;
   if (/^tiktok_(create_adgroup|update_adgroup_configuration)$/.test(step.tool) && configuration.creative_material_mode === "DYNAMIC")
     throw new Error("Automated Creative Optimization (creative_material_mode DYNAMIC) is no longer supported by TikTok. Keep the ad group CUSTOM and offer Smart Creative ads (tiktok_create_smart_creative_ads) instead.");
+  if (/^tiktok_create_(campaign|campaign_advanced)$/.test(step.tool)) assertLegacyFlowOpen(step.tool === "tiktok_create_campaign" ? { objective_type: args.objective } : configuration, step.label ?? "This campaign");
   if (step.tool === "tiktok_create_smart_creative_ads") validateSmartCreative(target, step);
   const manual = /^tiktok_(create|update)_smart_plus_adgroup$/.test(step.tool) && configuration.targeting_optimization_mode === undefined ? smartPlusManualCriteria(configuration.targeting_spec) : [];
   if (manual.length)

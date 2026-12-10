@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {beforeEach,afterEach,it,expect,vi} from 'vitest';
+import {beforeEach,afterEach,describe,it,expect,vi} from 'vitest';
 import {collect,allTools,writeToolNames} from '../src/registry';
 import {tiktokWriteApi} from '../src/tiktok-write-api';
 import {TIKTOK_EXTENDED_WRITES} from '../src/tiktok-writes';
@@ -460,3 +460,45 @@ it('confirms a TikTok deletion that the readback shows only in secondary_status'
 it('verifies a TikTok deletion from secondary_status',async()=>{let posted=false;vi.stubGlobal('fetch',vi.fn(async(input:any,init:any={})=>{const url=new URL(String(input)),method=init.method||'GET';if(method==='POST')posted=true;const data=url.pathname.endsWith('/advertiser/info/')?{list:[{advertiser_id:'123',currency:'USD'}]}:method==='POST'?{adgroup_ids:['300'],status:'DELETE'}:{list:[{advertiser_id:'123',adgroup_id:'300',operation_status:'DISABLE',secondary_status:posted?'ADGROUP_STATUS_DELETE':'ADGROUP_STATUS_DISABLE'}]};return new Response(JSON.stringify({code:0,data,request_id:'fixture'}),{status:200});}));const r=await run('tiktok_delete_adgroup',{entityId:'300',confirm:true});expect(r.verification).toMatchObject({confirmed:true,secondary_status:'ADGROUP_STATUS_DELETE'});});
 it('keeps a custom bid when the ad group gives one',async()=>{const r=await run('tiktok_create_adgroup',{...cases[2][1],configuration:{...group,optimization_goal:'CLICK',billing_event:'CPC',bid_type:'BID_TYPE_CUSTOM',bid_price:0.5},confirm:true});expect(r.error).toBeUndefined();const b=requests.find(x=>x.method==='POST')?.body;expect(b.bid_type).toBe('BID_TYPE_CUSTOM');expect(b.bid_price).toBe(0.5);});
 it('sends a website ad group without promotion_type as WEBSITE, like the media plan',async()=>{const {promotion_type:_p,...bare}=group as Record<string,unknown>;const r=await run('tiktok_create_adgroup',{...cases[2][1],configuration:{...bare,optimization_goal:'CLICK',billing_event:'CPC'},confirm:true});expect(r.error).toBeUndefined();expect(requests.find(x=>x.method==='POST')?.body.promotion_type).toBe('WEBSITE');});
+describe('classic manual flow retired for Smart+ objectives on 2027-01-01',()=>{
+ const after=()=>{vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2027-01-02T09:00:00Z'));};
+ const parent=(objective:string,extra:Record<string,unknown>={})=>{overrides['GET:/open_api/v1.3/campaign/get/']={code:0,data:{list:[{advertiser_id:'123',campaign_id:'200',objective_type:objective,operation_status:'DISABLE',budget_optimize_on:false,...extra}]}};};
+ const conversions={campaign_name:'Sales',objective_type:'WEB_CONVERSIONS',budget:100,budget_mode:'BUDGET_MODE_DAY'};
+ it.each(['WEB_CONVERSIONS','PRODUCT_SALES','APP_PROMOTION','LEAD_GENERATION'])('refuses a classic %s campaign before any call',async objective=>{
+  after();
+  const r=await run('tiktok_create_campaign_advanced',{configuration:{...conversions,objective_type:objective},currency:'USD',confirm:true});
+  expect(r.error).toContain('tiktok_create_smart_plus_campaign');expect(requests).toHaveLength(0);
+ });
+ it('keeps classic Search, other objectives, and every objective before the date',async()=>{
+  after();
+  expect((await run('tiktok_create_campaign_advanced',{configuration:{...conversions,is_search_campaign:true},currency:'USD'})).error).toBeUndefined();
+  expect((await run('tiktok_create_campaign_advanced',{configuration:{...conversions,objective_type:'TRAFFIC'},currency:'USD'})).error).toBeUndefined();
+  vi.setSystemTime(new Date('2026-12-31T23:59:59Z'));
+  expect((await run('tiktok_create_campaign_advanced',{configuration:conversions,currency:'USD'})).error).toBeUndefined();
+ });
+ it('refuses the simple campaign tool for these objectives',async()=>{
+  after();
+  const r=await run('tiktok_create_campaign',{name:'Sales',objective:'LEAD_GENERATION',budget:50});
+  expect(r.isError).toBe(true);expect(JSON.stringify(r)).toContain('Smart+');
+  expect((await run('tiktok_create_campaign',{name:'Reach',objective:'REACH',budget:50})).isError).toBeFalsy();
+ });
+ it('refuses a classic ad group and ads under an existing classic conversions campaign, without writing',async()=>{
+  after();parent('WEB_CONVERSIONS');
+  const g=await run('tiktok_create_adgroup',{configuration:group,currency:'USD',confirm:true});
+  expect(g.error).toContain('Campaign 200');
+  const a=await run('tiktok_create_ads',{configuration:{adgroup_id:'300',creatives:[creative]},confirm:true});
+  expect(a.error).toContain('Campaign 200');
+  expect(requests.filter(x=>x.method==='POST')).toHaveLength(0);
+ });
+ it('creates under a classic Search or traffic campaign after the date',async()=>{
+  after();parent('WEB_CONVERSIONS',{is_search_campaign:true});
+  expect((await run('tiktok_create_adgroup',{configuration:group,currency:'USD',confirm:true})).applied).toBe(true);
+  parent('TRAFFIC');
+  expect((await run('tiktok_create_ads',{configuration:{adgroup_id:'300',creatives:[creative]},confirm:true})).applied).toBe(true);
+ });
+ it('makes no extra read for classic ads before the date',async()=>{
+  vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2026-12-10T09:00:00Z'));
+  await run('tiktok_create_ads',{configuration:{adgroup_id:'300',creatives:[creative]},confirm:true});
+  expect(requests.filter(x=>x.url.pathname.endsWith('/campaign/get/'))).toHaveLength(0);
+ });
+});

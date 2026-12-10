@@ -6,7 +6,13 @@ import type { LaunchPlanInput, Step } from "./targets/shared";
 export function amendedPlan(launch: Launch, next: LaunchPlanInput, rewrite: (key: string) => boolean): { plan: LaunchPlanInput; renamed: Map<string, string> } {
   const renamed = new Map<string, string>();
   const suffix = `r${launch.revision + 1}`;
-  const same = (a: Step, b: Step) => canonical({ tool: a.tool, phase: a.phase ?? "build", arguments: a.arguments, ready: a.ready }) === canonical({ tool: b.tool, phase: b.phase ?? "build", arguments: b.arguments, ready: b.ready });
+  const bare = (args: Step["arguments"]) => {
+    const conf = (args as Record<string, unknown>)?.configuration;
+    if (!conf || typeof conf !== "object" || !("request_id" in conf)) return args;
+    const { request_id: _, ...rest } = conf as Record<string, unknown>;
+    return { ...args, configuration: rest };
+  };
+  const same = (a: Step, b: Step) => canonical({ tool: a.tool, phase: a.phase ?? "build", arguments: bare(a.arguments), ready: a.ready }) === canonical({ tool: b.tool, phase: b.phase ?? "build", arguments: bare(b.arguments), ready: b.ready });
   const targets = next.targets.map(nt => {
     const old = launch.plan.targets.find(t => t.id === nt.id);
     if (!old) return nt;
