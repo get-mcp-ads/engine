@@ -148,3 +148,23 @@ describe("ChatGPT Ads reporting through MCP, Data and Sheets", () => {
     expect(catalog.notes.join(" ")).toContain("Separate breakdowns are never joined");
   });
 });
+
+describe("ChatGPT Ads reach and frequency", () => {
+  it("requests reach at the report level, reads flat or level-prefixed keys and says reach is not additive", async () => {
+    const fetcher = vi.fn(async () => response([{campaign_id: "cmpn_1", reach: 1200, frequency: 2.5}, {campaign_id: "cmpn_2", campaign_reach: 300, campaign_unique_ctr: 0.02}]));
+    const r = await new OpenAIAdsClient(config.accessToken, {...config, fetch: fetcher}).insights({...query, timeGranularity: "none", metrics: ["reach", "frequency", "unique_ctr"]});
+    expect(r.rows).toMatchObject([{reach: 1200, frequency: 2.5}, {reach: 300, unique_ctr: 0.02}]);
+    expect(new URL(fetcher.mock.calls[0][0]).searchParams.getAll("fields[]")).toEqual(expect.arrayContaining(["campaign.reach", "campaign.frequency", "campaign.unique_ctr"]));
+    expect(r.notes.join(" ")).toContain("not additive");
+  });
+
+  it("segments reach by country and exports unique CTR as percent", async () => {
+    const fetcher = vi.fn(async () => response([{campaign_id: "cmpn_1", campaign_name: "Campaign", country_name: "France", reach: 9999, country_reach: 800, country_unique_ctr: 0.05, country_cost_per_1000_reached: 12}]));
+    const tool = collect("openai_ads", {...config, fetch: fetcher}).find(t => t.name === "openai_ads_get_insights")!;
+    const call = vi.fn(async (_name: string, args: Record<string, unknown>) => JSON.parse(((await tool.handler(args)) as any).content[0].text));
+    const r = await extractSourceReport(call, {source: "openai_ads", account_ids: [id], date_range: {start: query.since, end: query.until}, dimensions: ["campaign_id", "country"], metrics: ["reach", "unique_ctr", "cost_per_1000_reached"]}, id, query.since);
+    expect(r.rows[0]).toMatchObject({country: "France", reach: 800, unique_ctr: 5, cost_per_1000_reached: 12});
+    expect(r.metadata.warnings.join(" ")).toContain("not additive");
+    expect(REPORT_CATALOG.openai_ads.metrics).toEqual(expect.arrayContaining(["reach", "frequency", "click_reach", "total_frequency", "unique_cpc"]));
+  });
+});

@@ -2,7 +2,7 @@ import { planQuery } from "./sources/linkedin_ads/platforms/linkedin/query-plann
 import { DataError, type ReportQuery } from "@get-mcp-ads/data";
 import { NATIVE_REPORT_FIELDS } from "@get-mcp-ads/data/catalog";
 import { openaiAdsReportBreakdown } from "@get-mcp-ads/data/openai-ads";
-import { openaiAdsAttributionSchema, openaiAdsAttributionDescription } from "@get-mcp-ads/db/openai-ads";
+import { openaiAdsAttributionSchema, openaiAdsAttributionDescription, OPENAI_ADS_REACH_NOTE } from "@get-mcp-ads/db/openai-ads";
 import { BING_REPORT_COLUMNS } from "./sources/bing_ads/catalog";
 import { reportConfiguration, reportType } from "./sources/amazon_ads/reports";
 import { snapMidnight } from "./sources/snapchat_ads/report";
@@ -310,7 +310,7 @@ export async function extractAdditionalSource(
     const attribution = openaiAdsAttributionSchema.parse(q.openai_ads_options ?? {});
     const body = await call("openai_ads_get_insights", { adAccountId: account, since: range.start, until: range.end, level: q.level === "account" ? "ad_account" : q.level, metrics: q.metrics, timeGranularity: daily ? "daily" : "none", maxRows: 10000, ...(breakdown ? {breakdown} : {}), ...(q.openai_ads_options ? {attribution} : {}) });
     if (body.truncated || body.partial) incomplete();
-    return result(requireRows(body).map(original => ({ ...original, date: original.readable_time ?? null, account_name: original.ad_account_name ?? null, ctr: numeric(original.ctr) === null ? null : numeric(original.ctr)! * 100 })), { currency: metadata.currency, timezone: metadata.timezone, openai_ads: {attribution, breakdown: breakdown ?? null}, warnings: [`ChatGPT Ads: ${openaiAdsAttributionDescription(attribution)} CTR exported as percent; native post-click CVR as a fraction. Recent metrics may still be processing.`, ...(breakdown ? ['Segmented delivery values are used for this report; parent totals are not added across segment rows.'] : [])] });
+    return result(requireRows(body).map(original => ({ ...original, date: original.readable_time ?? null, account_name: original.ad_account_name ?? null, ctr: numeric(original.ctr) === null ? null : numeric(original.ctr)! * 100, ...(Object.hasOwn(original, "unique_ctr") ? { unique_ctr: numeric(original.unique_ctr) === null ? null : numeric(original.unique_ctr)! * 100 } : {}) })), { currency: metadata.currency, timezone: metadata.timezone, openai_ads: {attribution, breakdown: breakdown ?? null}, warnings: [`ChatGPT Ads: ${openaiAdsAttributionDescription(attribution)} CTR and unique CTR exported as percent; native post-click CVR as a fraction. Recent metrics may still be processing.`, ...(q.metrics.some(m => m.includes("reach") || m.includes("frequency")) ? [`ChatGPT Ads: ${OPENAI_ADS_REACH_NOTE}`] : []), ...(breakdown ? ['Segmented delivery values are used for this report; parent totals are not added across segment rows.'] : [])] });
   }
 
   if (q.source === "bing_ads") {

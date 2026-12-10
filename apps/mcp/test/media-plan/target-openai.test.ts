@@ -59,10 +59,18 @@ describe("ChatGPT Ads target", () => {
     expect(p.ads).toBe(1);
   });
 
-  it("writes a bid cap as a fixed bid per click in micros, and keywords as context hints", () => {
-    const { c } = compose(doc => Object.assign(line(doc), { bid: { strategy: "bid_cap", amount: 0.4 }, keywords: [{ text: "campaign management", match: "broad", negative: false }, { text: "advertising assistant", match: "exact", negative: false }] }));
+  it("writes a target cost as the native bid amount in micros, and keywords as context hints", () => {
+    const { c } = compose(doc => Object.assign(line(doc), { bid: { strategy: "cost_cap", amount: 0.4 }, keywords: [{ text: "campaign management", match: "broad", negative: false }, { text: "advertising assistant", match: "exact", negative: false }] }));
     expect(c.blocked).toEqual([]);
     expect(args(c, "openai_ads_create_ad_group").body).toMatchObject({ bidding_config: { strategy: "fixed_bid", max_bid_micros: 400_000, billing_event_type: "click" }, context_hints: ["campaign management", "advertising assistant"] });
+  });
+
+  it("sends a bid cap as the native amount and says ChatGPT Ads applies it as an average target", () => {
+    const { c } = compose(doc => { line(doc).bid = { strategy: "bid_cap", amount: 0.4 }; });
+    expect(c.blocked).toEqual([]);
+    expect(args(c, "openai_ads_create_ad_group").body.bidding_config).toEqual({ strategy: "fixed_bid", max_bid_micros: 400_000, billing_event_type: "click" });
+    expect(JSON.stringify(c)).toContain("target average cost per click");
+    expect(codes(compose(doc => { line(doc).bid = { strategy: "cost_cap" }; }).c)).toEqual(["BID_AMOUNT_MISSING"]);
   });
 
   it("refuses a daily budget below the 15 EUR campaign minimum, on the line or on the campaign", () => {
