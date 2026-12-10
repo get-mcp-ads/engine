@@ -5,6 +5,7 @@ import { registerOpenAINative } from "./native-tools";
 import { isoDate } from "@get-mcp-ads/data";
 import type { ToolShape } from "../../registry";
 import { withOpenAIAdsGuidance, withOpenAIAdsPageGuidance } from "./guidance";
+import { openaiAdPreview } from "./ad-preview";
 
 export type OpenAIAdsConfig = OpenAIAdsClientOptions & { accessToken: string; verifiedAccountId: string; allowedAccountIds: string[]; mutations?: OpenAIAdsMutations; inventoryRetryMs?: readonly number[] };
 type Collector = { tool(name: string, description: string, shape: ToolShape, handler: (args: Record<string, unknown>) => Promise<unknown>): void; resource?(name: string, uri: string, read: () => Promise<unknown>): void };
@@ -70,6 +71,7 @@ export function registerOpenAIAdsReads(collector: Collector, config: OpenAIAdsCo
     return { platform: 'openai_ads', account_id: String(a.adAccountId), assets, hasMore: page.has_more, nextCursor: page.has_more ? page.last_id : null, nativeAdCount: page.data.length,partial:unavailableIds.length>0,unavailableIds,note: "Media URLs expire. Re-read the account-scoped gallery to refresh them; immutable file IDs identify uploaded images. List responses can omit or retain expired image URLs; ad details supply fresh links when available." };
   });
   register("openai_ads_get_ad", "Read one ChatGPT Ads ad, creative and review status within a selected account. A rejected or in-review ad carries guidance.review with the native reason and the fix. No ad preview or mutation is requested.", { adAccountId, adId, include }, async a => withOpenAIAdsGuidance(await client.entity(String(a.adAccountId), "ads", String(a.adId),a.include as 'serving_issues'[]|undefined)));
+  register("openai_ads_get_ad_preview", "Show how an existing ChatGPT Ads ad looks in a conversation. Changes nothing on the ad. Returns ChatGPT's own preview frame (valid 24 hours) and the ad's title, description, images, price and link ready to draw. Draft-only ads cannot be previewed; paused submitted ads can.", { adAccountId, adId }, a => openaiAdPreview(client, String(a.adAccountId), String(a.adId)));
   register("openai_ads_get_insights", "Read ChatGPT Ads performance by account, campaign, ad group or ad. Optional country/device/platform breakdown supports delivery metrics only; use openai_ads_get_conversion_insights for country/device conversions. Select click/view attribution windows and ad-interaction/conversion date in attribution. Inclusive account-local dates; CTR/CVR are fractions and money uses account currency. Paginated without retries; truncation is explicit. Defaults: 30-day click, 1-day view, ad_event_time.", {
     adAccountId, since: isoDate, until: isoDate, level: z.enum(OPENAI_ADS_LEVELS).default("campaign"),
     metrics: z.array(z.enum(OPENAI_ADS_METRICS)).min(1).max(OPENAI_ADS_METRICS.length).default(["spend", "impressions", "clicks"]),

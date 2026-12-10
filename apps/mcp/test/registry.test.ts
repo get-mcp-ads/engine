@@ -17,7 +17,7 @@ const EXPECTED: Record<string, number> = {
   adjust: 5,
   appsflyer: 13,
   shopify: 16,
-  openai_ads: 64,
+  openai_ads: 65,
   amazon_ads: 107,
   apple_ads: 19,
   rtb_house: 7, x_ads: 56,

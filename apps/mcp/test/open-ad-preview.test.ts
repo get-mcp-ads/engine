@@ -58,6 +58,9 @@ describe("open_ad_preview arguments", () => {
     [{ platform: "pinterest_ads", accountId: "1", adId: "2", assetGroupId: "3" }, "Performance Max only"],
     [{ platform: "snapchat_ads", accountId: "1", adId: "2" }, "Invalid ad preview request"],
     [{ platform: "meta_ads", accountId: "act_1", adId: "12; DROP" }, "Invalid ad preview request"],
+    [{ platform: "openai_ads", accountId: "adacct_1", adId: "120200000000002" }, "ChatGPT Ads needs an ad_ ID"],
+    [{ platform: "meta_ads", accountId: "act_1", adId: "ad_00000000000a" }, "Meta needs a numeric adId"],
+    [{ platform: "google_ads", accountId: "1234567890", adId: "ad_00000000000a" }, "Google Ads needs a numeric adId"],
   ])("refuses %j before any admission or provider call", async (args, message) => {
     const admit = vi.fn(neverCalled);
     const call = vi.fn(neverCalled);
@@ -75,6 +78,7 @@ describe("open_ad_preview arguments", () => {
     expect(previewCall({ platform: "pinterest_ads", accountId: "549700000000003", adId: "687320851543" })).toEqual({ name: "pinterest_get_ad_preview", arguments: { adAccountId: "549700000000003", adId: "687320851543" } });
     expect(previewCall({ platform: "google_ads", accountId: "1234567890", assetGroupId: "6700000001" })).toEqual({ name: "google_ads_get_ad_preview", arguments: { customerId: "1234567890", assetGroupId: "6700000001" } });
     expect(previewCall({ platform: "google_ads", accountId: "1234567890", adId: "77" })).toEqual({ name: "google_ads_get_ad_preview", arguments: { customerId: "1234567890", adId: "77" } });
+    expect(previewCall({ platform: "openai_ads", accountId: "adacct_00000000000000000000000000000001", adId: "ad_00000000000000000000000000000002" })).toEqual({ name: "openai_ads_get_ad_preview", arguments: { adAccountId: "adacct_00000000000000000000000000000001", adId: "ad_00000000000000000000000000000002" } });
   });
 
   it("keeps a preview that only explains why nothing can be shown, and passes a platform error through", async () => {

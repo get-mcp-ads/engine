@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
-const html = readFileSync(new URL('../src/launcher/app-markup.ts', import.meta.url), 'utf8').match(/String\.raw`([\s\S]*)`;\s*$/)[1];
+const html = readFileSync(new URL('../src/launcher/app-markup.ts', import.meta.url), 'utf8').match(/String\.raw`([\s\S]*)`;\s*$/)[1].replaceAll('${"script"}', 'script');
 const result = {
   id:'d826dbd5-cc98-4c96-8720-591fe840f152',revision:1,approvalHash:'a'.repeat(64),title:'Autumn collection · France',
   brief:'Reach new customers in France with the supplied creative. 20 EUR per platform per day. Create everything paused.',
