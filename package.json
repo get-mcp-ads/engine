@@ -1,7 +1,7 @@
 {
   "name": "get-mcp-ads",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Open-source MCP engine for ad platforms: connect your ad accounts and use them from any AI assistant.",
   "packageManager": "pnpm@10.15.1",
   "engines": {
