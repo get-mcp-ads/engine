@@ -30,6 +30,7 @@ import type { Env } from "./types";
 import { handleCreativeReviewShare } from "./creative-review-http";
 import { handleLaunchMedia } from "./launcher/media-http";
 import { handleCreativeThumbnail } from "./creative-thumbnails-http";
+import { handleProductThumbnail } from "./product-thumbnails-http";
 import { cacheable, completeResult, decideEra, MODERN_VERSIONS, type Implementation, type ModernRequest } from "./modern";
 import { EventError, listEvents, subscribeEvent, sweepEvents, unsubscribeEvent } from "./events";
 import { sweepPlanSheets } from "./plan-sheets/sweep";
@@ -509,6 +510,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (launchMedia) return launchMedia;
     const creativeThumbnail = await handleCreativeThumbnail(request, url, sql, env);
     if (creativeThumbnail) return creativeThumbnail;
+    const productThumbnail = await handleProductThumbnail(request, url, sql, env);
+    if (productThumbnail) return productThumbnail;
     const sharedReview=await handleCreativeReviewShare(request,url,sql);
     if(sharedReview)return sharedReview;
 

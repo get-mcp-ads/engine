@@ -85,6 +85,7 @@ import { CREATIVE_APP_RESOURCE, creativeAppContents, creativeUiMeta, isCreativeA
 import { DAILY_TRENDS_APP_RESOURCE, dailyTrendsAppContents, dailyTrendsUiMeta, isDailyTrendsAppUri } from "./daily-trends-app";
 import { PRODUCT_SET_APP_RESOURCE, productSetAppContents, productSetUiMeta, isProductSetAppUri } from "./product-set-app";
 import { OPEN_PRODUCT_SET_DEFINITION, OPEN_PRODUCT_SET_TOOL, openProductSet } from "./product-set";
+import { sealProductThumbnail } from "./product-thumbnails";
 import { DAILY_TRENDS_TOOL, DAILY_TRENDS_TOOL_DEFINITION, dailyTrendsInput, dailyTrendsModelText, openDailyTrends } from "./daily-trends";
 import { ROTATION_TOOLS, isRotationTool, rotationError, rotationTool } from "./rotation/tools";
 import { MEDIA_PLAN_APP_TOOL, MEDIA_PLAN_FILE_META, MEDIA_PLAN_TOOLS, isMediaPlanTool, mediaPlanError, mediaPlanModelText, mediaPlanSchemas, mediaPlanTool } from "./media-plan/tools";
@@ -1370,6 +1371,9 @@ async function callToolInternal(
     if (!sql) return fail("Product set previews require an authenticated workspace and configured database.");
     const result = (await openProductSet(args, {
       workspaceId: account.workspaceId ?? account.orgId,
+      sealThumbnail: account.userId && account.workspaceId && !account.dev
+        ? (accountId, catalogId, productId) => sealProductThumbnail({ orgId: account.orgId, workspaceId: account.workspaceId!, userId: account.userId!, accountId, catalogId, productId }, env)
+        : undefined,
       accountName: async (accountId) => {
         const id = accountId.startsWith("act_") ? accountId : `act_${accountId}`;
         const name = (await accountInventory(sql, account, context, "meta_ads", env)).flatMap(w => w.connections).flatMap(c => c.accounts).find(a => a.id === id)?.name;
@@ -2379,7 +2383,7 @@ export async function readResource(sql: Sql | null, account: BoundAccount, uri: 
   if (isBusinessAppUri(uri)) return businessAppContents(uri, env);
   if (isCreativeAppUri(uri)) return creativeAppContents(uri);
   if (isDailyTrendsAppUri(uri)) return dailyTrendsAppContents(uri);
-  if (isProductSetAppUri(uri)) return productSetAppContents(uri);
+  if (isProductSetAppUri(uri)) return productSetAppContents(uri, env);
   if (isMediaPlanAppUri(uri)) return mediaPlanAppContents(uri);
   if (isCockpitAppUri(uri)) return cockpitAppContents(uri, env);
   if (isMentionUri(uri)) return readMention(sql, account, await accountInventory(sql, account, {}, undefined, env), uri);

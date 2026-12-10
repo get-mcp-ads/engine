@@ -155,6 +155,7 @@ export function productSetModelText(data: Row): string {
 export async function openProductSet(raw: Record<string, unknown>, deps: {
   workspaceId: string;
   accountName?: (accountId: string) => Promise<string | null>;
+  sealThumbnail?: (accountId: string, catalogId: string, productId: string) => Promise<string | null>;
   admit: (accountId: string) => Promise<ProductSetResult | null>;
   call: (tool: string, args: Record<string, unknown>) => Promise<ProductSetResult>;
 }): Promise<ProductSetResult> {
@@ -185,6 +186,15 @@ export async function openProductSet(raw: Record<string, unknown>, deps: {
     });
   }
   const filter = describeFilter(str(rec(page.product_set).filter));
+  const catalogId = str(rec(page.catalog).id);
+  if (deps.sealThumbnail && catalogId && Array.isArray(page.products)) {
+    page.products = await Promise.all(page.products.map(async (p: unknown) => {
+      const row = rec(p);
+      const id = str(row.id);
+      const link = id ? await deps.sealThumbnail!(args.accountId, catalogId, id) : null;
+      return link ? { ...row, thumbnail: link } : row;
+    }));
+  }
   const data: Row = {
     platform: "meta_ads",
     workspaceId: deps.workspaceId,
