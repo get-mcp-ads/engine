@@ -65,13 +65,14 @@ function build(ctx: BuildContext): Built {
       if (c.objective === "clicks" && s.optimizationGoal !== "link_clicks") no("GOAL_NOT_PREPARED", `${s.optimizationGoal} is not prepared on ChatGPT Ads: a clicks campaign optimises for link clicks.`);
       if (c.objective === "conversions" && s.optimizationGoal !== "conversions") no("GOAL_NOT_PREPARED", `${s.optimizationGoal} is not prepared on ChatGPT Ads: a conversions campaign optimises for conversions.`);
       if (!nameOk(s.name)) no("NAME_INVALID", `${s.name}: a ChatGPT Ads ad group name takes 3 to 1,000 characters.`);
+
       let bidding: Record<string, unknown> = { billing_event_type: "click" };
       if (line.bid.strategy === "lowest_cost") { bidding = { strategy: c.objective === "conversions" ? "maximize_conversions" : "maximize_clicks", billing_event_type: "click" }; if (budget && !daily) no("BID_NEEDS_DAILY_BUDGET", `${s.name}: ChatGPT Ads maximises ${c.objective === "conversions" ? "conversions" : "clicks"} on a daily budget only. Give this line a daily budget, or a bid cap with its amount.`); }
-      else if (line.bid.strategy === "bid_cap" && typeof s.bid.amount === "number") {
+      else if ((line.bid.strategy === "cost_cap" || line.bid.strategy === "bid_cap") && typeof s.bid.amount === "number") {
         bidding = { strategy: "fixed_bid", max_bid_micros: micros(s.bid.amount), billing_event_type: "click" };
-        if (line.budget.currency !== account.currency) no("BID_CURRENCY", `${s.name}: the bid cap is in ${line.budget.currency} and the account in ${account.currency}; give the bid in ${account.currency}.`);
-      } else if (line.bid.strategy === "bid_cap") no("BID_AMOUNT_MISSING", `${s.name}: a bid cap without its amount per click.`);
-      else no("BID_UNSUPPORTED", `${line.bid.strategy} bidding is not prepared on ChatGPT Ads: use lowest cost or a bid cap per click.`);
+        if (line.budget.currency !== account.currency) no("BID_CURRENCY", `${s.name}: the bid amount is in ${line.budget.currency} and the account in ${account.currency}; give it in ${account.currency}.`);
+      } else if (line.bid.strategy === "cost_cap" || line.bid.strategy === "bid_cap") no("BID_AMOUNT_MISSING", `${s.name}: a ${line.bid.strategy === "cost_cap" ? "target cost" : "bid cap"} without its amount per ${c.objective === "conversions" ? "conversion" : "click"}.`);
+      else no("BID_UNSUPPORTED", `${line.bid.strategy} bidding is not prepared on ChatGPT Ads: use lowest cost, a target cost or a bid cap.`);
       const t = s.targeting;
       if (Array.isArray(t.genders) && t.genders.length) no("GENDER_NOT_TARGETED", "ChatGPT Ads has no gender targeting. Remove it from this line's audience on ChatGPT Ads.");
       if (Array.isArray(t.languages) && t.languages.length && !t.place) no("LANGUAGE_NOT_TARGETED", "ChatGPT Ads has no language targeting. Turn language targeting off for this market on ChatGPT Ads.");
@@ -134,6 +135,7 @@ function build(ctx: BuildContext): Built {
       const gbody: Record<string, unknown> = { name: s.name, status: "paused", campaign_id: ref(cs, "/result/id", "cmpn_1"), bidding_config: bidding, ...(hints.length ? { context_hints: hints } : {}) };
       out.steps.push({ id: ss, label: `Ad group ${s.name}`, tool: "openai_ads_create_ad_group", arguments: { requestId: requestId(...seed, "ad_group", c.campaignKey, s.lineId, s.language, gbody), body: gbody } });
       out.fields.push({ targetId, stepId: ss, path: "/body/name", value: s.name, reason: `Name from the media plan (${refText}).` });
+      if (typeof bidding.max_bid_micros === "number") out.fields.push({ targetId, stepId: ss, path: "/body/bidding_config/max_bid_micros", value: bidding.max_bid_micros, reason: `${s.bid.amount} ${account.currency} from the media plan. ChatGPT Ads applies it as a target average cost per ${c.objective === "conversions" ? "conversion" : "click"} on eligible accounts, not as a cap: actual costs can be higher or lower. Max Bid and Max CPC retire on 1 January 2027.` });
       out.provenance[`${targetId}/${ss}/body/bidding_config/strategy`] = { source: "user", reference: `${refText}, line ${s.lineId} (${doc.lines.find(l => l.id === s.lineId)!.bid.strategy.replace("_", " ")})` };
       ads.forEach((ad, ai) => {
         const as = key(`${ss}a${ai}`);

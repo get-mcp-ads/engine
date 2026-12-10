@@ -5,13 +5,15 @@ export {adsBulkBody,adsBulkJobId,adsBulkResultsQuery} from './openai-ads-bulk';
 export { OPENAI_ADS_OPERATIONS, OPENAI_ADS_DEFINITIONS, adsOperationShape, adsSchema, adsHash, adsCanonical } from "./openai-ads-schema";
 export type { AdsOperation } from "./openai-ads-schema";
 export const OPENAI_ADS_DOCS = "https://developers.openai.com/ads/api-reference";
-export const OPENAI_ADS_METRICS = ["impressions", "clicks", "spend", "ctr", "cpc", "cpm", "conversions", "cpa", "post_click_cvr", "order_created_attributed_sales", "order_created_roas"] as const;
+export const OPENAI_ADS_REACH_METRICS = ["reach", "frequency", "click_reach", "click_frequency", "total_reach", "total_frequency", "unique_ctr", "unique_cpc", "cost_per_1000_reached"] as const;
+export const OPENAI_ADS_METRICS = ["impressions", "clicks", "spend", "ctr", "cpc", "cpm", ...OPENAI_ADS_REACH_METRICS, "conversions", "cpa", "post_click_cvr", "order_created_attributed_sales", "order_created_roas"] as const;
 export type OpenAIAdsMetric = (typeof OPENAI_ADS_METRICS)[number];
 export const OPENAI_ADS_LEVELS = ["ad_account", "campaign", "ad_group", "ad"] as const;
 export type OpenAIAdsLevel = (typeof OPENAI_ADS_LEVELS)[number];
 export const OPENAI_ADS_BREAKDOWNS = ["country", "device", "platform"] as const;
 export type OpenAIAdsBreakdown = (typeof OPENAI_ADS_BREAKDOWNS)[number];
-export const OPENAI_ADS_DELIVERY_METRICS = ["impressions", "clicks", "spend", "ctr", "cpc", "cpm"] as const;
+export const OPENAI_ADS_DELIVERY_METRICS = ["impressions", "clicks", "spend", "ctr", "cpc", "cpm", ...OPENAI_ADS_REACH_METRICS] as const;
+export const OPENAI_ADS_REACH_NOTE = "Reach counts unique people over the whole requested period and grouping. It is not additive: never sum reach across days, entities or segments, and never derive period reach from daily rows. Frequency is impressions / reach for the same period.";
 export const openaiAdsAttributionSchema = z.object({
   attribution_window_days: z.union([z.literal(7), z.literal(14), z.literal(30)]).default(30),
   view_through_attribution_window_days: z.union([z.literal(0), z.literal(1)]).default(1),
@@ -62,9 +64,12 @@ function locationKeys(value: unknown): string[] {
   const include = Array.isArray(value.include) ? value.include.map(l => object(l) && l.type === "country" && typeof l.country_code === "string" ? `country:${l.country_code}` : `id:${String(object(l) ? l.id : l)}`) : [];
   return [...new Set([...countries, ...include])].sort();
 }
-export function openaiAdsWriteBidding(value: unknown) {
-  if (!object(value) || Object.hasOwn(value, "strategy") || !["target_cpc", "target_cpa"].includes(String(value.target_strategy)) || value.billing_event_type !== "click") return value;
-  const { target_strategy: _strategy, target_micros: micros, ...rest } = value;
+export const OPENAI_ADS_TARGET_STRATEGIES = ["target_cpc", "target_cpa"] as const;
+const isTarget = (value: unknown) => (OPENAI_ADS_TARGET_STRATEGIES as readonly string[]).includes(String(value));
+export function openaiAdsWriteBidding(value: unknown, expected?: unknown) {
+  if (!object(value) || Object.hasOwn(value, "strategy") || !isTarget(value.target_strategy) || value.billing_event_type !== "click") return value;
+  const { target_strategy: strategy, target_micros: micros, ...rest } = value;
+  if (object(expected) && isTarget(expected.strategy)) return { ...rest, strategy, ...(typeof micros === "number" ? { target_micros: micros } : {}) };
   return { ...rest, strategy: "fixed_bid", ...(typeof micros === "number" ? { max_bid_micros: micros } : {}) };
 }
 export function openaiAdsComparable(expected: Record<string, any>, actual: Record<string, any>) {
@@ -74,7 +79,7 @@ export function openaiAdsComparable(expected: Record<string, any>, actual: Recor
     e.targeting = { ...want }; a.targeting = { ...have };
     for (const key of ["locations", "excluded_locations"]) if (Object.hasOwn(want, key)) { e.targeting[key] = locationKeys(want[key]); a.targeting[key] = locationKeys(have[key]); }
   }
-  if (object(e.bidding_config)) a.bidding_config = openaiAdsWriteBidding(a.bidding_config);
+  if (object(e.bidding_config)) a.bidding_config = openaiAdsWriteBidding(a.bidding_config, e.bidding_config);
   if (object(e.creative)) {
     const have = object(a.creative) ? a.creative : {};
     e.creative = { ...e.creative };
@@ -184,7 +189,9 @@ export class OpenAIAdsClient {
     if (op.name === "openai_ads_create_campaign" && args.body.mode === 'business_agent' && !args.body.business_agent_id) throw new OpenAIAdsError(400, "BUSINESS_AGENT_REQUIRED", "A business-agent campaign needs an existing native business_agent_id. This API does not provision business agents.");
     const bidding = args.body?.bidding_config;
     if (bidding?.strategy === 'fixed_bid' && !bidding.max_bid_micros) throw new OpenAIAdsError(400, 'FIXED_BID_REQUIRED', 'Fixed bidding needs max_bid_micros.');
-    if (bidding?.strategy?.startsWith('maximize_') && bidding.max_bid_micros !== undefined) throw new OpenAIAdsError(400, 'AUTOBID_AMOUNT_FORBIDDEN', 'Maximize Results omits max_bid_micros.');
+    if (bidding?.strategy?.startsWith('maximize_') && bidding.max_bid_micros !== undefined) throw new OpenAIAdsError(400, 'AUTOBID_AMOUNT_FORBIDDEN', 'Intelligent bidding omits max_bid_micros.');
+    if (isTarget(bidding?.strategy) && (op.name !== 'openai_ads_update_ad_group' || bidding.max_bid_micros !== undefined || !bidding.target_micros || bidding.billing_event_type !== 'click')) throw new OpenAIAdsError(400, 'TARGET_BID_UPDATE_ONLY', 'Set target_cpc or target_cpa explicitly only to change the amount of an existing target: send the existing click billing_event_type, the existing strategy and target_micros, without max_bid_micros. To create a target, send max_bid_micros; eligible click and conversion ad groups read it back as target_cpc or target_cpa.');
+    if (bidding?.target_micros !== undefined && !isTarget(bidding.strategy)) throw new OpenAIAdsError(400, 'TARGET_STRATEGY_REQUIRED', 'target_micros requires strategy target_cpc or target_cpa.');
     if (args.body?.start_time && args.body?.end_time && args.body.start_time >= args.body.end_time) throw new OpenAIAdsError(400, "INVALID_SCHEDULE", "Campaign end_time must be later than start_time.");
     const creative = args.body?.creative;
     if (creative?.type === "chat_card" && (!creative.file_id === !creative.file_ids || !creative.target_url || !/^https:\/\//.test(creative.target_url))) throw new OpenAIAdsError(400, "INVALID_CREATIVE", "A chat_card needs one uploaded file_id or 4 to 6 file_ids, and an HTTPS destination.");
@@ -286,7 +293,7 @@ export class OpenAIAdsClient {
     this.scope(query.adAccountId);
     if (!OPENAI_ADS_LEVELS.includes(query.level) || !["daily", "none"].includes(query.timeGranularity) || !query.metrics.length || query.metrics.some(m => !OPENAI_ADS_METRICS.includes(m))) throw new OpenAIAdsError(400, "INVALID_REPORT", "Choose documented ChatGPT Ads report levels and metrics.");
     if (query.breakdown !== undefined && !OPENAI_ADS_BREAKDOWNS.includes(query.breakdown)) throw new OpenAIAdsError(400, "INVALID_REPORT", "Choose one country, device or platform breakdown per report.");
-    if (query.breakdown && query.metrics.some(m => !(OPENAI_ADS_DELIVERY_METRICS as readonly string[]).includes(m))) throw new OpenAIAdsError(400, "UNSUPPORTED_BREAKDOWN_METRICS", "Segmented delivery reports support impressions, clicks, spend, CTR, CPC and CPM. Use openai_ads_get_conversion_insights for country/device conversions; platform conversions are unavailable.");
+    if (query.breakdown && query.metrics.some(m => !(OPENAI_ADS_DELIVERY_METRICS as readonly string[]).includes(m))) throw new OpenAIAdsError(400, "UNSUPPORTED_BREAKDOWN_METRICS", "Segmented delivery reports support impressions, clicks, spend, CTR, CPC, CPM, reach and frequency metrics. Use openai_ads_get_conversion_insights for country/device conversions; platform conversions are unavailable.");
     const parsedAttribution = openaiAdsAttributionSchema.safeParse(query.attribution ?? {});
     if (!parsedAttribution.success) throw new OpenAIAdsError(400, "INVALID_ATTRIBUTION", "Choose 7/14/30 click days, 0/1 view days and ad_event_time/conversion_time.");
     const attribution = parsedAttribution.data;
@@ -317,12 +324,12 @@ export class OpenAIAdsClient {
       }
     } while (more);
     const selectedRows = rows.slice(0, maxRows).map(row => {
-      if (!query.breakdown) return row;
+      if (!query.breakdown) return { ...row, ...Object.fromEntries(query.metrics.filter(metric => !Object.hasOwn(row, metric) && Object.hasOwn(row, `${query.level}_${metric}`)).map(metric => [metric, row[`${query.level}_${metric}`]])) };
       const segment = query.breakdown;
       const dimension = { country: "country_name", device: "device_type", platform: "platform" }[segment];
       if (!Object.hasOwn(row, dimension)) invalid("ChatGPT Ads omitted the requested breakdown dimension. Entity totals were not substituted.");
       return { ...row, [segment]: row[dimension], ...Object.fromEntries(query.metrics.map(metric => [metric, row[`${segment}_${metric}`] ?? null])) };
     });
-    return { rows: selectedRows, truncated: more || rows.length > maxRows, partial: false, level: query.level, period: { since: query.since, until: query.until }, timeGranularity: query.timeGranularity, breakdown: query.breakdown ?? null, attributionSettings: attribution, attribution: openaiAdsAttributionDescription(attribution), notes: [...openaiAdsReportNotes(attribution), ...(query.breakdown ? ["One delivery breakdown per report. Do not sum parent totals repeated across segment rows. Platform conversions are unavailable; country/device conversions use the separate conversion insights tool."] : [])] };
+    return { rows: selectedRows, truncated: more || rows.length > maxRows, partial: false, level: query.level, period: { since: query.since, until: query.until }, timeGranularity: query.timeGranularity, breakdown: query.breakdown ?? null, attributionSettings: attribution, attribution: openaiAdsAttributionDescription(attribution), notes: [...openaiAdsReportNotes(attribution), ...(query.metrics.some(m => (OPENAI_ADS_REACH_METRICS as readonly string[]).includes(m)) ? [OPENAI_ADS_REACH_NOTE] : []), ...(query.breakdown ? ["One delivery breakdown per report. Do not sum parent totals repeated across segment rows. Platform conversions are unavailable; country/device conversions use the separate conversion insights tool."] : [])] };
   }
 }

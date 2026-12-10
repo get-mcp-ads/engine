@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { OpenAIAdsClient, OPENAI_ADS_OPERATIONS, adsOperationShape,adsBulkBody } from '@get-mcp-ads/db/openai-ads';
+import { OpenAIAdsClient, OPENAI_ADS_OPERATIONS, adsOperationShape,adsBulkBody,openaiAdsComparable } from '@get-mcp-ads/db/openai-ads';
 import { OpenAIAdsMutations, type AdsMutationStore, type AdsMutationScope, type AdsMutationRow } from '@get-mcp-ads/db/openai-ads-mutations';
 import { z } from 'zod';
 import { collect, writeToolNames } from '../src/registry';
@@ -168,6 +168,30 @@ describe('ChatGPT Ads native writes and durable approvals',()=>{
   await expect(client.native(id,'openai_ads_create_ad_group',{body:{campaign_id:'cmpn_123',name:'Automatic group',status:'paused',bidding_config:{billing_event_type:'click',strategy:'maximize_clicks',max_bid_micros:1000}}},crypto.randomUUID())).rejects.toMatchObject({code:'AUTOBID_AMOUNT_FORBIDDEN'});
   await expect(client.native(id,'openai_ads_create_ad',{body:{ad_group_id:'adgrp_123',name:'Catalog ad',status:'paused',creative:{type:'product_ad_template',title:'{{product.title}}',body:'{{product.body}}',file_id:'file_123'}}},crypto.randomUUID())).rejects.toMatchObject({code:'INVALID_CREATIVE'});
   expect(f.fetcher).not.toHaveBeenCalled();
+ });
+ it('changes only the amount of an existing cost target, and creates targets through max_bid_micros',async()=>{
+  const f=fixture(),client=new OpenAIAdsClient(f.config.accessToken,f.config),target={billing_event_type:'click',strategy:'target_cpa',target_micros:25000000};
+  await expect(client.native(id,'openai_ads_update_ad_group',{ad_group_id:'adgrp_123',body:{bidding_config:target}},undefined)).resolves.toBeDefined();
+  expect(JSON.parse(f.requests.at(-1).body)).toEqual({bidding_config:target});
+  for(const [name,args] of [
+   ['openai_ads_create_ad_group',{body:{campaign_id:'cmpn_123',name:'Target group',status:'paused',bidding_config:target}}],
+   ['openai_ads_update_ad_group',{ad_group_id:'adgrp_123',body:{bidding_config:{...target,max_bid_micros:25000000}}}],
+   ['openai_ads_update_ad_group',{ad_group_id:'adgrp_123',body:{bidding_config:{billing_event_type:'click',strategy:'target_cpc'}}}],
+  ] as const)await expect(client.native(id,name,args as any,crypto.randomUUID())).rejects.toMatchObject({code:'TARGET_BID_UPDATE_ONLY'});
+  await expect(client.native(id,'openai_ads_update_ad_group',{ad_group_id:'adgrp_123',body:{bidding_config:{billing_event_type:'click',max_bid_micros:1000,target_micros:1000}}},undefined)).rejects.toMatchObject({code:'TARGET_STRATEGY_REQUIRED'});
+  expect(f.requests.filter(r=>r.method==='POST')).toHaveLength(1);
+ });
+ it('refuses a target amount change on a group that does not use that target',async()=>{
+  const f=fixture();f.entities.set('/ad_groups/adgrp_123',{id:'adgrp_123',name:'Group',status:'paused',bidding_config:{billing_event_type:'click',target_strategy:'target_cpc',target_micros:500000}});
+  expect((await f.call('openai_ads_update_ad_group',{ad_group_id:'adgrp_123',requestId:crypto.randomUUID(),body:{bidding_config:{billing_event_type:'click',strategy:'target_cpa',target_micros:25000000}}})).error.code).toBe('TARGET_STRATEGY_MISMATCH');
+  expect((await f.call('openai_ads_update_ad_group',{ad_group_id:'adgrp_123',requestId:crypto.randomUUID(),body:{bidding_config:{billing_event_type:'click',strategy:'target_cpc',target_micros:600000}}})).confirmationToken).toBeTruthy();
+ });
+ it('compares a target readback with the request that produced it',()=>{
+  const read={billing_event_type:'click',target_strategy:'target_cpa',target_micros:25000000};
+  const legacy=openaiAdsComparable({bidding_config:{billing_event_type:'click',max_bid_micros:25000000}},{bidding_config:read});
+  expect(legacy.actual.bidding_config).toEqual({billing_event_type:'click',strategy:'fixed_bid',max_bid_micros:25000000});
+  const amount=openaiAdsComparable({bidding_config:{billing_event_type:'click',strategy:'target_cpa',target_micros:25000000}},{bidding_config:read});
+  expect(amount.actual.bidding_config).toEqual(amount.expected.bidding_config);
  });
  it('carries serving diagnostics and bracketed native query arrays',async()=>{
   const f=fixture();f.config.fetch=vi.fn(async()=>new Response(JSON.stringify({data:[],has_more:false})));

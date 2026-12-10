@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { OpenAIAdsClient, OpenAIAdsError, OPENAI_ADS_OPERATIONS, OPENAI_ADS_DEFINITIONS, adsOperationShape, adsHash, adsBulkBody,adsBulkJobId,adsBulkResultsQuery,openaiAdsComparable,type AdsOperation } from '@get-mcp-ads/db/openai-ads';
+import { OpenAIAdsClient, OpenAIAdsError, OPENAI_ADS_OPERATIONS, OPENAI_ADS_DEFINITIONS, adsOperationShape, adsHash, adsBulkBody,adsBulkJobId,adsBulkResultsQuery,openaiAdsComparable,OPENAI_ADS_TARGET_STRATEGIES,type AdsOperation } from '@get-mcp-ads/db/openai-ads';
 import type { OpenAIAdsMutations } from '@get-mcp-ads/db/openai-ads-mutations';
 import { imageDimensions } from '../../launcher/media-dimensions';
 import { AUDIENCE_DOCS, AUDIENCE_MAX_MEMBERS, registerOpenAIAudienceWrites } from './audiences';
@@ -96,14 +96,18 @@ async function feedProductSnapshot(client:OpenAIAdsClient,id:string,args:Record<
 async function capture(client:OpenAIAdsClient,id:string,op:AdsOperation,args:Record<string,any>) {
   if(op.name==='openai_ads_update_feed_products')return feedProductSnapshot(client,id,args);
   const target=entity(op,args);
-  if(target)return adsEditableSnapshot(await client.entity(id,target.kind,target.id));
+  if(target){
+    const current=await client.entity(id,target.kind,target.id),wanted=args.body?.bidding_config?.strategy;
+    if(op.name==='openai_ads_update_ad_group'&&(OPENAI_ADS_TARGET_STRATEGIES as readonly string[]).includes(wanted)&&(current.bidding_config as any)?.target_strategy!==wanted)throw new OpenAIAdsError(409,'TARGET_STRATEGY_MISMATCH',`This ad group does not currently use ${wanted}. Only the amount of its existing target can be changed this way; send max_bid_micros to change its strategy.`);
+    return adsEditableSnapshot(current);
+  }
   if(op.name==='openai_ads_create_ad_group'){
     const parent=await client.entity(id,'campaigns',args.body.campaign_id);
     const bidding=args.body.bidding_config,kind=parent.bidding_type;
     if(kind && bidding.billing_event_type!==(kind==='impressions'?'impression':'click'))throw new OpenAIAdsError(400,'INCOMPATIBLE_BILLING','The group billing event must match its campaign objective.');
     const strategy=bidding.strategy??(bidding.max_bid_micros?'fixed_bid':kind==='clicks'?'maximize_clicks':kind==='conversions'?'maximize_conversions':null);
     if(!strategy||strategy==='maximize_clicks'&&kind!=='clicks'||strategy==='maximize_conversions'&&kind!=='conversions')throw new OpenAIAdsError(400,'INCOMPATIBLE_BIDDING','Choose a strategy compatible with the parent campaign.');
-    if(strategy.startsWith('maximize_')&&!(parent.budget as any)?.daily_spend_limit_micros)throw new OpenAIAdsError(400,'AUTOBID_DAILY_BUDGET_REQUIRED','Maximize Results requires a daily campaign budget.');
+    if(strategy.startsWith('maximize_')&&!(parent.budget as any)?.daily_spend_limit_micros)throw new OpenAIAdsError(400,'AUTOBID_DAILY_BUDGET_REQUIRED','Intelligent bidding (maximize_clicks, maximize_conversions) requires a daily campaign budget.');
     if(args.body.product_set?.product_feed_id!==undefined&&args.body.product_set.product_feed_id!==parent.product_feed_id)throw new OpenAIAdsError(400,'PRODUCT_FEED_MISMATCH','The group product set must use its campaign feed.');
     return adsEditableSnapshot(parent);
   }
@@ -180,7 +184,7 @@ export function registerOpenAINative(c:AdsCollector,config:OpenAIAdsConfig,write
         const id=String(a.adAccountId);const advertiser=await client.account(id);
         const goals=await client.native(id,'openai_ads_get_conversion_settings',{query:{limit:500}});
         const feeds=await client.native(id,'openai_ads_get_feeds',{query:{limit:500,include:['product_count']}});
-        return ok({account:advertiser,conversionSettings:goals,feeds,combinations:[{objective:'impressions',billing:'impression',strategy:'fixed_bid',budgets:['daily','lifetime']},{objective:'clicks',billing:'click',strategy:'fixed_bid',budgets:['daily','lifetime']},{objective:'clicks',billing:'click',strategy:'maximize_clicks',budgets:['daily']},{objective:'conversions',billing:'click',strategy:'fixed_bid',budgets:['daily','lifetime']},{objective:'conversions',billing:'click',strategy:'maximize_conversions',budgets:['daily']}],requirements:{conversions:'Exactly one active standard conversion setting owned by this advertiser.',productFeed:'An owned ingested feed and matching eligible products. One product_ad_template per group.',businessAgent:'An existing account-owned business_agent_id. No provisioning or listing endpoint is in the documented API.'},eligibility:'Native validation is authoritative; an empty inventory is a missing prerequisite, not successful creation.'});
+        return ok({account:advertiser,conversionSettings:goals,feeds,combinations:[{objective:'impressions',billing:'impression',strategy:'fixed_bid',budgets:['daily','lifetime']},{objective:'clicks',billing:'click',strategy:'fixed_bid',budgets:['daily','lifetime']},{objective:'clicks',billing:'click',strategy:'maximize_clicks',budgets:['daily']},{objective:'conversions',billing:'click',strategy:'fixed_bid',budgets:['daily','lifetime']},{objective:'conversions',billing:'click',strategy:'maximize_conversions',budgets:['daily']}],bidding:{intelligent:'maximize_clicks and maximize_conversions are what Ads Manager now calls intelligent bidding: omit max_bid_micros.',targets:'On click and conversion ad groups, max_bid_micros sent with fixed_bid (or no strategy) is read back as target_cpc or target_cpa on eligible accounts: an average cost per click or per conversion that actual costs can exceed or undercut. Impression groups keep a fixed bid. To change an existing target amount, update the ad group with its click billing_event_type, its existing strategy and target_micros, without max_bid_micros.',retirement:'Max Bid and Max CPC retire on 1 January 2027: remaining fixed click and conversion bids become target_cpc and target_cpa. Choose targets from recent actual CPC or CPA; restrictive targets or weak conversion signals reduce delivery.'},requirements:{conversions:'Exactly one active standard conversion setting owned by this advertiser.',productFeed:'An owned ingested feed and matching eligible products. One product_ad_template per group.',businessAgent:'An existing account-owned business_agent_id. No provisioning or listing endpoint is in the documented API.'},eligibility:'Native validation is authoritative; an empty inventory is a missing prerequisite, not successful creation.'});
       }catch(e){return adsToolError(e);}
     });
     c.tool('openai_ads_get_mutation','Read a durable approval or mutation receipt for the selected account, actor, workspace and connection. UNKNOWN or APPLYING must never be resubmitted.',{adAccountId:account,mutationId:z.string().guid()},async a=>{

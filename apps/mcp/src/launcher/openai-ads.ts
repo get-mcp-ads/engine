@@ -11,7 +11,7 @@ export function validateOpenAILaunchStep(target:Target,step:Step,args:Record<str
     const body=parent.arguments.body as any,kind=body.bidding_type??'impressions',bidding=args.body.bidding_config;
     const strategy=bidding.strategy??(bidding.max_bid_micros?'fixed_bid':kind==='clicks'?'maximize_clicks':kind==='conversions'?'maximize_conversions':null);
     if(bidding.billing_event_type!==(kind==='impressions'?'impression':'click')||!strategy||strategy==='maximize_clicks'&&kind!=='clicks'||strategy==='maximize_conversions'&&kind!=='conversions')throw new Error('ChatGPT Ads bidding and billing must match the campaign objective.');
-    if(strategy.startsWith('maximize_')&&!body.budget?.daily_spend_limit_micros)throw new Error('ChatGPT Ads Maximize Results requires a daily campaign budget.');
+    if(strategy.startsWith('maximize_')&&!body.budget?.daily_spend_limit_micros)throw new Error('ChatGPT Ads intelligent bidding requires a daily campaign budget.');
     if(args.body.product_set&&JSON.stringify((step.arguments.body as any).product_set.product_feed_id)!==JSON.stringify(body.product_feed_id))throw new Error('ChatGPT Ads group and campaign must use the same product feed.');
   }
   if(step.tool==='openai_ads_create_ad'){
