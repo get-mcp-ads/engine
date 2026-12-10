@@ -58,6 +58,20 @@ describe("product set card", () => {
     expect(result.content[0].text).toContain("Do not list the products again");
   });
 
+  it("gives each product a signed thumbnail link of ours when the gateway can seal one", async () => {
+    const page = { catalog: { id: "9" }, product_set: null, products: [{ id: "1", image_url: "https://shop.example/1.jpg" }, { id: "2" }], paging: {}, eligibility: {} };
+    const sealed: string[] = [];
+    const result = await openProductSet({ accountId: "act_5", catalogId: "9" }, {
+      workspaceId: "w", admit: async () => null,
+      sealThumbnail: async (accountId, catalogId, productId) => { sealed.push(`${accountId}/${catalogId}/${productId}`); return productId === "1" ? "https://mcp.getmcpads.com/products/thumbnails/t1" : null; },
+      call: async () => ({ content: [{ type: "text", text: JSON.stringify(page) }] }),
+    });
+    expect(sealed).toEqual(["act_5/9/1", "act_5/9/2"]);
+    const products = (result.structuredContent as Record<string, any>).products;
+    expect(products[0].thumbnail).toBe("https://mcp.getmcpads.com/products/thumbnails/t1");
+    expect(products[1].thumbnail).toBeUndefined();
+  });
+
   it("refuses a request without exactly one target, and an unreadable page", async () => {
     const deps = { workspaceId: "w", admit: async () => null, call: async () => ({ content: [{ type: "text", text: JSON.stringify({ error: "This catalog is neither owned by nor shared with the Business of the selected ad account." }) }] }) };
     expect((await openProductSet({ accountId: "1" }, deps)).isError).toBe(true);
