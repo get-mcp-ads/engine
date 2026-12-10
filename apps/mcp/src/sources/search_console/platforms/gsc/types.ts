@@ -46,6 +46,8 @@ export type GSCDimensionKey =
 
 export type GSCAggregationType = "auto" | "byPage" | "byProperty";
 
+export type GSCScope = "overall" | "generativeAi";
+
 export interface GSCTokenResponse {
   access_token: string;
   refresh_token?: string;
@@ -82,6 +84,7 @@ export interface GSCSearchAnalyticsRequest {
   endDate: string;
   dimensions?: GSCDimensionKey[];
   type?: GSCSearchType;
+  scope?: GSCScope;
   dimensionFilterGroups?: Array<{
     groupType: "and";
     filters: GSCSearchAnalyticsFilter[];
@@ -102,7 +105,7 @@ export interface GSCSearchAnalyticsRow {
   clicks: number;
   impressions: number;
   ctr: number;
-  position: number;
+  position?: number;
 }
 
 export interface GSCSearchAnalyticsResponse {
@@ -310,7 +313,7 @@ export function flattenSearchAnalyticsResponse(
     flat.clicks = row.clicks;
     flat.impressions = row.impressions;
     flat.ctr = Math.round(row.ctr * 10000) / 100;
-    flat.position = Math.round(row.position * 100) / 100;
+    flat.position = typeof row.position === "number" ? Math.round(row.position * 100) / 100 : null;
 
     return flat;
   });
