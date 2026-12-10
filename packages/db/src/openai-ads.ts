@@ -174,6 +174,10 @@ export class OpenAIAdsClient {
     for (const item of include) params.append('include[]', item);
     return this.get(`/${kind}/${entityId(id, { campaigns: "cmpn", ad_groups: "adgrp", ads: "ad" }[kind])}`, params);
   }
+  async adPreview(adAccountId: string, id: string) {
+    this.scope(adAccountId);
+    return this.request("POST", `/ads/${entityId(id, "ad")}/preview`);
+  }
   validateMutation(adAccountId: string, op: AdsOperation, args: Record<string, any>) {
     this.scope(adAccountId);
     if (!op.write) return;

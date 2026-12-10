@@ -92,7 +92,7 @@ describe("ChatGPT Ads client and isolation", () => {
 describe("ChatGPT Ads MCP, credentials and exports", () => {
   it("registers native reads and writes without a provider call", () => {
     const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
-    expect(collect("openai_ads", config)).toHaveLength(64);
+    expect(collect("openai_ads", config)).toHaveLength(65);
     expect(writeToolNames("openai_ads")).toContain("openai_ads_create_campaign");
     expect(allTools().filter(t => t.platform === "openai_ads" && !t.write).every(t => t.annotations.readOnlyHint)).toBe(true);
     expect(fetcher).not.toHaveBeenCalled();

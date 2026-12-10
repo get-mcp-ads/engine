@@ -3,7 +3,7 @@ import { builtOnce, zodToJsonSchema } from "../json-schema";
 import { refuse } from "../errors";
 
 export const OPEN_AD_PREVIEW_TOOL = "open_ad_preview";
-export const AD_PREVIEW_PLATFORMS = ["meta_ads", "tiktok_ads", "google_ads", "pinterest_ads"] as const;
+export const AD_PREVIEW_PLATFORMS = ["meta_ads", "tiktok_ads", "google_ads", "pinterest_ads", "openai_ads"] as const;
 export type AdPreviewPlatform = typeof AD_PREVIEW_PLATFORMS[number];
 
 export const AD_PREVIEW_TOOLS: Record<AdPreviewPlatform, string> = {
@@ -11,30 +11,34 @@ export const AD_PREVIEW_TOOLS: Record<AdPreviewPlatform, string> = {
   tiktok_ads: "tiktok_get_ad_preview",
   google_ads: "google_ads_get_ad_preview",
   pinterest_ads: "pinterest_get_ad_preview",
+  openai_ads: "openai_ads_get_ad_preview",
 };
 
-const LABELS: Record<AdPreviewPlatform, string> = { meta_ads: "Meta", tiktok_ads: "TikTok", google_ads: "Google Ads", pinterest_ads: "Pinterest" };
+const LABELS: Record<AdPreviewPlatform, string> = { meta_ads: "Meta", tiktok_ads: "TikTok", google_ads: "Google Ads", pinterest_ads: "Pinterest", openai_ads: "ChatGPT Ads" };
 
 const nativeId = z.string().trim().regex(/^\d{1,30}$/);
+const openaiAdId = /^ad_[A-Za-z0-9_-]{1,128}$/;
 
 export const openAdPreviewSchema = z.object({
   platform: z.enum(AD_PREVIEW_PLATFORMS).describe("Platform of the ad."),
   accountId: z.string().trim().min(1).max(128).describe("Selected ad account that owns the ad, as listed for the workspace."),
-  adId: nativeId.optional().describe("Native ID of the ad. Required on Meta, TikTok and Pinterest. On Google Ads, give this or assetGroupId."),
+  adId: z.string().trim().regex(/^(\d{1,30}|ad_[A-Za-z0-9_-]{1,128})$/).optional().describe("Native ID of the ad (ChatGPT Ads: ad_...). Required on Meta, TikTok, Pinterest and ChatGPT Ads. On Google Ads, give this or assetGroupId."),
   assetGroupId: nativeId.optional().describe("Google Ads Performance Max only: the asset group to preview, instead of adId."),
 }).strict().superRefine((args, ctx) => {
   if (args.platform === "google_ads") {
     if (Boolean(args.adId) === Boolean(args.assetGroupId)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Google Ads needs exactly one of adId or assetGroupId (Performance Max asset group)." });
+    else if (args.adId && openaiAdId.test(args.adId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["adId"], message: "Google Ads needs a numeric adId." });
     return;
   }
   if (!args.adId) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["adId"], message: `${LABELS[args.platform]} needs adId.` });
+  else if ((args.platform === "openai_ads") !== openaiAdId.test(args.adId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["adId"], message: args.platform === "openai_ads" ? "ChatGPT Ads needs an ad_ ID." : `${LABELS[args.platform]} needs a numeric adId.` });
   if (args.assetGroupId) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["assetGroupId"], message: "assetGroupId is for Google Ads Performance Max only." });
 });
 export type OpenAdPreviewArgs = z.infer<typeof openAdPreviewSchema>;
 
 export const OPEN_AD_PREVIEW_DEFINITION = {
   name: OPEN_AD_PREVIEW_TOOL,
-  description: "Show how an existing ad looks in its placements, drawn in the Launcher card with the platform's own preview where it has one. Works for any ad of a selected ad account, including ads not created with the Launcher. Changes nothing. Meta, TikTok and Pinterest take adId; Google Ads takes adId, or assetGroupId for a Performance Max asset group.",
+  description: "Show how an existing ad looks in its placements, drawn in the Launcher card with the platform's own preview where it has one. Works for any ad of a selected ad account, including ads not created with the Launcher. Changes nothing. Meta, TikTok, Pinterest and ChatGPT Ads take adId; Google Ads takes adId, or assetGroupId for a Performance Max asset group.",
   get inputSchema() { return builtOnce(this, () => zodToJsonSchema(openAdPreviewSchema, { $refStrategy: "none" }) as Record<string, unknown>); },
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
 };
@@ -46,7 +50,7 @@ export function previewCall(args: OpenAdPreviewArgs): { name: string; arguments:
   const name = AD_PREVIEW_TOOLS[args.platform];
   if (args.platform === "meta_ads") return { name, arguments: { adAccountId: args.accountId, adId: args.adId! } };
   if (args.platform === "tiktok_ads") return { name, arguments: { advertiserId: args.accountId, adId: args.adId! } };
-  if (args.platform === "pinterest_ads") return { name, arguments: { adAccountId: args.accountId, adId: args.adId! } };
+  if (args.platform === "pinterest_ads" || args.platform === "openai_ads") return { name, arguments: { adAccountId: args.accountId, adId: args.adId! } };
   return { name, arguments: args.assetGroupId ? { customerId: args.accountId, assetGroupId: args.assetGroupId } : { customerId: args.accountId, adId: args.adId! } };
 }
 
