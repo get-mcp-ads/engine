@@ -656,6 +656,13 @@ export function gatewayCatalogue() {
     ...allTools().map(t => ({...t, inputSchema: t.write ? withReason(workspaceSchema(t.inputSchema)) : workspaceSchema(t.inputSchema)}))].map(withTitle);
 }
 
+const READ_STYLE_REPORTS = ["get_creative_performance", "get_creative_trends", "open_creative_view"];
+let catalogueWrites: Set<string> | undefined;
+function catalogueWrite(name: string): boolean {
+  catalogueWrites ??= new Set(gatewayCatalogue().filter((t) => t.write && !READ_STYLE_REPORTS.includes(t.name)).map((t) => t.name));
+  return catalogueWrites.has(name);
+}
+
 let readOnlyTools: Map<string, boolean> | undefined;
 function onlyReads(name: string): boolean | undefined {
   readOnlyTools ??= new Map([...gatewayCatalogue(), ...ALERT_TOOLS].map((t) => [t.name, t.annotations.readOnlyHint !== false]));
@@ -1150,7 +1157,9 @@ export function preflight(name: string, account: BoundAccount, args: Record<stri
   }
   const localMutation = [...WORKSPACE_TOOLS, ...REVIEW_TOOLS, ...BUSINESS_TOOLS, ...SHEET_TOOLS, ...ALERT_TOOLS, ...LAUNCHER_TOOLS, ...MEDIA_TOOLS, ...CLIENT_MEMORY_TOOLS, ...PLAN_SHEET_TOOLS, ...MEDIA_PLAN_TOOLS, ...ROTATION_TOOLS]
     .some((tool) => tool.name === name && tool.annotations.readOnlyHint === false);
+  if (account.readOnly && account.writableMember && (toolDescriptor(name)?.write || localMutation || catalogueWrite(name))) return refuse("This access token is read only. Create a token with Write to make changes.",{code:"READ_ONLY",recoverable:false,human_action_required:true,next_action:"Create an access token with Write in the dashboard, under Overview."});
   if (account.permission === "read" && (toolDescriptor(name)?.write || localMutation)) return refuse("This workspace is read only. Ask an administrator for Read + Write access.",{code:"READ_ONLY",recoverable:false,human_action_required:true,next_action:"Ask a workspace administrator to update your access."});
+  if (account.readOnly && (toolDescriptor(name)?.write || localMutation || catalogueWrite(name))) return refuse("This workspace is read only. Ask an administrator for Read + Write access.",{code:"READ_ONLY",recoverable:false,human_action_required:true,next_action:"Ask a workspace administrator to update your access."});
   if (
     name === "list_workspaces" ||
     name === "list_accounts" ||

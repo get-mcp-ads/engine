@@ -89,6 +89,8 @@ export type BoundAccount = {
   workspaceId?: string;
   userId?: string;
   permission?: "read" | "write";
+  readOnly?: boolean;
+  writableMember?: boolean;
   orgId: string;
   clerkUserId: string;
   plan: "free" | "starter" | "pro" | "team" | "enterprise";
